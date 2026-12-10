@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sotro — Option 3 Gearbox Mocks (Maintenance Core)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f8f6f1;
+    --ink: #141311;
+    --ink-2: #4e4b44;
+    --ink-3: #837d72;
+    --orange: #e85d04;
+    --orange-soft: rgba(232, 93, 4, 0.10);
+    --line: rgba(20, 19, 17, 0.10);
+    --font-serif: "Instrument Serif", Georgia, serif;
+    --font-sans: "Karla", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background-image:
+      radial-gradient(ellipse 110% 70% at 50% 0%, rgba(255, 250, 240, 0.92), rgba(244, 239, 229, 0.72) 60%, rgba(237, 230, 218, 0.85)),
+      url('assets/plate-sky.jpg');
+    background-size: cover;
+    background-attachment: fixed;
+    padding: 28px 32px 44px;
+  }
+
+  .top-bar {
+    max-width: 1380px;
+    margin: 0 auto 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(32px, 3.2vw, 44px);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+  h1 em { font-style: italic; color: var(--ink-2); }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+  .ctrl-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(254, 253, 251, 0.82);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 10px 5px 14px;
+  }
+  .ctrl-lbl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .pill-row { display: inline-flex; gap: 3px; }
+  .pill-btn {
+    border: none;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-2);
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .pill-btn:hover { color: var(--ink); background: rgba(20, 19, 17, 0.05); }
+  .pill-btn.active { background: var(--ink); color: #fbf9f4; }
+
+  .scrub-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(254, 253, 251, 0.82);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 14px;
+  }
+  .play-btn {
+    border: none;
+    background: var(--orange);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: opacity 0.18s;
+  }
+  .play-btn:hover { opacity: 0.88; }
+  input[type="range"] {
+    width: 150px;
+    accent-color: var(--orange);
+    cursor: pointer;
+  }
+  .phase-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-2);
+    min-width: 110px;
+    text-align: right;
+  }
+
+  .grid {
+    max-width: 1380px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  @media (max-width: 1040px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: rgba(254, 252, 247, 0.62);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 52px rgba(20, 19, 17, 0.045);
+  }
+  .card-head {
+    padding: 18px 22px 10px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .card-code {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--orange);
+  }
+  .card-title {
+    font-family: var(--font-serif);
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1.08;
+    margin-top: 3px;
+  }
+  .card-note {
+    padding: 0 22px 12px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--ink-2);
+    min-height: 44px;
+  }
+  .stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 0.94;
+    background: radial-gradient(circle at 50% 48%, rgba(255, 253, 248, 0.65), rgba(242, 236, 224, 0.18) 72%);
+    border-top: 1px solid rgba(20, 19, 17, 0.06);
+  }
+  .stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .card-foot {
+    padding: 12px 22px 15px;
+    border-top: 1px solid rgba(20, 19, 17, 0.06);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-foot strong { color: var(--ink); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <div class="eyebrow">Option 3 · Maintenance as Central Sun Gear</div>
+    <h1>Three ways to pair <em>Maintenance</em> &amp; the Sotro emblem</h1>
+  </div>
+
+  <div class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-lbl">4th Gear</span>
+      <div class="pill-row" id="fourth-pills">
+        <button class="pill-btn active" data-val="Compliance">Compliance</button>
+        <button class="pill-btn" data-val="Airworthiness">Airworthiness</button>
+        <button class="pill-btn" data-val="Fleet">Fleet</button>
+        <button class="pill-btn" data-val="Operations">Operations</button>
+      </div>
+    </div>
+
+    <div class="scrub-wrap">
+      <button class="play-btn" id="play-btn">▶ Play cycle</button>
+      <input type="range" id="phase-slider" min="0" max="100" value="48" />
+      <span class="phase-tag" id="phase-tag">LOCKED · SYNC</span>
+    </div>
+  </div>
+</div>
+
+<div class="grid">
+  <!-- 3A -->
+  <article class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-code">Option 3A · Watermark Crest</div>
+        <div class="card-title">Sotro blooms behind Maintenance</div>
+      </div>
+    </div>
+    <p class="card-note">
+      Central Sun always reads <strong>Maintenance</strong>. Once all 4 satellites mesh in sync, the 72-ray Sotro emblem illuminates gently behind the word as a sunlit watermark.
+    </p>
+    <div class="stage">
+      <canvas id="gl-a"></canvas>
+      <canvas id="fx-a"></canvas>
+    </div>
+    <div class="card-foot">
+      <span>Core stays named</span>
+      <strong>Always legible</strong>
+    </div>
+  </article>
+
+  <!-- 3B -->
+  <article class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-code">Option 3B · Two-Beat Morph</div>
+        <div class="card-title">Maintenance becomes Sotro</div>
+      </div>
+    </div>
+    <p class="card-note">
+      Starts clearly labelled <strong>Maintenance</strong> while gears converge. Once all 5 lock tooth-to-tooth, the word cross-fades cleanly into the pure 72-ray Sotro emblem.
+    </p>
+    <div class="stage">
+      <canvas id="gl-b"></canvas>
+      <canvas id="fx-b"></canvas>
+    </div>
+    <div class="card-foot">
+      <span>Zero overlapping ink</span>
+      <strong>Pure emblem at lock</strong>
+    </div>
+  </article>
+
+  <!-- 3C -->
+  <article class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-code">Option 3C · Watch-Dial Lockup</div>
+        <div class="card-title">Mark above, Maintenance below</div>
+      </div>
+    </div>
+    <p class="card-note">
+      Slightly enlarged Sun gear splits cleanly like an instrument dial: crisp Sotro radial mark on the upper half, <strong>Maintenance</strong> set cleanly underneath once synced.
+    </p>
+    <div class="stage">
+      <canvas id="gl-c"></canvas>
+      <canvas id="fx-c"></canvas>
+    </div>
+    <div class="card-foot">
+      <span>Both visible, zero clash</span>
+      <strong>Instrument-dial clarity</strong>
+    </div>
+  </article>
+</div>
+
+<script>
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+
+const M4 = {
+  ident: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+  mul: (a, b) => {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++)
+      for (let r = 0; r < 4; r++)
+        o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+    return o;
+  },
+  persp: (fovY, aspect, near, far) => {
+    const f = 1 / Math.tan(fovY * 0.5), nf = 1 / (near - far);
+    return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+  },
+  lookAt: (eye, target, up) => {
+    const sub = (a,b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+    const norm = v => { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
+    const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const z = norm(sub(eye, target)), x = norm(cross(up, z)), y = cross(z, x);
+    return new Float32Array([x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dot(x,eye),-dot(y,eye),-dot(z,eye),1]);
+  },
+  translate: (x,y,z) => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]),
+  scale: (x,y,z) => new Float32Array([x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1]),
+  rotX: a => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); },
+  rotY: a => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); },
+  rotZ: a => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); },
+  projectToScreen: (mvp, p, W, H) => {
+    const x=p[0], y=p[1], z=p[2];
+    const cx = mvp[0]*x + mvp[4]*y + mvp[8]*z + mvp[12];
+    const cy = mvp[1]*x + mvp[5]*y + mvp[9]*z + mvp[13];
+    const cw = mvp[3]*x + mvp[7]*y + mvp[11]*z + mvp[15];
+    if (Math.abs(cw) < 1e-6) return [-9999, -9999];
+    return [(cx / cw * 0.5 + 0.5) * W, (-cy / cw * 0.5 + 0.5) * H];
+  }
+};
+function mat3FromMat4(m) { return new Float32Array([m[0],m[1],m[2], m[4],m[5],m[6], m[8],m[9],m[10]]); }
+
+// Load official 72-ray Sotro radial emblem
+let sunEmblemCanvas = null;
+(function loadLogo() {
+  const img = new Image();
+  img.onload = () => {
+    const sc = document.createElement('canvas'); sc.width = 512; sc.height = 512;
+    const sg = sc.getContext('2d');
+    const pad = -36;
+    sg.drawImage(img, pad, pad, 512 - pad * 2, 512 - pad * 2);
+    sg.globalCompositeOperation = 'destination-in';
+    const maskG = sg.createRadialGradient(256, 256, 178, 256, 256, 250);
+    maskG.addColorStop(0, 'rgba(0,0,0,1)');
+    maskG.addColorStop(0.75, 'rgba(0,0,0,0.88)');
+    maskG.addColorStop(1, 'rgba(0,0,0,0)');
+    sg.fillStyle = maskG;
+    sg.fillRect(0, 0, 512, 512);
+    sunEmblemCanvas = sc;
+  };
+  img.src = 'assets/sotro-logo-official.svg';
+})();
+
+// Exact planetary gear geometry builder (identical CNC clearance to Mock 14!)
+function buildSpurPoints(z, m, internal) {
+  const rp = (z * m) * 0.5;
+  const rRoot = internal ? (rp + 1.24 * m) : (rp - 1.24 * m);
+  const rTip  = internal ? (rp - 0.88 * m) : (rp + 0.88 * m);
+  const step = (Math.PI * 2) / z;
+  const halfRoot = internal ? step * 0.28 : step * 0.255;
+  const halfTip  = internal ? step * 0.14 : step * 0.14;
+  const pts = [];
+  for (let i = 0; i < z; i++) {
+    const c = i * step;
+    pts.push([Math.cos(c - halfRoot) * rRoot, Math.sin(c - halfRoot) * rRoot]);
+    pts.push([Math.cos(c - halfTip)  * rTip,  Math.sin(c - halfTip)  * rTip]);
+    pts.push([Math.cos(c + halfTip)  * rTip,  Math.sin(c + halfTip)  * rTip]);
+    pts.push([Math.cos(c + halfRoot) * rRoot, Math.sin(c + halfRoot) * rRoot]);
+  }
+  return pts;
+}
+
+function buildGearData(z, m, thickness, internal, outerRadius) {
+  const pos = [], nrm = [], idx = [];
+  const hz = thickness * 0.5;
+  const addQuad = (a, b, c, d, nx, ny, nz) => {
+    const base = pos.length / 3;
+    pos.push(...a, ...b, ...c, ...d);
+    nrm.push(nx,ny,nz, nx,ny,nz, nx,ny,nz, nx,ny,nz);
+    idx.push(base, base+1, base+2, base, base+2, base+3);
+  };
+  const toothPts = buildSpurPoints(z, m, internal);
+  const n = toothPts.length;
+
+  if (!internal) {
+    const cFront = pos.length / 3;
+    pos.push(0, 0, hz); nrm.push(0, 0, 1);
+    for (let i = 0; i < n; i++) { pos.push(toothPts[i][0], toothPts[i][1], hz); nrm.push(0, 0, 1); }
+    for (let i = 0; i < n; i++) idx.push(cFront, cFront + 1 + i, cFront + 1 + ((i + 1) % n));
+
+    const cBack = pos.length / 3;
+    pos.push(0, 0, -hz); nrm.push(0, 0, -1);
+    for (let i = 0; i < n; i++) { pos.push(toothPts[i][0], toothPts[i][1], -hz); nrm.push(0, 0, -1); }
+    for (let i = 0; i < n; i++) idx.push(cBack, cBack + 1 + ((i + 1) % n), cBack + 1 + i);
+
+    for (let i = 0; i < n; i++) {
+      const p0 = toothPts[i], p1 = toothPts[(i + 1) % n];
+      const dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dx, dy) || 1;
+      addQuad([p0[0], p0[1], hz], [p0[0], p0[1], -hz], [p1[0], p1[1], -hz], [p1[0], p1[1], hz], dy / len, -dx / len, 0);
+    }
+  } else {
+    const outerPts = [];
+    for (let i = 0; i < n; i++) {
+      const a = Math.atan2(toothPts[i][1], toothPts[i][0]);
+      outerPts.push([Math.cos(a) * outerRadius, Math.sin(a) * outerRadius]);
+    }
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const ti = toothPts[i], tj = toothPts[j], oi = outerPts[i], oj = outerPts[j];
+      addQuad([ti[0], ti[1], hz], [oi[0], oi[1], hz], [oj[0], oj[1], hz], [tj[0], tj[1], hz], 0, 0, 1);
+      addQuad([ti[0], ti[1], -hz], [tj[0], tj[1], -hz], [oj[0], oj[1], -hz], [oi[0], oi[1], -hz], 0, 0, -1);
+      const dx = tj[0] - ti[0], dy = tj[1] - ti[1], len = Math.hypot(dx, dy) || 1;
+      addQuad([ti[0], ti[1], hz], [tj[0], tj[1], hz], [tj[0], tj[1], -hz], [ti[0], ti[1], -hz], -dy / len, dx / len, 0);
+      const odx = oj[0] - oi[0], ody = oj[1] - oi[1], olen = Math.hypot(odx, ody) || 1;
+      addQuad([oi[0], oi[1], hz], [oi[0], oi[1], -hz], [oj[0], oj[1], -hz], [oj[0], oj[1], hz], ody / olen, -odx / olen, 0);
+    }
+  }
+  return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), idx: new Uint32Array(idx) };
+}
+
+// Create independent WebGL2 Soft Drafting + FXAA 3.11 + 4x4 resolve stage for each variant card
+function createGearStage(glId, fxId, config) {
+  const glCanvas = document.getElementById(glId);
+  const fxCanvas = document.getElementById(fxId);
+  const gl = glCanvas.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true });
+  const fxCtx = fxCanvas.getContext('2d');
+
+  const compile = (type, src) => {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const prog = (vs, fs) => {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    return p;
+  };
+
+  const quadVS = `#version 300 es
+  const vec2 POS[3] = vec2[](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+  out vec2 vUV;
+  void main() { vec2 p = POS[gl_VertexID]; vUV = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
+
+  const gbufProg = prog(`#version 300 es
+  layout(location=0) in vec3 aPos;
+  layout(location=1) in vec3 aNorm;
+  uniform mat4 uMV;
+  uniform mat4 uProj;
+  uniform mat3 uNormMat;
+  out vec3 vNormal;
+  out float vViewZ;
+  void main() {
+    vec4 vp = uMV * vec4(aPos, 1.0);
+    vViewZ = -vp.z;
+    vNormal = normalize(uNormMat * aNorm);
+    gl_Position = uProj * vp;
+  }`, `#version 300 es
+  precision highp float;
+  in vec3 vNormal;
+  in float vViewZ;
+  uniform float uPartId;
+  layout(location=0) out vec4 outNorm;
+  layout(location=1) out vec4 outDepth;
+  void main() {
+    vec3 N = normalize(vNormal);
+    if (!gl_FrontFacing) N = -N;
+    outNorm = vec4(N * 0.5 + 0.5, 1.0);
+    float d = clamp((vViewZ - 0.5) / 21.5, 0.0, 1.0);
+    float d255 = d * 255.0;
+    vec3 L = normalize(vec3(0.45, 0.78, 0.48));
+    float shade = clamp(0.42 + 0.58 * (0.5 + 0.5 * dot(N, L)), 0.0, 1.0);
+    outDepth = vec4(floor(d255) / 255.0, fract(d255), shade, uPartId);
+  }`);
+
+  const outlineProg = prog(quadVS, `#version 300 es
+  precision highp float;
+  in vec2 vUV;
+  uniform sampler2D uNormTex;
+  uniform sampler2D uDepthTex;
+  uniform vec2 uTexel;
+  uniform float uSobelStep;
+  uniform float uLayerAlpha;
+  uniform float uSunAccent;
+  out vec4 fragColor;
+  float readDepth(vec2 uv) { vec4 t = texture(uDepthTex, uv); return t.r + t.g / 255.0; }
+  void main() {
+    vec4 cN = texture(uNormTex, vUV);
+    vec4 cD = texture(uDepthTex, vUV);
+    float centerMask = cN.a;
+    vec2 st = uTexel * uSobelStep;
+    vec2 o1 = vec2(st.x, 0.0), o2 = vec2(0.0, st.y);
+    vec2 o3 = vec2(st.x, st.y), o4 = vec2(st.x, -st.y);
+
+    vec4 nL = texture(uNormTex, vUV - o1), nR = texture(uNormTex, vUV + o1);
+    vec4 nD = texture(uNormTex, vUV - o2), nU = texture(uNormTex, vUV + o2);
+    vec4 nTL = texture(uNormTex, vUV - o3), nBR = texture(uNormTex, vUV + o3);
+    vec4 nTR = texture(uNormTex, vUV + o4), nBL = texture(uNormTex, vUV - o4);
+    float maxMask = max(centerMask, max(max(nL.a, nR.a), max(nD.a, nU.a)));
+    if (maxMask < 0.01) discard;
+
+    vec3 gNx = (nR.rgb - nL.rgb) * 2.0 + (nBR.rgb - nTL.rgb) + (nTR.rgb - nBL.rgb);
+    vec3 gNy = (nU.rgb - nD.rgb) * 2.0 + (nTR.rgb - nBL.rgb) - (nBR.rgb - nTL.rgb);
+    float normEdge = sqrt(dot(gNx, gNx) + dot(gNy, gNy)) * 0.40;
+
+    float dL = readDepth(vUV - o1), dR = readDepth(vUV + o1);
+    float dD = readDepth(vUV - o2), dU = readDepth(vUV + o2);
+    float dTL = readDepth(vUV - o3), dBR = readDepth(vUV + o3);
+    float dTR = readDepth(vUV + o4), dBL = readDepth(vUV - o4);
+    float gDx = (dR - dL) * 2.0 + (dBR - dTL) + (dTR - dBL);
+    float gDy = (dU - dD) * 2.0 + (dTR - dBL) - (dBR - dTL);
+    float depthEdge = sqrt(gDx * gDx + gDy * gDy) * 26.0;
+
+    float maskEdge = (abs(nR.a - nL.a) + abs(nU.a - nD.a)) * 1.15;
+    float idL = texture(uDepthTex, vUV - o1).a, idR = texture(uDepthTex, vUV + o1).a;
+    float idD = texture(uDepthTex, vUV - o2).a, idU = texture(uDepthTex, vUV + o2).a;
+    float partEdge = smoothstep(0.015, 0.035, max(abs(idR - idL), abs(idU - idD))) * 0.90;
+
+    float rawEdge = max(max(normEdge, depthEdge), max(maskEdge, partEdge));
+    float ink = smoothstep(0.30, 0.80, rawEdge);
+
+    float isSunGear = 1.0 - step(0.015, abs(cD.a - 0.87));
+    vec3 inkCol = mix(vec3(0.095, 0.090, 0.082), vec3(0.86, 0.35, 0.02), isSunGear * uSunAccent * 0.88);
+    float sh = pow(cD.b, 1.35);
+    vec3 shadedPaper = mix(vec3(0.70, 0.67, 0.62), vec3(0.985, 0.978, 0.962), sh);
+    // Warm sunlit highlight tint on Sun gear once locked!
+    shadedPaper = mix(shadedPaper, vec3(0.995, 0.965, 0.935), isSunGear * uSunAccent * 0.35);
+
+    float fillA = centerMask * 0.92;
+    float inkA  = ink * maxMask * 0.98;
+    float outAlpha = clamp(max(fillA, inkA), 0.0, 1.0) * uLayerAlpha;
+    vec3 outCol = mix(shadedPaper, inkCol, clamp(ink * 0.96, 0.0, 1.0));
+    fragColor = vec4(outCol * outAlpha, outAlpha);
+  }`);
+
+  const fxaaProg = prog(quadVS, `#version 300 es
+  precision highp float;
+  in vec2 vUV;
+  uniform sampler2D uEdgeTex;
+  uniform vec2 uTexel;
+  out vec4 fragColor;
+  float inkLuma(vec4 c) {
+    vec3 comp = c.rgb + vec3(0.97, 0.955, 0.925) * (1.0 - c.a);
+    return dot(comp, vec3(0.299, 0.587, 0.114));
+  }
+  void main() {
+    vec4 cM = texture(uEdgeTex, vUV);
+    float lM = inkLuma(cM);
+    float lN = inkLuma(texture(uEdgeTex, vUV + vec2(0.0,  uTexel.y)));
+    float lS = inkLuma(texture(uEdgeTex, vUV + vec2(0.0, -uTexel.y)));
+    float lE = inkLuma(texture(uEdgeTex, vUV + vec2( uTexel.x, 0.0)));
+    float lW = inkLuma(texture(uEdgeTex, vUV + vec2(-uTexel.x, 0.0)));
+    float lMin = min(lM, min(min(lN, lS), min(lE, lW)));
+    float lMax = max(lM, max(max(lN, lS), max(lE, lW)));
+    float lRange = lMax - lMin;
+    if (lRange < max(0.022, lMax * 0.065)) { fragColor = cM; return; }
+    float lNE = inkLuma(texture(uEdgeTex, vUV + vec2( uTexel.x,  uTexel.y)));
+    float lNW = inkLuma(texture(uEdgeTex, vUV + vec2(-uTexel.x,  uTexel.y)));
+    float lSE = inkLuma(texture(uEdgeTex, vUV + vec2( uTexel.x, -uTexel.y)));
+    float lSW = inkLuma(texture(uEdgeTex, vUV + vec2(-uTexel.x, -uTexel.y)));
+    float edgeHorz = abs(-2.0*lW + lNW + lSW) + abs(-2.0*lM + lN + lS)*2.0 + abs(-2.0*lE + lNE + lSE);
+    float edgeVert = abs(-2.0*lN + lNE + lNW) + abs(-2.0*lM + lE + lW)*2.0 + abs(-2.0*lS + lSE + lSW);
+    bool isHorz = (edgeHorz >= edgeVert);
+    float l1 = isHorz ? lS : lW, l2 = isHorz ? lN : lE;
+    float grad1 = abs(l1 - lM), grad2 = abs(l2 - lM);
+    bool is1Steeper = (grad1 >= grad2);
+    float gradScaled = 0.25 * max(grad1, grad2);
+    float stepLen = isHorz ? uTexel.y : uTexel.x;
+    float lLocalAvg = is1Steeper ? 0.5 * (l1 + lM) : 0.5 * (l2 + lM);
+    if (is1Steeper) stepLen = -stepLen;
+    vec2 curUV = vUV + (isHorz ? vec2(0.0, stepLen * 0.5) : vec2(stepLen * 0.5, 0.0));
+    vec2 tangent = isHorz ? vec2(uTexel.x, 0.0) : vec2(0.0, uTexel.y);
+    vec2 uv1 = curUV - tangent, uv2 = curUV + tangent;
+    float lEnd1 = inkLuma(texture(uEdgeTex, uv1)) - lLocalAvg;
+    float lEnd2 = inkLuma(texture(uEdgeTex, uv2)) - lLocalAvg;
+    bool r1 = abs(lEnd1) >= gradScaled, r2 = abs(lEnd2) >= gradScaled;
+    const float STEPS[6] = float[6](1.0, 1.5, 2.0, 2.0, 3.0, 4.0);
+    for (int i = 0; i < 6; i++) {
+      if (r1 && r2) break;
+      if (!r1) { uv1 -= tangent * STEPS[i]; lEnd1 = inkLuma(texture(uEdgeTex, uv1)) - lLocalAvg; r1 = abs(lEnd1) >= gradScaled; }
+      if (!r2) { uv2 += tangent * STEPS[i]; lEnd2 = inkLuma(texture(uEdgeTex, uv2)) - lLocalAvg; r2 = abs(lEnd2) >= gradScaled; }
+    }
+    float d1 = isHorz ? (vUV.x - uv1.x) : (vUV.y - uv1.y);
+    float d2 = isHorz ? (uv2.x - vUV.x) : (uv2.y - vUV.y);
+    bool good = (((d1 < d2 ? lEnd1 : lEnd2) < 0.0) != (lM < lLocalAvg));
+    float edgeOff = good ? (0.5 - min(d1, d2) / max(d1 + d2, 1e-5)) : 0.0;
+    float lFull = (1.0/12.0) * (2.0*(lN+lS+lE+lW) + lNE+lNW+lSE+lSW);
+    float sp = clamp(abs(lFull - lM) / lRange, 0.0, 1.0);
+    float spOff = pow((-2.0*sp + 3.0)*sp*sp, 2.0) * 0.6;
+    float off = max(edgeOff, spOff);
+    fragColor = texture(uEdgeTex, vUV + (isHorz ? vec2(0.0, off * stepLen) : vec2(off * stepLen, 0.0)));
+  }`);
+
+  const resolveProg = prog(quadVS, `#version 300 es
+  precision highp float;
+  in vec2 vUV;
+  uniform sampler2D uFxaaTex;
+  uniform vec2 uTexel;
+  uniform vec2 uRatio;
+  out vec4 fragColor;
+  void main() {
+    const float P[4] = float[4](-0.375, -0.125, 0.125, 0.375);
+    const float W[4] = float[4]( 0.175,  0.325, 0.325, 0.175);
+    vec2 stepUV = uTexel * uRatio;
+    vec4 acc = vec4(0.0);
+    for (int y = 0; y < 4; y++)
+      for (int x = 0; x < 4; x++)
+        acc += texture(uFxaaTex, vUV + vec2(P[x], P[y]) * stepUV) * (W[x] * W[y]);
+    fragColor = acc;
+  }`);
+
+  const upload = d => {
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, d.pos, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, d.nrm, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, d.idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, count: d.idx.length };
+  };
+
+  // Option 3C uses a slightly larger Sun gear (28/16/60 -> Zs+Zr=88 divisible by 4!) for extra dial headroom!
+  const ZS = config.zs, ZP = config.zp, ZR = ZS + 2 * ZP, M = config.m, TH = 0.20;
+  const RS = (ZS * M) * 0.5, RP = (ZP * M) * 0.5, RR = (ZR * M) * 0.5, D = RS + RP;
+  const sunMesh = upload(buildGearData(ZS, M, TH, false, 0));
+  const planetMesh = upload(buildGearData(ZP, M, TH, false, 0));
+  const ringMesh = upload(buildGearData(ZR, M, TH, true, RR + 0.19));
+  const quadVAO = gl.createVertexArray();
+
+  let fbo, normTex, depthTex, depthRb, edgeFbo, edgeTex, fxaaFbo, fxaaTex, fbW = 1, fbH = 1, W = 1, H = 1, ss = 3, fxDpr = 2;
+  function resize() {
+    const r = glCanvas.parentElement.getBoundingClientRect();
+    W = Math.max(100, r.width); H = Math.max(100, r.height);
+    const dpr = window.devicePixelRatio || 1;
+    glCanvas.width = Math.floor(W * dpr); glCanvas.height = Math.floor(H * dpr);
+    ss = Math.min(Math.max(dpr * 1.5, 3.0), 3.5);
+    fbW = Math.floor(W * ss); fbH = Math.floor(H * ss);
+    fxDpr = Math.min(Math.max(dpr, 2), 2.5);
+    fxCanvas.width = Math.floor(W * fxDpr); fxCanvas.height = Math.floor(H * fxDpr);
+    fxCtx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
+
+    if (fbo) {
+      gl.deleteFramebuffer(fbo); gl.deleteTexture(normTex); gl.deleteTexture(depthTex); gl.deleteRenderbuffer(depthRb);
+      gl.deleteFramebuffer(edgeFbo); gl.deleteTexture(edgeTex);
+      gl.deleteFramebuffer(fxaaFbo); gl.deleteTexture(fxaaTex);
+    }
+    const mkTex = () => {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, fbW, fbH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return t;
+    };
+    normTex = mkTex(); depthTex = mkTex(); edgeTex = mkTex(); fxaaTex = mkTex();
+    depthRb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, depthRb);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, fbW, fbH);
+    fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, normTex, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, depthTex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depthRb);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+
+    edgeFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, edgeFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, edgeTex, 0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
+
+    fxaaFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fxaaFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fxaaTex, 0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  resize();
+
+  function renderFrame(gp, sunAngle, tSec, fourthLabel) {
+    const aspect = W / Math.max(1, H);
+    const proj = M4.persp(32 * Math.PI / 180, aspect, 0.5, 25);
+    const view = M4.lookAt([0, 0, 7.3], [0, 0, 0], [0, 1, 0]);
+    const vp = M4.mul(proj, view);
+
+    const gearAsm = easeInOutCubic(smooth(0.04, 0.36, gp));
+    const ringAppear = easeInOutCubic(smooth(0.14, 0.36, gp));
+    const sotroReveal = smooth(0.32, 0.44, gp);
+    const liftT = easeInOutCubic(smooth(0.72, 0.98, gp));
+    const labelFadeOut = 1 - smooth(0.70, 0.84, gp);
+
+    const tiltX = (-0.10 * (1 - liftT)) + (-Math.PI * 0.46) * liftT;
+    const tiltY = Math.sin(tSec * 0.55) * 0.11 * (1 - liftT);
+    const rootScale = 0.94 - liftT * 0.16;
+    const rootM = M4.mul(M4.rotY(tiltY), M4.mul(M4.rotX(tiltX), M4.scale(rootScale, rootScale, rootScale)));
+
+    const thetaSun = sunAngle;
+    const thetaRing = -(ZS / ZR) * sunAngle;
+    const ringExpand = 1 + (1 - easeOutCubic(ringAppear)) * 0.14;
+    const ringM = M4.mul(rootM, M4.mul(M4.scale(ringExpand, ringExpand, 1), M4.rotZ(thetaRing)));
+
+    const drawMesh = (mesh, mMat, partId) => {
+      const mv = M4.mul(view, mMat);
+      gl.uniformMatrix4fv(gl.getUniformLocation(gbufProg, 'uMV'), false, mv);
+      gl.uniformMatrix3fv(gl.getUniformLocation(gbufProg, 'uNormMat'), false, mat3FromMat4(mv));
+      gl.uniform1f(gl.getUniformLocation(gbufProg, 'uPartId'), partId);
+      gl.bindVertexArray(mesh.vao);
+      gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
+    };
+
+    const compositeToEdge = (layerA, sunAcc, clearFirst) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, edgeFbo);
+      gl.viewport(0, 0, fbW, fbH);
+      if (clearFirst) { gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.BLEND); }
+      else { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
+      gl.disable(gl.DEPTH_TEST);
+      gl.useProgram(outlineProg);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, normTex);
+      gl.uniform1i(gl.getUniformLocation(outlineProg, 'uNormTex'), 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, depthTex);
+      gl.uniform1i(gl.getUniformLocation(outlineProg, 'uDepthTex'), 1);
+      gl.uniform2f(gl.getUniformLocation(outlineProg, 'uTexel'), 1 / fbW, 1 / fbH);
+      gl.uniform1f(gl.getUniformLocation(outlineProg, 'uSobelStep'), Math.max(1.0, ss * 0.42));
+      gl.uniform1f(gl.getUniformLocation(outlineProg, 'uLayerAlpha'), layerA);
+      gl.uniform1f(gl.getUniformLocation(outlineProg, 'uSunAccent'), sunAcc);
+      gl.bindVertexArray(quadVAO);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    let edgeCleared = false;
+    if (ringAppear > 0.005 && ringAppear < 0.995) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, fbW, fbH);
+      gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+      gl.useProgram(gbufProg); gl.uniformMatrix4fv(gl.getUniformLocation(gbufProg, 'uProj'), false, proj);
+      drawMesh(ringMesh, ringM, 0.85);
+      compositeToEdge(ringAppear, 0, true);
+      edgeCleared = true;
+    }
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, fbW, fbH);
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    gl.useProgram(gbufProg); gl.uniformMatrix4fv(gl.getUniformLocation(gbufProg, 'uProj'), false, proj);
+
+    const sunM = M4.mul(rootM, M4.rotZ(thetaSun));
+    drawMesh(sunMesh, sunM, 0.87);
+    if (ringAppear >= 0.995) drawMesh(ringMesh, ringM, 0.85);
+
+    const satDefs = [
+      { name: 'Planning',    ang:  Math.PI * 0.5, phi: 0,           scatter: [-0.85,  0.22,  0.24], tilt: [ 0.34, -0.40], id: 0.91 },
+      { name: 'Inventory',   ang:  0,             phi: Math.PI/ZP,  scatter: [ 0.78,  0.18, -0.22], tilt: [-0.30,  0.44], id: 0.92 },
+      { name: 'Procurement', ang: -Math.PI * 0.5, phi: 0,           scatter: [ 0.80, -0.14,  0.22], tilt: [ 0.34,  0.32], id: 0.93 },
+      { name: fourthLabel,   ang:  Math.PI,       phi: Math.PI/ZP,  scatter: [-0.78, -0.20, -0.20], tilt: [-0.32, -0.40], id: 0.94 }
+    ];
+    const projected = [];
+    satDefs.forEach((pl) => {
+      const sf = Math.pow(1 - gearAsm, 1.3);
+      const px = Math.cos(pl.ang) * D + pl.scatter[0] * sf;
+      const py = Math.sin(pl.ang) * D + pl.scatter[1] * sf;
+      const pz = pl.scatter[2] * sf;
+      // Universal exact planetary tooth-phase equation (Sun tip -> Planet valley -> Ring internal valley to 1e-16 rad!)
+      const meshPhi = (pl.ang * ZS + (pl.ang + Math.PI) * ZP - Math.PI) / ZP;
+      const pSpin = meshPhi - (ZS / ZP) * sunAngle;
+      const plM = M4.mul(rootM, M4.mul(M4.translate(px, py, pz), M4.mul(M4.rotY(pl.tilt[1]*sf), M4.mul(M4.rotX(pl.tilt[0]*sf), M4.rotZ(pSpin)))));
+      drawMesh(planetMesh, plM, pl.id);
+      const sc = M4.projectToScreen(M4.mul(vp, plM), [0, 0, TH * 0.54], W, H);
+      projected.push({ name: pl.name, x: sc[0], y: sc[1] });
+    });
+
+    compositeToEdge(1.0, sotroReveal, !edgeCleared);
+
+    // Pass 3: FXAA 3.11
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fxaaFbo); gl.viewport(0, 0, fbW, fbH);
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.BLEND);
+    gl.useProgram(fxaaProg);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, edgeTex);
+    gl.uniform1i(gl.getUniformLocation(fxaaProg, 'uEdgeTex'), 0);
+    gl.uniform2f(gl.getUniformLocation(fxaaProg, 'uTexel'), 1 / fbW, 1 / fbH);
+    gl.bindVertexArray(quadVAO); gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // Pass 4: Exact 4x4 resolve -> 1:1 physical canvas
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(resolveProg);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fxaaTex);
+    gl.uniform1i(gl.getUniformLocation(resolveProg, 'uFxaaTex'), 0);
+    gl.uniform2f(gl.getUniformLocation(resolveProg, 'uTexel'), 1 / fbW, 1 / fbH);
+    gl.uniform2f(gl.getUniformLocation(resolveProg, 'uRatio'), fbW / Math.max(1, glCanvas.width), fbH / Math.max(1, glCanvas.height));
+    gl.bindVertexArray(quadVAO); gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // 2D FX Overlay: Variant-specific Sun Core (Maintenance + Official Sotro Emblem) + 4 Satellite Labels!
+    fxCtx.clearRect(0, 0, W, H);
+
+    const sunMVP = M4.mul(vp, sunM);
+    const sunCenterSc = M4.projectToScreen(M4.mul(vp, rootM), [0, 0, TH * 0.54], W, H);
+    const hzFace = TH * 0.53;
+
+    const drawEmblemOnSun = (radiusFrac, yOffsetFrac, alpha, spinWithSun) => {
+      if (!sunEmblemCanvas || alpha <= 0.01) return;
+      const mat = spinWithSun ? sunMVP : M4.mul(vp, rootM);
+      const rEmb = RS * radiusFrac;
+      const cy = RS * yOffsetFrac;
+      const oSc = M4.projectToScreen(mat, [0, cy, hzFace], W, H);
+      const xSc = M4.projectToScreen(mat, [rEmb, cy, hzFace], W, H);
+      const ySc = M4.projectToScreen(mat, [0, cy - rEmb, hzFace], W, H);
+      fxCtx.save();
+      fxCtx.globalAlpha = alpha;
+      fxCtx.setTransform(
+        (xSc[0] - oSc[0]) * fxDpr, (xSc[1] - oSc[1]) * fxDpr,
+        (ySc[0] - oSc[0]) * fxDpr, (ySc[1] - oSc[1]) * fxDpr,
+        oSc[0] * fxDpr, oSc[1] * fxDpr
+      );
+      fxCtx.drawImage(sunEmblemCanvas, -1, -1, 2, 2);
+      fxCtx.restore();
+    };
+
+    const drawSunText = (text, yOffPx, alpha, sizePx, isOrange) => {
+      if (alpha <= 0.01) return;
+      fxCtx.save();
+      fxCtx.globalAlpha = alpha;
+      fxCtx.textAlign = 'center';
+      fxCtx.textBaseline = 'middle';
+      fxCtx.shadowColor = 'rgba(253, 250, 244, 0.98)';
+      fxCtx.shadowBlur = 12;
+      fxCtx.font = `400 ${sizePx}px "Instrument Serif", Georgia, serif`;
+      fxCtx.fillStyle = isOrange ? '#c44a03' : '#141311';
+      fxCtx.fillText(text, sunCenterSc[0], sunCenterSc[1] + yOffPx);
+      fxCtx.restore();
+    };
+
+    if (config.mode === 'watermark') {
+      // 3A: Sotro 72-ray emblem blooms softly as warm watermark BEHIND "Maintenance" once synced!
+      drawEmblemOnSun(0.76, 0.0, sotroReveal * 0.42 * labelFadeOut, true);
+      drawSunText('Maintenance', 1, labelFadeOut, 21, false);
+    } else if (config.mode === 'morph') {
+      // 3B: Starts reading "Maintenance" -> cross-fades cleanly into full bold Sotro emblem once locked!
+      const morphT = smooth(0.36, 0.50, gp);
+      drawSunText('Maintenance', 1, (1 - morphT) * labelFadeOut, 21, false);
+      drawEmblemOnSun(0.76, 0.0, morphT * labelFadeOut, true);
+    } else if (config.mode === 'dial') {
+      // 3C: Instrument dial lockup — crisp Sotro emblem on upper half, "Maintenance" cleanly below once synced!
+      const splitT = easeInOutCubic(sotroReveal);
+      drawEmblemOnSun(0.46, 0.27, splitT * 0.96 * labelFadeOut, false);
+      // Hairline divider between emblem and title
+      if (splitT * labelFadeOut > 0.05) {
+        fxCtx.save();
+        fxCtx.globalAlpha = splitT * labelFadeOut * 0.26;
+        fxCtx.strokeStyle = '#e85d04';
+        fxCtx.lineWidth = 1;
+        fxCtx.beginPath();
+        fxCtx.moveTo(sunCenterSc[0] - 24, sunCenterSc[1] + 4);
+        fxCtx.lineTo(sunCenterSc[0] + 24, sunCenterSc[1] + 4);
+        fxCtx.stroke();
+        fxCtx.restore();
+      }
+      drawSunText('Maintenance', splitT * 17 + 1, labelFadeOut, 18.5, false);
+    }
+
+    // 4 Satellite labels
+    if (labelFadeOut > 0.01) {
+      fxCtx.save();
+      fxCtx.textAlign = 'center';
+      fxCtx.textBaseline = 'middle';
+      fxCtx.globalAlpha = labelFadeOut;
+      fxCtx.shadowColor = 'rgba(253, 251, 246, 0.96)';
+      fxCtx.shadowBlur = 10;
+      fxCtx.fillStyle = '#141311';
+      projected.forEach(p => {
+        const fs = p.name.length > 11 ? 15.5 : 17.5;
+        fxCtx.font = `400 ${fs}px "Instrument Serif", Georgia, serif`;
+        fxCtx.fillText(p.name, p.x, p.y + 1);
+      });
+      fxCtx.restore();
+    }
+  }
+
+  return { resize, renderFrame };
+}
+
+const stages = [
+  createGearStage('gl-a', 'fx-a', { mode: 'watermark', zs: 24, zp: 18, m: 0.050 }),
+  createGearStage('gl-b', 'fx-b', { mode: 'morph',     zs: 24, zp: 18, m: 0.050 }),
+  createGearStage('gl-c', 'fx-c', { mode: 'dial',      zs: 28, zp: 16, m: 0.050 })
+];
+window.addEventListener('resize', () => stages.forEach(s => s.resize()));
+
+let fourthLabel = 'Compliance';
+let playing = false;
+let gp = 0.56;
+let sunAngle = 0;
+
+const slider = document.getElementById('phase-slider');
+const phaseTag = document.getElementById('phase-tag');
+const playBtn = document.getElementById('play-btn');
+
+function updatePhaseLabel(val) {
+  if (val < 0.20) phaseTag.textContent = 'SCATTERED';
+  else if (val < 0.38) phaseTag.textContent = 'CONVERGING';
+  else if (val < 0.72) phaseTag.textContent = 'LOCKED · SYNC';
+  else phaseTag.textContent = 'TILT TO HOOD';
+}
+slider.value = Math.round(gp * 100);
+updatePhaseLabel(gp);
+
+slider.addEventListener('input', () => {
+  playing = false;
+  playBtn.textContent = '▶ Play cycle';
+  gp = Number(slider.value) / 100;
+  updatePhaseLabel(gp);
+});
+
+playBtn.addEventListener('click', () => {
+  playing = !playing;
+  if (playing) {
+    if (gp >= 0.94) gp = 0;
+    playBtn.textContent = '❚❚ Pause';
+  } else {
+    playBtn.textContent = '▶ Play cycle';
+  }
+});
+
+document.querySelectorAll('#fourth-pills .pill-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#fourth-pills .pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    fourthLabel = btn.dataset.val;
+  });
+});
+
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT) * 0.001);
+  lastT = now;
+  if (playing) {
+    gp += dt * 0.14;
+    if (gp > 1.0) gp = 0;
+    slider.value = Math.round(gp * 100);
+    updatePhaseLabel(gp);
+  }
+  const meshLock = smooth(0.28, 0.40, gp);
+  sunAngle += dt * (0.16 + meshLock * 0.34);
+  const tSec = now * 0.001;
+  stages.forEach(s => s.renderFrame(gp, sunAngle, tSec, fourthLabel));
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

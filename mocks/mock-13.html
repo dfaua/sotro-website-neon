@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sotro — Clear as the Sky (Mock 13)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8f6f1;
+    --paper: rgba(254, 253, 251, 0.74);
+    --ink: #141311;
+    --ink-2: #46423b;
+    --ink-3: #7d776c;
+    --line: rgba(20, 19, 17, 0.09);
+    --line-strong: rgba(20, 19, 17, 0.15);
+    --orange: #e85d04;
+    --orange-soft: rgba(232, 93, 4, 0.11);
+    --select: #2563eb;
+    --font-serif: "Instrument Serif", "Iowan Old Style", "Baskerville", Georgia, serif;
+    --font-sans: "Karla", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    --max-w: 1180px;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--bg);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Subtle warm film grain */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0.022;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* =====================================================================
+     CONTINUOUS CINEMATIC ALPINE SKY & MOUNTAIN BACKDROP
+     ===================================================================== */
+  #sky-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: var(--bg);
+    pointer-events: none;
+  }
+  #sky-upper {
+    position: absolute;
+    inset: -6% 0;
+    width: 100%; height: 112%;
+    object-fit: cover; object-position: center 45%;
+    opacity: 0.94;
+    will-change: transform, opacity;
+  }
+  #sky-mountains {
+    position: absolute;
+    inset: -4% 0 0 0;
+    width: 100%; height: 108%;
+    object-fit: cover; object-position: center bottom;
+    opacity: 0.14;
+    will-change: transform, opacity;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 36%, rgba(0,0,0,1) 100%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 36%, rgba(0,0,0,1) 100%);
+  }
+  .sky-sun-veil {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 92% 65% at 50% 24%, rgba(255, 253, 248, 0.56) 0%, rgba(248, 246, 241, 0.14) 68%, rgba(248, 246, 241, 0) 100%);
+  }
+
+  /* =====================================================================
+     LIVE 3D WEBGL2 ARCHITECTURAL OUTLINE CANVAS + 2D OVERLAY CANVAS
+     ===================================================================== */
+  #gl-canvas, #fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+  }
+  #gl-canvas { z-index: 2; }
+  #fx-canvas { z-index: 3; }
+
+  /* =====================================================================
+     MINIMAL WEBSITE HEADER (WITH OFFICIAL RADIAL LOGO!)
+     ===================================================================== */
+  .site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 66px;
+    z-index: 50;
+    background: rgba(248, 246, 241, 0.54);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(20, 19, 17, 0.06);
+  }
+  .header-inner {
+    max-width: var(--max-w);
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--ink);
+    font-weight: 600; font-size: 15.5px; letter-spacing: -0.02em;
+  }
+  .brand-mark {
+    width: 25px;
+    height: 25px;
+    border-radius: 5.5px;
+    display: block;
+    border: 1px solid rgba(232, 93, 4, 0.16);
+    box-shadow: 0 2px 8px rgba(20, 19, 17, 0.04);
+    object-fit: cover;
+  }
+  .nav-right {
+    display: flex; align-items: center; gap: 26px;
+    font-size: 13.5px; color: var(--ink-2);
+  }
+  .nav-right a { text-decoration: none; color: inherit; transition: color 0.2s; }
+  .nav-right a:hover, .nav-right a.active-link { color: var(--orange); }
+  .nav-pill {
+    padding: 6px 15px; border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    color: var(--ink) !important;
+    background: rgba(254, 253, 251, 0.72);
+  }
+  .nav-pill:hover { border-color: var(--orange); color: var(--orange) !important; }
+
+  #progress-line {
+    position: fixed; top: 65px; left: 0;
+    height: 1.5px; width: 0%;
+    background: var(--orange); z-index: 55; opacity: 0.78;
+  }
+
+  /* =====================================================================
+     SINGLE-ENTITY FLYING "What if" MORPH
+     ===================================================================== */
+  #flying-whatif {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 46;
+    pointer-events: none;
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.024em;
+    color: var(--orange);
+    white-space: nowrap;
+    user-select: none;
+  }
+  #flying-whatif .fw-dash {
+    position: absolute;
+    right: calc(100% + 22px);
+    top: 52%;
+    width: 44px;
+    height: 2.4px;
+    background: rgba(232, 93, 4, 0.48);
+    transform: translateY(-50%) scaleX(0);
+    transform-origin: right center;
+    opacity: 0;
+  }
+  #flying-whatif .fw-ellipsis {
+    position: absolute;
+    left: 100%;
+    top: 0;
+    opacity: 0;
+  }
+
+  /* Subtle 3D Outline Style Switcher (bottom-left) */
+  #style-switcher {
+    position: fixed;
+    left: 20px;
+    bottom: 18px;
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(254, 253, 251, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(20, 19, 17, 0.11);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    box-shadow: 0 8px 24px rgba(20, 19, 17, 0.06);
+  }
+  #style-switcher button {
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    font-family: inherit;
+    font-size: inherit;
+    letter-spacing: inherit;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  #style-switcher button.active {
+    background: var(--ink);
+    color: #f8f6f1;
+  }
+  #style-switcher button:not(.active):hover { color: var(--ink); }
+
+  /* =====================================================================
+     EDITORIAL FLOW & SYNCHRONIZED STICKY STAGES
+     Every content section cleanly frames Headline (top) · 3D Bell 412 (open middle sky) · Artifact/Pill (bottom)
+     so typography NEVER collides with the helicopter!
+     ===================================================================== */
+  main { position: relative; z-index: 10; }
+  .wrap { max-width: var(--max-w); margin: 0 auto; padding: 0 36px; }
+
+  .beat {
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center; position: relative;
+  }
+  .beat-hero {
+    min-height: 98vh;
+    padding: 130px 0 90px;
+  }
+
+  /* Unified Sticky Showcase Framing (Slides 2, 3, 4, 5, 6) */
+  .beat-sticky-outer {
+    justify-content: flex-start;
+    padding: 0;
+  }
+  .beat-wing    { min-height: 220vh; }
+  .beat-floor   { min-height: 142vh; }
+  .beat-gearbox { min-height: 276vh; }
+  .beat-minutes { min-height: 235vh; }
+  .beat-support { min-height: 146vh; }
+
+  .sticky-frame {
+    position: sticky;
+    top: 66px;
+    height: calc(100vh - 66px);
+    width: 100%;
+    padding: 32px 36px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sticky-frame.top-only {
+    justify-content: flex-start;
+  }
+  .sticky-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    will-change: opacity;
+  }
+
+  .title-xl {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(42px, 4.9vw, 72px);
+    line-height: 1.03;
+    letter-spacing: -0.024em;
+    color: var(--ink);
+    max-width: 18ch;
+  }
+  .title-hero {
+    font-size: clamp(42px, 4.9vw, 72px);
+    max-width: 24ch;
+    position: relative;
+  }
+  .title-xl em { font-style: italic; color: var(--ink-2); }
+
+  #hero-whatif-slot {
+    font-style: italic;
+    visibility: hidden;
+    display: inline-block;
+  }
+
+  /* Hero Typewriter Choreography */
+  .tw-ch { opacity: 0; transition: opacity 0.06s ease-out; }
+  .tw-ch.on { opacity: 1; }
+
+  .thought-slot {
+    height: 28px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: visible; position: relative;
+  }
+  #intro-thought {
+    display: inline-flex; align-items: center; gap: 18px;
+    font-family: var(--font-serif); font-weight: 400;
+    font-size: clamp(42px, 4.9vw, 72px);
+    line-height: 1.04; letter-spacing: -0.024em;
+    color: var(--ink); white-space: nowrap;
+    transform-origin: center center;
+    transform: translateY(108px) scale(1);
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), color 0.75s ease, letter-spacing 0.85s ease;
+    will-change: transform, color;
+  }
+  #intro-thought.settled {
+    transform: translateY(0px) scale(0.32);
+    color: var(--ink-3);
+    letter-spacing: 0.03em;
+  }
+  #intro-thought .it-dash {
+    width: 0; height: 3px; background: var(--orange); opacity: 0;
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.22s, opacity 0.45s ease 0.22s;
+  }
+  #intro-thought.settled .it-dash { width: 48px; opacity: 1; }
+
+  #hero-caret {
+    position: fixed; left: 0; top: 0;
+    width: 2.2px; height: 54px;
+    background: var(--orange); z-index: 48;
+    pointer-events: none; display: none; opacity: 0;
+  }
+  #hero-caret.active {
+    display: block; opacity: 1;
+    animation: caret-blink 0.85s steps(1) infinite;
+  }
+  @keyframes caret-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  .sub-whisper {
+    margin-top: 14px;
+    font-size: clamp(15.5px, 1.35vw, 19px);
+    color: var(--ink-2); font-weight: 400; letter-spacing: -0.01em; min-height: 1.35em;
+  }
+
+  .eyebrow-quiet {
+    font-family: var(--font-mono);
+    font-size: 10.5px; letter-spacing: 0.11em; text-transform: uppercase;
+    color: var(--ink-3); margin-bottom: 14px;
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  .eyebrow-quiet::before { content: ""; width: 16px; height: 1px; background: var(--orange); }
+
+  .reveal {
+    opacity: 0; transform: translateY(18px);
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  .scroll-cue {
+    margin-top: 52px;
+    display: inline-flex; flex-direction: column; align-items: center; gap: 12px;
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-3);
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .scroll-cue.show { opacity: 1; transform: translateY(0); }
+  .scroll-cue .bar { width: 1px; height: 42px; background: var(--line-strong); position: relative; overflow: hidden; }
+  .scroll-cue .bar::after {
+    content: ""; position: absolute; left: 0; top: -14px;
+    width: 1px; height: 14px; background: var(--orange);
+    animation: drop 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  @keyframes drop {
+    0% { top: -14px; opacity: 0; }
+    25% { opacity: 1; }
+    85% { top: 42px; opacity: 1; }
+    100% { top: 42px; opacity: 0; }
+  }
+
+  /* Slide 3: Simple Interface frosted card (anchored cleanly below Bell 412 skids!) */
+  .clarity-pill-card {
+    width: min(560px, 92vw);
+    background: var(--paper);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(20, 19, 17, 0.10); border-radius: 12px;
+    padding: 24px 32px;
+    box-shadow: 0 24px 60px rgba(20, 19, 17, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  .cp-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+  .cp-tail { font-family: var(--font-mono); font-size: 21px; font-weight: 500; letter-spacing: 0.04em; color: var(--ink); }
+  .cp-status { font-family: var(--font-mono); font-size: 11px; color: var(--orange); background: var(--orange-soft); padding: 4px 12px; border-radius: 999px; }
+  .cp-grid { margin-top: 17px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: left; }
+  .cp-cell span { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 5px; }
+  .cp-cell strong { font-family: var(--font-mono); font-size: 16px; font-weight: 500; color: var(--ink); }
+
+  /* Slide 5: HITL flow strip (anchored cleanly below Bell 412 skids while rotors install above!) */
+  .hitl-strip {
+    width: min(760px, 92vw);
+    background: var(--paper);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(20, 19, 17, 0.10); border-radius: 12px;
+    padding: 24px 34px;
+    box-shadow: 0 24px 60px rgba(20, 19, 17, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  .hitl-flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1.2fr; align-items: center; gap: 14px; }
+  .hf-step { text-align: left; }
+  .hf-step span { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 5px; }
+  .hf-step strong { font-size: 14.5px; font-weight: 500; color: var(--ink); }
+  .hf-arrow { width: 26px; height: 1px; background: rgba(232, 93, 4, 0.45); position: relative; }
+  .hf-arrow::after { content: ""; position: absolute; right: 0; top: -2.5px; width: 5px; height: 5px; border-top: 1px solid var(--orange); border-right: 1px solid var(--orange); transform: rotate(45deg); }
+  .hf-sign { padding-left: 18px; border-left: 2px solid var(--orange); text-align: left; }
+  .hf-sign .hfs-time { font-family: var(--font-mono); font-size: 19px; font-weight: 500; color: var(--orange); }
+  .hf-sign .hfs-lbl { font-family: var(--font-serif); font-style: italic; font-size: 19px; color: var(--ink); margin-top: 2px; }
+  .pin-dots { display: flex; gap: 6px; margin-top: 9px; }
+  .pin-dots span { width: 7.5px; height: 7.5px; border-radius: 50%; border: 1.5px solid var(--orange); transition: background 0.25s ease; }
+  .pin-dots span.on { background: var(--orange); }
+
+  /* Slide 6: Support beacon pill (anchored cleanly below spooling Bell 412!) */
+  .presence-pill {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 13px 26px; border-radius: 999px;
+    background: rgba(254, 253, 251, 0.80);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(20, 19, 17, 0.10);
+    font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; color: var(--ink-2);
+    box-shadow: 0 18px 46px rgba(20, 19, 17, 0.055);
+  }
+  .beacon { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); animation: beacon-ring 2.2s ease-out infinite; }
+  @keyframes beacon-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(232, 93, 4, 0.45); }
+    70%  { box-shadow: 0 0 0 12px rgba(232, 93, 4, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(232, 93, 4, 0); }
+  }
+
+  /* Finale */
+  .finale {
+    min-height: 100vh;
+    padding: 340px 32px 58px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end;
+    text-align: center; position: relative;
+  }
+  .rollout-pill {
+    margin-top: 22px; display: inline-flex; align-items: center; gap: 9px;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(254, 253, 251, 0.68);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(232, 93, 4, 0.24);
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-2);
+  }
+  .rollout-pill .r-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+  .doorway {
+    margin-top: 22px; display: inline-flex; align-items: center; gap: 20px;
+    padding: 13px 26px; border-radius: 999px;
+    background: rgba(254, 253, 251, 0.88);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(20, 19, 17, 0.12);
+    box-shadow: 0 20px 50px rgba(20, 19, 17, 0.08);
+  }
+  .doorway a { text-decoration: none; font-size: 14.5px; font-weight: 500; color: var(--ink-2); transition: color 0.2s; }
+  .doorway a:hover, .doorway a.hot { color: var(--orange); }
+  .doorway a.hot:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .doorway-note { font-size: 14px; font-weight: 400; color: var(--ink-2); letter-spacing: -0.005em; }
+  .doorway .sep { width: 1px; height: 15px; background: var(--line-strong); }
+
+  #replay-flight {
+    margin-top: 20px; background: none; border: none;
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--ink-3); cursor: pointer;
+    opacity: 0; transition: opacity 0.6s ease, color 0.2s ease; pointer-events: none;
+  }
+  #replay-flight.show { opacity: 1; pointer-events: auto; }
+  #replay-flight:hover { color: var(--orange); }
+
+  .site-footer {
+    position: relative; z-index: 10;
+    border-top: 1px solid rgba(20, 19, 17, 0.08);
+    background: rgba(248, 246, 241, 0.62);
+    backdrop-filter: blur(10px); padding: 24px 0;
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.07em; color: var(--ink-3);
+  }
+  .footer-inner { max-width: var(--max-w); margin: 0 auto; padding: 0 36px 0 290px; display: flex; justify-content: space-between; align-items: center; }
+
+  @media (max-width: 900px) {
+    .hitl-flow { grid-template-columns: 1fr; gap: 14px; }
+    .hf-arrow { display: none; }
+    .hf-sign { border-left: none; border-top: 2px solid var(--orange); padding-left: 0; padding-top: 12px; }
+    .footer-inner { padding: 0 36px; flex-direction: column; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="sky-stage" aria-hidden="true">
+  <img id="sky-upper" src="assets/plate-sky.jpg" alt="" />
+  <img id="sky-mountains" src="assets/plate-horizon.jpg" alt="" />
+  <div class="sky-sun-veil"></div>
+</div>
+
+<!-- LIVE 3D WEBGL2: REAL BELL 412 + 3D FIXED WINGS + REAL 3D EXTRUDED PLANETARY GEARBOX -->
+<canvas id="gl-canvas" aria-hidden="true"></canvas>
+<!-- 2D OVERLAY: OFFICIAL RADIAL LOGO ON SUN GEAR, 3D GEAR LABELS, WING MARQUEE, PHYSICS TOW ROPE & SAILCLOTH BANNER -->
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+<div id="progress-line"></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top">
+      <img class="brand-mark" src="assets/radial-logo-bundle/radial-logo.svg" alt="Sotro" />
+      <span>sotro</span>
+    </a>
+    <nav class="nav-right">
+      <a href="#rotorcraft" data-nav="rotorcraft">Rotorcraft</a>
+      <a href="#floor" data-nav="floor">Interface</a>
+      <a href="#connected" data-nav="connected">System</a>
+      <a href="#minutes" data-nav="minutes">Workflow</a>
+      <a href="#contact" data-nav="contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<!-- SINGLE-ENTITY FLYING "What if" -->
+<div id="flying-whatif" aria-hidden="true">
+  <span class="fw-dash" id="fw-dash"></span>
+  <span class="fw-word" id="fw-word"></span>
+  <span class="fw-ellipsis" id="fw-ellipsis">…</span>
+</div>
+<div id="hero-caret" aria-hidden="true"></div>
+
+<!-- Live 3D Outline Style Switcher -->
+<div id="style-switcher" role="group" aria-label="3D outline rendering style">
+  <button type="button" data-style="0" class="active">Pure ink</button>
+  <button type="button" data-style="1">Soft drafting</button>
+  <button type="button" data-style="2">Blueprint</button>
+</div>
+
+<main id="top">
+
+  <!-- SLIDE 1 · HERO ("We just thought" types FIRST at full main-title scale -> shrinks & glides up -> types "What if one system redefined rotorcraft management?") -->
+  <section class="beat beat-hero" id="hero-section">
+    <div class="wrap" id="hero-wrap" style="display:flex;flex-direction:column;align-items:center;will-change:opacity;">
+      <div class="thought-slot">
+        <div id="intro-thought">
+          <span class="it-dash"></span>
+          <span id="intro-thought-chars"></span>
+        </div>
+      </div>
+      <h1 class="title-xl title-hero" id="hero-h1">
+        <span id="hero-whatif-slot">What if</span><span id="hero-line1-rest"></span><br/>
+        <em id="hero-line2"></em>
+      </h1>
+      <div class="scroll-cue" id="hero-scroll-cue">
+        <span>Scroll</span>
+        <span class="bar"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 · ROTORCRAFT FIRST (BELL 412 YAWS 35° & REJECTS 3D FIXED WINGS VIA 3-STAGE MARQUEE PILL!) -->
+  <section class="beat beat-sticky-outer beat-wing" id="rotorcraft">
+    <div class="sticky-frame top-only">
+      <div class="sticky-head reveal">
+        <div class="eyebrow-quiet">Rotorcraft first</div>
+        <h2 class="title-xl">
+          Built specifically<br/>
+          <em>for rotorcraft?</em>
+        </h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 · SIMPLE INTERFACE (TURBINE ENGINE COWLING LOWERS & SEATS ONTO CABIN ROOF!) -->
+  <section class="beat beat-sticky-outer beat-floor" id="floor">
+    <div class="sticky-frame">
+      <div class="sticky-head reveal">
+        <div class="eyebrow-quiet">Simple interface</div>
+        <h2 class="title-xl">
+          Made for hands<br/>
+          <em>on the aircraft?</em>
+        </h2>
+        <div class="sub-whisper">A simple interface with nothing you don't need.</div>
+      </div>
+      <div class="clarity-pill-card reveal">
+        <div class="cp-head">
+          <span class="cp-tail">C-FAHR</span>
+          <span class="cp-status">Airworthy · 41.6 hrs</span>
+        </div>
+        <div class="cp-grid">
+          <div class="cp-cell"><span>Next task</span><strong>100-Hr Insp</strong></div>
+          <div class="cp-cell"><span>Parts</span><strong>Reserved</strong></div>
+          <div class="cp-cell"><span>Status</span><strong>Clear</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 · ONE OPERATING SYSTEM (4 3D TILTED GEARS -> LOCK TOOTH-TO-TOOTH + OFFICIAL SOTRO LOGO -> TILT CLOCKWISE TOP-FIRST INTO TRANSMISSION!) -->
+  <section class="beat beat-sticky-outer beat-gearbox" id="connected">
+    <div class="sticky-frame top-only">
+      <div class="sticky-head reveal" id="gearbox-heading">
+        <div class="eyebrow-quiet">One operating system</div>
+        <h2 class="title-xl">
+          One system connected<br/>
+          <em>everything?</em>
+        </h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 · HUMAN IN THE LOOP (4-BLADE MAIN ROTOR + 2-BLADE TAIL ROTOR LOWER & LOCK IN PLACE — STATIONARY UNTIL SUPPORT!) -->
+  <section class="beat beat-sticky-outer beat-minutes" id="minutes">
+    <div class="sticky-frame top-only">
+      <div class="sticky-head reveal">
+        <div class="eyebrow-quiet">Human in the loop</div>
+        <h2 class="title-xl">
+          Days of work<br/>
+          <em>took minutes?</em>
+        </h2>
+        <div class="sub-whisper">The machine prepares. You sign.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 · DIRECT SUPPORT (TURBINE IGNITION & ROTORS SPOOLING SMOOTHLY FROM 0 -> FLIGHT RPM!) -->
+  <section class="beat beat-sticky-outer beat-support" id="support">
+    <div class="sticky-frame">
+      <div class="sticky-head reveal">
+        <div class="eyebrow-quiet">Direct support</div>
+        <h2 class="title-xl">
+          Support answered<br/>
+          <em>right away?</em>
+        </h2>
+        <div class="sub-whisper">Direct to the engineers who built it.</div>
+      </div>
+      <div class="presence-pill reveal">
+        <span class="beacon"></span>
+        <span>DIRECT TO THE ENGINEERS · STANDING BESIDE YOUR CREW</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7 · FINALE (PHYSICS ROPE STRUGGLE + 3D BANKING TAKEOFF + OFFICIAL SOTRO WOVEN SAILCLOTH BANNER -> PERMANENT CENTER LOGO) -->
+  <section class="finale" id="contact">
+    <div class="reveal" style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;">
+      <h2 class="title-xl">
+        Clear as<br/>
+        <em>the sky.</em>
+      </h2>
+      <div class="rollout-pill">
+        <span class="r-dot"></span>
+        <span>Now in invite-only rollout</span>
+      </div>
+      <div class="doorway">
+        <span class="doorway-note">We’d love to talk</span>
+        <span class="sep"></span>
+        <a href="mailto:hello@sotro.io" class="hot">hello@sotro.io</a>
+      </div>
+      <button id="replay-flight" type="button">↻ Replay flight</button>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>SOTRO AVIATION · ROTORCRAFT MANAGEMENT</span>
+    <span>NOW IN INVITE-ONLY ROLLOUT</span>
+  </div>
+</footer>
+
+<script>
+/* ============================================================================
+   1. HERO TYPEWRITER CHOREOGRAPHY + SINGLE-ENTITY FLYING "What if" MORPH
+   ============================================================================ */
+const introThoughtEl = document.getElementById('intro-thought');
+const introThoughtChars = document.getElementById('intro-thought-chars');
+const heroH1 = document.getElementById('hero-h1');
+const heroWhatIfSlot = document.getElementById('hero-whatif-slot');
+const heroLine1Rest = document.getElementById('hero-line1-rest');
+const heroLine2 = document.getElementById('hero-line2');
+const heroScrollCue = document.getElementById('hero-scroll-cue');
+const heroCaret = document.getElementById('hero-caret');
+
+const flyingWhatIf = document.getElementById('flying-whatif');
+const fwDash = document.getElementById('fw-dash');
+const fwWord = document.getElementById('fw-word');
+const fwEllipsis = document.getElementById('fw-ellipsis');
+
+function makeCharSpans(str, parent) {
+  const spans = [];
+  for (const ch of str) {
+    const s = document.createElement('span');
+    s.className = 'tw-ch';
+    s.textContent = ch;
+    parent.appendChild(s);
+    spans.push(s);
+  }
+  return spans;
+}
+
+const thoughtSpans = makeCharSpans('We just thought', introThoughtChars);
+const whatIfSpans  = makeCharSpans('What if', fwWord);
+const line1Spans   = makeCharSpans(' one system redefined', heroLine1Rest);
+const line2Spans   = makeCharSpans('rotorcraft management?', heroLine2);
+const allHeroSpans = [...whatIfSpans, ...line1Spans, ...line2Spans];
+
+let introDone = false;
+let heroTypingActive = false;
+
+function positionCaretAt(spanEl) {
+  if (!spanEl || !heroTypingActive) { heroCaret.classList.remove('active'); return; }
+  const r = spanEl.getBoundingClientRect();
+  heroCaret.style.left = (r.right + 2.5).toFixed(1) + 'px';
+  heroCaret.style.top = (r.top + r.height * 0.14).toFixed(1) + 'px';
+  heroCaret.style.height = (r.height * 0.74).toFixed(1) + 'px';
+  heroCaret.classList.add('active');
+}
+function hideHeroCaret() {
+  heroTypingActive = false;
+  heroCaret.classList.remove('active');
+}
+function finishIntroImmediately() {
+  if (introDone) return;
+  introDone = true;
+  hideHeroCaret();
+  thoughtSpans.forEach(s => s.classList.add('on'));
+  introThoughtEl.classList.add('settled');
+  allHeroSpans.forEach(s => s.classList.add('on'));
+  heroScrollCue.classList.add('show');
+}
+
+(function runHeroTypewriter() {
+  if (window.scrollY > 24) { finishIntroImmediately(); return; }
+  let ti = 0, hi = 0;
+  function typeThought() {
+    if (introDone) return;
+    if (ti === 0) heroTypingActive = true;
+    if (ti < thoughtSpans.length) {
+      const sp = thoughtSpans[ti];
+      sp.classList.add('on');
+      positionCaretAt(sp);
+      ti++;
+      setTimeout(typeThought, ti === 1 ? 75 : 52);
+    } else {
+      setTimeout(() => {
+        if (introDone) return;
+        hideHeroCaret();
+        introThoughtEl.classList.add('settled');
+        setTimeout(() => {
+          if (introDone) return;
+          heroTypingActive = true;
+          function typeHero() {
+            if (introDone) return;
+            if (hi < allHeroSpans.length) {
+              const sp = allHeroSpans[hi];
+              sp.classList.add('on');
+              positionCaretAt(sp);
+              hi++;
+              const delay = hi === whatIfSpans.length ? 160 : (hi === whatIfSpans.length + line1Spans.length ? 90 : 32);
+              setTimeout(typeHero, delay);
+            } else {
+              setTimeout(() => { hideHeroCaret(); introDone = true; heroScrollCue.classList.add('show'); }, 360);
+            }
+          }
+          typeHero();
+        }, 680);
+      }, 420);
+    }
+  }
+  setTimeout(typeThought, 240);
+})();
+
+let slotMetrics = { docLeft: 320, docTop: 320, fontSize: 70 };
+function measureHeroWhatIfSlot() {
+  const cs = getComputedStyle(heroH1);
+  const fs = parseFloat(cs.fontSize) || 70;
+  flyingWhatIf.style.fontSize = fs.toFixed(2) + 'px';
+  const r = heroWhatIfSlot.getBoundingClientRect();
+  slotMetrics = { docLeft: r.left, docTop: r.top + window.scrollY, fontSize: fs };
+}
+window.addEventListener('resize', measureHeroWhatIfSlot);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureHeroWhatIfSlot);
+measureHeroWhatIfSlot();
+
+/* ============================================================================
+   2. SLIDE 2 REJECTION SHAKE STATE (3-STAGE MARQUEE PILL DIRECTLY ON WINGS)
+   ============================================================================ */
+let wingShakeTriggered = false, wingShakeStart = 0;
+
+/* ============================================================================
+   3. OFFICIAL 72-RAY SOTRO RADIAL LOGO + UNDERSLUNG WOVEN SAILCLOTH BANNER
+      Loads the exact official vector export from radial-logo-bundle
+      (assets/sotro-logo-official.svg) for BOTH the 3D Sun Gear AND the
+      helicopter underslung woven sailcloth banner -> permanent center logo!
+   ============================================================================ */
+let sunEmblemCanvas = null;
+let bannerClothCanvas = null, bannerLogoCanvas = null;
+
+function buildWovenClothCanvas() {
+  const bw = 1040, bh = 328;
+  const c1 = document.createElement('canvas'); c1.width = bw; c1.height = bh;
+  const g1 = c1.getContext('2d');
+
+  // Sunlit off-white ripstop sailcloth base gradient
+  const baseGrad = g1.createLinearGradient(0, 0, 0, bh);
+  baseGrad.addColorStop(0.0, '#fffdf7');
+  baseGrad.addColorStop(0.45, '#faf6ec');
+  baseGrad.addColorStop(1.0, '#ece6d9');
+  g1.fillStyle = baseGrad;
+  g1.fillRect(4, 4, bw - 8, bh - 8);
+
+  const sunGlow = g1.createRadialGradient(bw * 0.50, bh * 0.28, 30, bw * 0.50, bh * 0.48, bw * 0.56);
+  sunGlow.addColorStop(0, 'rgba(255, 252, 242, 0.58)');
+  sunGlow.addColorStop(1, 'rgba(235, 226, 208, 0.0)');
+  g1.fillStyle = sunGlow;
+  g1.fillRect(4, 4, bw - 8, bh - 8);
+
+  // Fine woven ripstop grid
+  g1.strokeStyle = 'rgba(105, 95, 80, 0.055)';
+  g1.lineWidth = 1;
+  g1.beginPath();
+  for (let x = 14; x < bw - 14; x += 12) { g1.moveTo(x, 6); g1.lineTo(x, bh - 6); }
+  for (let y = 14; y < bh - 14; y += 12) { g1.moveTo(6, y); g1.lineTo(bw - 6, y); }
+  g1.stroke();
+
+  // Subtle vertical panel seams
+  g1.strokeStyle = 'rgba(72, 64, 54, 0.10)';
+  g1.lineWidth = 1.3;
+  for (const sx of [260, 520, 780]) {
+    g1.beginPath(); g1.moveTo(sx, 28); g1.lineTo(sx, bh - 22); g1.stroke();
+    g1.strokeStyle = 'rgba(255, 253, 248, 0.45)';
+    g1.beginPath(); g1.moveTo(sx + 1.5, 28); g1.lineTo(sx + 1.5, bh - 22); g1.stroke();
+    g1.strokeStyle = 'rgba(72, 64, 54, 0.10)';
+  }
+
+  // Reinforced TOP spreader-bar header sleeve & weighted BOTTOM stabilizer sleeve (true helicopter underslung rig!)
+  g1.fillStyle = 'rgba(42, 37, 32, 0.095)';
+  g1.fillRect(4, 4, bw - 8, 28);
+  g1.fillStyle = 'rgba(42, 37, 32, 0.075)';
+  g1.fillRect(4, bh - 24, bw - 8, 20);
+  g1.fillStyle = 'rgba(42, 37, 32, 0.04)';
+  g1.fillRect(4, 4, 18, bh - 8); g1.fillRect(bw - 22, 4, 18, bh - 8);
+
+  // Corner reinforcement gussets at top spreader shackle points
+  g1.fillStyle = 'rgba(38, 34, 29, 0.08)';
+  g1.beginPath(); g1.moveTo(4, 4); g1.lineTo(96, 4); g1.lineTo(4, 62); g1.closePath(); g1.fill();
+  g1.beginPath(); g1.moveTo(bw - 4, 4); g1.lineTo(bw - 96, 4); g1.lineTo(bw - 4, 62); g1.closePath(); g1.fill();
+
+  // Double-stitched dashed perimeter
+  g1.strokeStyle = 'rgba(54, 48, 40, 0.28)'; g1.lineWidth = 1.1; g1.setLineDash([5, 4]);
+  g1.strokeRect(14, 14, bw - 28, bh - 28); g1.strokeRect(20, 32, bw - 40, bh - 56);
+  g1.setLineDash([]);
+
+  g1.strokeStyle = 'rgba(32, 29, 24, 0.34)'; g1.lineWidth = 2; g1.strokeRect(4, 4, bw - 8, bh - 8);
+
+  // Two machined brass grommets along the TOP spreader header for the twin belly-sling shackles!
+  for (const gx of [76, bw - 76]) {
+    const gy = 18;
+    const gr = g1.createLinearGradient(gx - 10, gy - 10, gx + 10, gy + 10);
+    gr.addColorStop(0, '#c8c3b8'); gr.addColorStop(0.5, '#59544c'); gr.addColorStop(1, '#e6e1d7');
+    g1.fillStyle = gr; g1.beginPath(); g1.arc(gx, gy, 9.5, 0, Math.PI * 2); g1.fill();
+    g1.fillStyle = '#e7e2d8'; g1.beginPath(); g1.arc(gx, gy, 4.4, 0, Math.PI * 2); g1.fill();
+    g1.strokeStyle = 'rgba(20, 19, 17, 0.55)'; g1.lineWidth = 1.3; g1.stroke();
+  }
+  bannerClothCanvas = c1;
+}
+buildWovenClothCanvas();
+
+// Load the official 72-ray Sotro radial SVG and rasterize crisp supersampled canvases for Sun Gear + Banner!
+(function loadOfficialSotroLogo() {
+  const img = new Image();
+  img.onload = () => {
+    // 1) Circular-feathered official emblem for the 3D Planetary Gearbox Central Sun Gear (512x512!)
+    const sc = document.createElement('canvas'); sc.width = 512; sc.height = 512;
+    const sg = sc.getContext('2d');
+    // Slight 1.15x zoom so the bold helicopter radial silhouette sits proud and crisp inside the circular hub!
+    const sPad = -36;
+    sg.drawImage(img, sPad, sPad, 512 - sPad * 2, 512 - sPad * 2);
+    // Feather outer thin rays gently to a clean circle matching the machined sun-gear collar!
+    sg.globalCompositeOperation = 'destination-in';
+    const maskG = sg.createRadialGradient(256, 256, 178, 256, 256, 250);
+    maskG.addColorStop(0, 'rgba(0,0,0,1)');
+    maskG.addColorStop(0.75, 'rgba(0,0,0,0.88)');
+    maskG.addColorStop(1, 'rgba(0,0,0,0)');
+    sg.fillStyle = maskG;
+    sg.fillRect(0, 0, 512, 512);
+    sunEmblemCanvas = sc;
+
+    // 2) Supersampled official radial emblem + "sotro" wordmark for the Sailcloth Banner -> Permanent Center Logo!
+    const bw = 1040, bh = 328;
+    const c2 = document.createElement('canvas'); c2.width = bw; c2.height = bh;
+    const g2 = c2.getContext('2d');
+
+    // Render crisp official emblem with delicate radial sunbeam feather so outer rays melt cleanly into alpine sky!
+    const markBox = 286;
+    const mc = document.createElement('canvas'); mc.width = markBox; mc.height = markBox;
+    const mg = mc.getContext('2d');
+    mg.drawImage(img, -10, -10, markBox + 20, markBox + 20);
+    mg.globalCompositeOperation = 'destination-in';
+    const mGrad = mg.createRadialGradient(markBox / 2, markBox / 2, markBox * 0.39, markBox / 2, markBox / 2, markBox * 0.50);
+    mGrad.addColorStop(0, 'rgba(0,0,0,1)');
+    mGrad.addColorStop(0.76, 'rgba(0,0,0,0.90)');
+    mGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    mg.fillStyle = mGrad;
+    mg.fillRect(0, 0, markBox, markBox);
+
+    const drawBannerLogo = () => {
+      g2.clearRect(0, 0, bw, bh);
+      g2.drawImage(mc, 190, (bh - markBox) * 0.5);
+      g2.fillStyle = '#141311';
+      g2.font = '600 124px "Karla", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+      g2.textBaseline = 'middle';
+      g2.fillText('sotro', 496, bh * 0.5 + 4);
+      bannerLogoCanvas = c2;
+    };
+    drawBannerLogo();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawBannerLogo);
+  };
+  img.src = 'assets/sotro-logo-official.svg';
+})();
+
+/* ============================================================================
+   4. WEBGL2 2-PASS ARCHITECTURAL OUTLINE RENDERER
+   ============================================================================ */
+const glCanvas = document.getElementById('gl-canvas');
+const gl = glCanvas.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true });
+const fxCanvas = document.getElementById('fx-canvas');
+const fxCtx = fxCanvas.getContext('2d');
+
+let renderStyle = 0;
+document.querySelectorAll('#style-switcher button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    renderStyle = Number(btn.dataset.style);
+    document.querySelectorAll('#style-switcher button').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+const M4 = {
+  ident: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+  mul: (a, b) => {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++)
+      for (let r = 0; r < 4; r++)
+        o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+    return o;
+  },
+  persp: (fovY, aspect, near, far) => {
+    const f = 1 / Math.tan(fovY * 0.5), nf = 1 / (near - far);
+    return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+  },
+  lookAt: (eye, target, up) => {
+    const sub = (a,b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+    const norm = v => { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
+    const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const z = norm(sub(eye, target)), x = norm(cross(up, z)), y = cross(z, x);
+    return new Float32Array([x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dot(x,eye),-dot(y,eye),-dot(z,eye),1]);
+  },
+  translate: (x,y,z) => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]),
+  scale: (x,y,z) => new Float32Array([x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1]),
+  rotX: a => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); },
+  rotY: a => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); },
+  rotZ: a => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); },
+  projectToScreen: (mvp, p, W, H) => {
+    const x=p[0], y=p[1], z=p[2];
+    const cx = mvp[0]*x + mvp[4]*y + mvp[8]*z + mvp[12];
+    const cy = mvp[1]*x + mvp[5]*y + mvp[9]*z + mvp[13];
+    const cw = mvp[3]*x + mvp[7]*y + mvp[11]*z + mvp[15];
+    if (Math.abs(cw) < 1e-6) return [-9999, -9999];
+    return [(cx / cw * 0.5 + 0.5) * W, (-cy / cw * 0.5 + 0.5) * H];
+  }
+};
+function mat3FromMat4(m) { return new Float32Array([m[0],m[1],m[2], m[4],m[5],m[6], m[8],m[9],m[10]]); }
+
+function compileShader(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error('Shader:', gl.getShaderInfoLog(s));
+  return s;
+}
+function makeProgram(vs, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error('Link:', gl.getProgramInfoLog(p));
+  return p;
+}
+
+const gbufProg = makeProgram(`#version 300 es
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+uniform mat4 uMV;
+uniform mat4 uProj;
+uniform mat3 uNormMat;
+out vec3 vNormal;
+out float vViewZ;
+void main() {
+  vec4 vp = uMV * vec4(aPos, 1.0);
+  vViewZ = -vp.z;
+  vNormal = normalize(uNormMat * aNorm);
+  gl_Position = uProj * vp;
+}`, `#version 300 es
+precision highp float;
+in vec3 vNormal;
+in float vViewZ;
+uniform float uPartId;
+uniform float uPartAlpha;
+layout(location=0) out vec4 outNorm;
+layout(location=1) out vec4 outDepth;
+void main() {
+  vec3 N = normalize(vNormal);
+  if (!gl_FrontFacing) N = -N;
+  outNorm = vec4(N * 0.5 + 0.5, uPartAlpha);
+
+  float d = clamp((vViewZ - 0.5) / 21.5, 0.0, 1.0);
+  float d255 = d * 255.0;
+  float hi = floor(d255) / 255.0;
+  float lo = fract(d255);
+
+  vec3 L = normalize(vec3(0.45, 0.78, 0.48));
+  float shade = clamp(0.42 + 0.58 * (0.5 + 0.5 * dot(N, L)), 0.0, 1.0);
+  outDepth = vec4(hi, lo, shade, uPartId);
+}`);
+
+const outlineProg = makeProgram(`#version 300 es
+const vec2 POS[3] = vec2[](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+out vec2 vUV;
+void main() { vec2 p = POS[gl_VertexID]; vUV = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`,
+`#version 300 es
+precision highp float;
+in vec2 vUV;
+uniform sampler2D uNormTex;
+uniform sampler2D uDepthTex;
+uniform vec2 uTexel;
+uniform float uGlobalAlpha;
+uniform float uLayerAlpha;
+uniform float uSunAccent;
+uniform int uStyle;
+out vec4 fragColor;
+
+float readDepth(vec2 uv) { vec4 t = texture(uDepthTex, uv); return t.r + t.g / 255.0; }
+
+void main() {
+  vec4 cN = texture(uNormTex, vUV);
+  vec4 cD = texture(uDepthTex, vUV);
+  float centerMask = cN.a;
+
+  vec2 o1 = vec2(uTexel.x, 0.0), o2 = vec2(0.0, uTexel.y);
+  vec2 o3 = vec2(uTexel.x, uTexel.y), o4 = vec2(uTexel.x, -uTexel.y);
+
+  vec4 nL = texture(uNormTex, vUV - o1), nR = texture(uNormTex, vUV + o1);
+  vec4 nD = texture(uNormTex, vUV - o2), nU = texture(uNormTex, vUV + o2);
+  vec4 nTL = texture(uNormTex, vUV - o3), nBR = texture(uNormTex, vUV + o3);
+  vec4 nTR = texture(uNormTex, vUV + o4), nBL = texture(uNormTex, vUV - o4);
+
+  float maxMask = max(centerMask, max(max(nL.a, nR.a), max(nD.a, nU.a)));
+  if (maxMask < 0.01) discard;
+
+  vec3 gNx = (nR.rgb - nL.rgb) * 2.0 + (nBR.rgb - nTL.rgb) + (nTR.rgb - nBL.rgb);
+  vec3 gNy = (nU.rgb - nD.rgb) * 2.0 + (nTR.rgb - nBL.rgb) - (nBR.rgb - nTL.rgb);
+  float normEdge = sqrt(dot(gNx, gNx) + dot(gNy, gNy)) * 0.42;
+
+  float dL = readDepth(vUV - o1), dR = readDepth(vUV + o1);
+  float dD = readDepth(vUV - o2), dU = readDepth(vUV + o2);
+  float dTL = readDepth(vUV - o3), dBR = readDepth(vUV + o3);
+  float dTR = readDepth(vUV + o4), dBL = readDepth(vUV - o4);
+  float gDx = (dR - dL) * 2.0 + (dBR - dTL) + (dTR - dBL);
+  float gDy = (dU - dD) * 2.0 + (dTR - dBL) - (dBR - dTL);
+  float depthEdge = sqrt(gDx * gDx + gDy * gDy) * 26.0;
+
+  float maskEdge = (abs(nR.a - nL.a) + abs(nU.a - nD.a)) * 1.1;
+  float idL = texture(uDepthTex, vUV - o1).a, idR = texture(uDepthTex, vUV + o1).a;
+  float idD = texture(uDepthTex, vUV - o2).a, idU = texture(uDepthTex, vUV + o2).a;
+  float partEdge = smoothstep(0.015, 0.035, max(abs(idR - idL), abs(idU - idD))) * 0.90;
+
+  float rawEdge = max(max(normEdge, depthEdge), max(maskEdge, partEdge));
+  float ink = smoothstep(0.26, 0.78, rawEdge);
+
+  float isGlass   = 1.0 - step(0.025, abs(cD.a - 0.18));
+  float isSunGear = 1.0 - step(0.015, abs(cD.a - 0.87));
+  float isGearObj = step(0.84, cD.a);
+
+  vec3 baseInk  = vec3(0.095, 0.090, 0.082);
+  vec3 inkCol   = mix(baseInk, vec3(0.86, 0.35, 0.02), isSunGear * uSunAccent * 0.85);
+  vec3 paperCol = mix(vec3(0.975, 0.968, 0.950), vec3(0.885, 0.875, 0.855), isGlass * 0.55);
+
+  float effA = mix(uGlobalAlpha, 0.86, isGearObj);
+
+  float outAlpha = 0.0;
+  vec3 outCol = paperCol;
+
+  if (uStyle == 0) {
+    float fillA = centerMask * 0.78 * min(1.0, effA * 2.2);
+    float inkA  = ink * maxMask * effA * 1.22;
+    outAlpha = clamp(max(fillA, inkA), 0.0, 1.0);
+    outCol = mix(paperCol, inkCol, clamp(ink * 0.95, 0.0, 1.0));
+  } else if (uStyle == 1) {
+    float sh = pow(cD.b, 1.35);
+    vec3 shadedPaper = mix(vec3(0.68, 0.65, 0.60), vec3(0.985, 0.978, 0.962), sh);
+    shadedPaper = mix(shadedPaper, vec3(0.55, 0.54, 0.52), isGlass * 0.32);
+    float fillA = centerMask * 0.92 * min(1.0, effA * 2.5);
+    float inkA  = ink * maxMask * effA * 1.28;
+    outAlpha = clamp(max(fillA, inkA), 0.0, 1.0);
+    outCol = mix(shadedPaper, inkCol, clamp(ink * 0.96, 0.0, 1.0));
+  } else {
+    vec3 bpInk = mix(vec3(0.11, 0.24, 0.46), vec3(0.86, 0.35, 0.02), isSunGear * uSunAccent * 0.75);
+    vec3 bpWash = vec3(0.84, 0.90, 0.97);
+    float fillA = centerMask * 0.26 * min(1.0, effA * 1.8);
+    float inkA  = ink * maxMask * effA * 1.32;
+    outAlpha = clamp(max(fillA, inkA), 0.0, 1.0);
+    outCol = mix(bpWash, bpInk, clamp(ink * 0.96, 0.0, 1.0));
+  }
+
+  outAlpha *= uLayerAlpha;
+  fragColor = vec4(outCol * outAlpha, outAlpha);
+}`);
+
+// PASS 3: 5-TAP ROTATED-GRID SUBPIXEL ANTI-ALIASING FILTER (ELIMINATES STAIR-STEPS EVEN ON 1x EXTERNAL MONITORS!)
+const aaProg = makeProgram(`#version 300 es
+const vec2 POS[3] = vec2[](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+out vec2 vUV;
+void main() { vec2 p = POS[gl_VertexID]; vUV = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`,
+`#version 300 es
+precision highp float;
+in vec2 vUV;
+uniform sampler2D uEdgeTex;
+uniform vec2 uTexel;
+out vec4 fragColor;
+void main() {
+  vec2 d1 = vec2( 0.72,  0.28) * uTexel;
+  vec2 d2 = vec2(-0.28,  0.72) * uTexel;
+  vec4 c0 = texture(uEdgeTex, vUV);
+  vec4 c1 = texture(uEdgeTex, vUV + d1);
+  vec4 c2 = texture(uEdgeTex, vUV - d1);
+  vec4 c3 = texture(uEdgeTex, vUV + d2);
+  vec4 c4 = texture(uEdgeTex, vUV - d2);
+  fragColor = c0 * 0.32 + (c1 + c2 + c3 + c4) * 0.17;
+}`);
+
+let fbo = null, normTex = null, depthTex = null, depthRb = null, edgeFbo = null, edgeTex = null, fbW = 1, fbH = 1;
+let renderSS = 2, fxDpr = 2;
+const quadVAO = gl.createVertexArray();
+function setupFBO(w, h) {
+  fbW = Math.max(1, w); fbH = Math.max(1, h);
+  if (fbo) {
+    gl.deleteFramebuffer(fbo); gl.deleteTexture(normTex); gl.deleteTexture(depthTex); gl.deleteRenderbuffer(depthRb);
+    gl.deleteFramebuffer(edgeFbo); gl.deleteTexture(edgeTex);
+  }
+  const makeTex = () => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, fbW, fbH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  };
+  normTex = makeTex(); depthTex = makeTex(); edgeTex = makeTex();
+  depthRb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, depthRb);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, fbW, fbH);
+  fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, normTex, 0);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, depthTex, 0);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depthRb);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+
+  edgeFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, edgeFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, edgeTex, 0);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+
+function resizeAll() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const dpr = window.devicePixelRatio || 1;
+  const maxTex = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096, 4096);
+  const cap = Math.min(maxTex / Math.max(1, w), maxTex / Math.max(1, h));
+  // Always supersample >= 2.0x CSS pixels (capped safely by GPU max tex) so 1x external monitors render razor-smooth!
+  renderSS = Math.max(1.25, Math.min(Math.max(dpr, 2.0), cap, 2.5));
+  glCanvas.width = Math.floor(w * renderSS); glCanvas.height = Math.floor(h * renderSS);
+  setupFBO(glCanvas.width, glCanvas.height);
+
+  fxDpr = Math.min(Math.max(dpr, 2.0), 2.5);
+  fxCanvas.width = Math.floor(w * fxDpr); fxCanvas.height = Math.floor(h * fxDpr);
+  fxCtx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
+  measureHeroWhatIfSlot();
+}
+window.addEventListener('resize', resizeAll);
+resizeAll();
+
+/* ============================================================================
+   5. PROCEDURAL 3D EXTRUDED MACHINED PLANETARY GEARBOX MESHES (CNC CLEARANCE!)
+   ============================================================================ */
+function uploadMesh(posArr, nrmArr, idxArr) {
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(posArr), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(nrmArr), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idxArr), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, iCount: idxArr.length };
+}
+
+function build3DExternalGear(Z, m, thick) {
+  const Rp = (m * Z) * 0.5;
+  const Ra = Rp + m * 0.78;
+  const Rf = Rp - m * 1.08;
+  const step = (Math.PI * 2) / Z;
+  const hz = thick * 0.5;
+
+  const ring = [];
+  for (let i = 0; i < Z; i++) {
+    const a = i * step;
+    const pts = [
+      [a - step * 0.29, Rf],
+      [a - step * 0.13, Ra],
+      [a + step * 0.13, Ra],
+      [a + step * 0.29, Rf]
+    ];
+    for (const [ang, rad] of pts) ring.push([Math.cos(ang) * rad, Math.sin(ang) * rad]);
+  }
+  const N = ring.length;
+  const pos = [], nrm = [], idx = [];
+
+  const addCap = (zVal, nz, flip) => {
+    const cIdx = pos.length / 3;
+    pos.push(0, 0, zVal); nrm.push(0, 0, nz);
+    const start = pos.length / 3;
+    for (let i = 0; i < N; i++) { pos.push(ring[i][0], ring[i][1], zVal); nrm.push(0, 0, nz); }
+    for (let i = 0; i < N; i++) {
+      const a = start + i, b = start + ((i + 1) % N);
+      if (flip) idx.push(cIdx, b, a); else idx.push(cIdx, a, b);
+    }
+  };
+  addCap(+hz, +1, false);
+  addCap(-hz, -1, true);
+
+  for (let i = 0; i < N; i++) {
+    const p0 = ring[i], p1 = ring[(i + 1) % N];
+    const ex = p1[0] - p0[0], ey = p1[1] - p0[1];
+    const el = Math.hypot(ex, ey) || 1;
+    const nx = ey / el, ny = -ex / el;
+    const base = pos.length / 3;
+    pos.push(p0[0], p0[1], +hz,  p0[0], p0[1], -hz,  p1[0], p1[1], -hz,  p1[0], p1[1], +hz);
+    nrm.push(nx, ny, 0,          nx, ny, 0,          nx, ny, 0,          nx, ny, 0);
+    idx.push(base, base+1, base+2, base, base+2, base+3);
+  }
+
+  return uploadMesh(pos, nrm, idx);
+}
+
+function build3DInternalRingGear(Z, m, thick) {
+  const Rp = (m * Z) * 0.5;
+  const rTip  = Rp - m * 0.76;
+  const rRoot = Rp + m * 1.08;
+  const rOut  = Rp + m * 4.15;
+  const step = (Math.PI * 2) / Z;
+  const hz = thick * 0.52;
+
+  const inner = [], outer = [];
+  for (let i = 0; i < Z; i++) {
+    const a = i * step;
+    const pts = [
+      [a - step * 0.29, rRoot],
+      [a - step * 0.13, rTip],
+      [a + step * 0.13, rTip],
+      [a + step * 0.29, rRoot]
+    ];
+    for (const [ang, rad] of pts) {
+      inner.push([Math.cos(ang) * rad, Math.sin(ang) * rad]);
+      outer.push([Math.cos(ang) * rOut, Math.sin(ang) * rOut]);
+    }
+  }
+  const N = inner.length;
+  const pos = [], nrm = [], idx = [];
+
+  const addAnnulus = (zVal, nz, flip) => {
+    const base = pos.length / 3;
+    for (let i = 0; i < N; i++) {
+      pos.push(inner[i][0], inner[i][1], zVal); nrm.push(0, 0, nz);
+      pos.push(outer[i][0], outer[i][1], zVal); nrm.push(0, 0, nz);
+    }
+    for (let i = 0; i < N; i++) {
+      const i0 = base + i * 2, i1 = base + ((i + 1) % N) * 2;
+      if (flip) idx.push(i0, i1, i1+1, i0, i1+1, i0+1);
+      else      idx.push(i0, i1+1, i1, i0, i0+1, i1+1);
+    }
+  };
+  addAnnulus(+hz, +1, false);
+  addAnnulus(-hz, -1, true);
+
+  for (let i = 0; i < N; i++) {
+    const p0 = inner[i], p1 = inner[(i + 1) % N];
+    const ex = p1[0] - p0[0], ey = p1[1] - p0[1];
+    const el = Math.hypot(ex, ey) || 1;
+    const nx = -ey / el, ny = ex / el;
+    const base = pos.length / 3;
+    pos.push(p0[0], p0[1], +hz,  p1[0], p1[1], +hz,  p1[0], p1[1], -hz,  p0[0], p0[1], -hz);
+    nrm.push(nx, ny, 0,          nx, ny, 0,          nx, ny, 0,          nx, ny, 0);
+    idx.push(base, base+1, base+2, base, base+2, base+3);
+  }
+
+  const oBase = pos.length / 3;
+  for (let i = 0; i <= N; i++) {
+    const p = outer[i % N];
+    const pl = Math.hypot(p[0], p[1]) || 1;
+    const nx = p[0] / pl, ny = p[1] / pl;
+    pos.push(p[0], p[1], +hz,  p[0], p[1], -hz);
+    nrm.push(nx, ny, 0,        nx, ny, 0);
+  }
+  for (let i = 0; i < N; i++) {
+    const k = oBase + i * 2;
+    idx.push(k, k+1, k+3, k, k+3, k+2);
+  }
+
+  return uploadMesh(pos, nrm, idx);
+}
+
+const GEAR_M = 0.044;
+const GEAR_ZS = 24, GEAR_ZP = 18, GEAR_ZR = 60;
+const GEAR_RS = (GEAR_M * GEAR_ZS) * 0.5;
+const GEAR_RP = (GEAR_M * GEAR_ZP) * 0.5;
+const GEAR_D  = GEAR_RS + GEAR_RP;
+const GEAR_THICK = 0.112;
+
+const gearSunMesh    = build3DExternalGear(GEAR_ZS, GEAR_M, GEAR_THICK);
+const gearPlanetMesh = build3DExternalGear(GEAR_ZP, GEAR_M, GEAR_THICK);
+const gearRingMesh   = build3DInternalRingGear(GEAR_ZR, GEAR_M, GEAR_THICK * 1.18);
+
+/* ============================================================================
+   6. LOAD PACKED REAL BELL 412 3D SUB-ASSEMBLIES
+   ============================================================================ */
+let modelReady = false, pivots = null;
+const meshes = {};
+
+async function loadBell412() {
+  const [meta, buf] = await Promise.all([
+    fetch('assets/bell412.json').then(r => r.json()),
+    fetch('assets/bell412.bin').then(r => r.arrayBuffer())
+  ]);
+  pivots = meta.pivots;
+  for (const [name, info] of Object.entries(meta.parts)) {
+    const pos = new Float32Array(buf, info.posOff, info.posLen / 4);
+    const nrm = new Float32Array(buf, info.nrmOff, info.nrmLen / 4);
+    const idx = new Uint32Array(buf, info.idxOff, info.idxLen / 4);
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    meshes[name] = { vao, iCount: info.iCount, bbox: info.bbox };
+  }
+  modelReady = true;
+}
+loadBell412();
+
+function drawMarquee(ctx, x, y, w, h, alpha, label, pillBg, viewportW) {
+  if (alpha <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, w, h);
+  ctx.beginPath(); ctx.moveTo(x + w*0.5, y); ctx.lineTo(x + w*0.5, y - 15); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + w*0.5, y - 19, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  [[x,y],[x+w*0.5,y],[x+w,y],[x,y+h*0.5],[x+w,y+h*0.5],[x,y+h],[x+w*0.5,y+h],[x+w,y+h]].forEach(([px, py]) => {
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(px - 3.5, py - 3.5, 7, 7); ctx.strokeRect(px - 3.5, py - 3.5, 7, 7);
+  });
+  if (label) {
+    ctx.font = '500 11px "IBM Plex Mono", monospace';
+    const tw = ctx.measureText(label).width + 24;
+    const rawLx = x + w - tw;
+    const lx = Math.max(36, Math.min((viewportW || 1440) - tw - 36, rawLx));
+    const ly = y - 37;
+    ctx.fillStyle = pillBg || '#2563eb';
+    ctx.beginPath();
+    ctx.roundRect(lx, ly, tw, 25, 3);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(label, lx + 12, ly + 16.5);
+  }
+  ctx.restore();
+}
+
+/* ============================================================================
+   7. MASTER SYNCHRONIZED 7-SECTION CHOREOGRAPHY LOOP
+      Every section is cleanly synced via exact sticky scroll state:
+      - Slide 1 (Hero)       : Typewriter intro + single-entity flying "What if"
+      - Slide 2 (Rotorcraft) : Base airframe ready -> 3D yaw + twin 3D fixed-wing rejection
+      - Slide 3 (Interface)  : Top turbine engine cowling lowers & bolts onto cabin roof
+      - Slide 4 (System)     : 3D Planetary Gearbox scatter -> lock + official Sotro logo -> clockwise top-first merge into transmission
+      - Slide 5 (Workflow)   : 4-blade Main Rotor + 2-blade Tail Rotor lower & lock onto mast (STATIONARY!) + 6 PIN dots sign off
+      - Slide 6 (Support)    : ROTOR IGNITION & SPOOL-UP (0 RPM -> flight-ready RPM) + subtle hover lift!
+      - Slide 7 (Finale)     : Rope snap -> struggle -> 3D banking climb towing official Sotro sailcloth banner -> permanent center logo!
+   ============================================================================ */
+const clamp = (v, lo=0, hi=1) => Math.max(lo, Math.min(hi, v));
+const smooth = (a, b, x) => { const t = clamp((x-a)/(b-a)); return t*t*(3-2*t); };
+const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeInOutCubic = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+const revObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+const skyUpper = document.getElementById('sky-upper');
+const skyMountains = document.getElementById('sky-mountains');
+const heroWrap = document.getElementById('hero-wrap');
+const progressLine = document.getElementById('progress-line');
+
+const rotorcraftSec = document.getElementById('rotorcraft');
+const floorSec      = document.getElementById('floor');
+const connectedSec  = document.getElementById('connected');
+const gearboxHeading = document.getElementById('gearbox-heading');
+const minutesSec    = document.getElementById('minutes');
+const supportSec    = document.getElementById('support');
+const contactSec    = document.getElementById('contact');
+
+const navLinks = Array.from(document.querySelectorAll('.nav-right a[data-nav]'));
+const replayBtn = document.getElementById('replay-flight');
+
+// Helper: exact sticky scroll progress [0..1], past-flag, and smooth visual presence envelope!
+function stickyState(el) {
+  const r = el.getBoundingClientRect();
+  const H = window.innerHeight;
+  const stickyH = H - 66;
+  const travel = Math.max(1, r.height - stickyH);
+  const progress = clamp((66 - r.top) / travel);
+  const enter = smooth(H * 0.90, 66, r.top);
+  const exit  = smooth(66, H * 0.86, r.bottom);
+  const passed = r.bottom < H * 0.5;
+  return { progress, vis: enter * exit, passed, rect: r };
+}
+
+let curP = 0, targetP = 0;
+let takeoffStart = null, takeoffCompleted = false;
+let lastTime = performance.now();
+let mainAngle = 0, tailAngle = 0, gearSunAngle = 0;
+
+function onScroll() {
+  if (window.scrollY > 24 && !introDone) finishIntroImmediately();
+  const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  targetP = clamp(window.scrollY / maxS);
+  // Reset takeoff cleanly if user scrolls back up above Finale!
+  const finR = contactSec.getBoundingClientRect();
+  if (finR.top > window.innerHeight * 0.55 && takeoffStart !== null) {
+    takeoffStart = null; takeoffCompleted = false;
+    replayBtn.classList.remove('show');
+  }
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+replayBtn.addEventListener('click', () => {
+  takeoffStart = performance.now() + 100;
+  takeoffCompleted = false;
+  replayBtn.classList.remove('show');
+});
+
+function render(now) {
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
+  lastTime = now;
+  const tSec = now * 0.001;
+
+  curP += (targetP - curP) * 0.14;
+  const p = curP;
+  const W = window.innerWidth, H = window.innerHeight;
+  progressLine.style.width = (p * 100).toFixed(2) + '%';
+
+  // Exact live section sticky telemetry!
+  const wingSt  = stickyState(rotorcraftSec);
+  const floorSt = stickyState(floorSec);
+  const gearSt  = stickyState(connectedSec);
+  const minSt   = stickyState(minutesSec);
+  const supSt   = stickyState(supportSec);
+  const finR    = contactSec.getBoundingClientRect();
+  const finaleVis = smooth(H * 0.92, H * 0.18, finR.top);
+
+  // Active nav highlight
+  const activeKey = wingSt.vis > 0.5 ? 'rotorcraft'
+    : floorSt.vis > 0.5 ? 'floor'
+    : gearSt.vis > 0.5 ? 'connected'
+    : minSt.vis > 0.5 ? 'minutes'
+    : finaleVis > 0.5 ? 'contact' : '';
+  navLinks.forEach(a => a.classList.toggle('active-link', a.dataset.nav === activeKey));
+
+  // 1. Continuous alpine sky & rising mountain peaks
+  skyUpper.style.transform = `translate3d(0, ${(-p * 32).toFixed(1)}px, 0) scale(${(1.04 - p * 0.03).toFixed(4)})`;
+  const mtnAlpha = 0.14 + smooth(0.54, 0.96, p) * 0.80;
+  skyMountains.style.opacity = mtnAlpha.toFixed(3);
+  skyMountains.style.transform = `translate3d(0, ${((1 - p) * 54).toFixed(1)}px, 0) scale(${(1.06 - p * 0.05).toFixed(4)})`;
+
+  // 2. Single-entity flying "What if" + clean Hero dissolve before navbar
+  heroWrap.style.opacity = (1 - smooth(0.008, 0.055, p)).toFixed(3);
+  {
+    const flyT = easeInOutCubic(smooth(0.004, 0.088, p));
+    const scrollCarry = window.scrollY * (1 - smooth(0.003, 0.032, p));
+    const startX = slotMetrics.docLeft;
+    const startY = slotMetrics.docTop - scrollCarry;
+
+    const cornerLeft = Math.max(36, (W - 1180) * 0.5 + 36) + 28;
+    const cornerTop = 86;
+    const endScale = 29 / Math.max(20, slotMetrics.fontSize);
+
+    const arcY = -Math.sin(flyT * Math.PI) * 26;
+    const curX = startX + (cornerLeft - startX) * flyT;
+    const curY = startY + (cornerTop - startY) * flyT + arcY;
+    const curS = 1 + (endScale - 1) * flyT;
+
+    // Fade "— What if…" cleanly out right as Finale enters!
+    const finaleFadeOut = 1 - smooth(H * 0.78, H * 0.35, finR.top);
+    flyingWhatIf.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) scale(${curS.toFixed(4)})`;
+    flyingWhatIf.style.opacity = finaleFadeOut.toFixed(3);
+
+    const ornamentT = smooth(0.72, 1.0, flyT);
+    fwDash.style.opacity = ornamentT.toFixed(3);
+    fwDash.style.transform = `translateY(-50%) scaleX(${ornamentT.toFixed(3)})`;
+    fwEllipsis.style.opacity = ornamentT.toFixed(3);
+  }
+
+  // 3. Slide 2 (#rotorcraft): Damped rejection shake synchronized right as marquee pill turns "THIS DOESN'T FLY."!
+  if (wingSt.vis > 0.35 && wingSt.progress >= 0.45 && !wingShakeTriggered) {
+    wingShakeTriggered = true;
+    wingShakeStart = now;
+  } else if (wingSt.progress < 0.30 || wingSt.rect.top > H * 0.55) {
+    wingShakeTriggered = false;
+  }
+  const shakeEl = wingShakeStart ? clamp((now - wingShakeStart) / 480) : 1;
+  const wingShakePx = (wingSt.vis > 0.2 && shakeEl > 0 && shakeEl < 1)
+    ? Math.sin(shakeEl * Math.PI * 4) * Math.pow(1 - shakeEl, 1.4) * 8.0
+    : 0;
+
+  // 4. Slide 4 (#connected): 3D Planetary Gearbox phases (silky eased fade-in -> mesh + official Sotro logo -> overhead arc & vertical drop into TOP turbine hood!)
+  const gp = gearSt.progress;
+  const gearVis = gearSt.vis;
+  const gearEnterT = smooth(250, 66, gearSt.rect.top) * 0.62 + smooth(0.0, 0.06, gp) * 0.38;
+  const gearExitT  = smooth(66, H * 0.86, gearSt.rect.bottom);
+  const gearFadeIn = easeInOutCubic(gearEnterT * gearExitT);
+  const gearAsm = easeInOutCubic(smooth(0.03, 0.36, gp));
+  const gearMeshLock = smooth(0.28, 0.38, gp);
+  const sotroReveal = smooth(0.32, 0.43, gp);
+  const gearLabelAlpha = smooth(0.32, 0.96, gearFadeIn) * (1 - smooth(0.54, 0.64, gp));
+  // Vanish cleanly ONLY once lowered vertically INSIDE the top turbine cowling hood (gp 0.85..0.95)!
+  const gearFadeIntoHull = 1 - smooth(0.85, 0.95, gp);
+  const gearLayerAlpha = gearFadeIn * gearFadeIntoHull;
+  gearboxHeading.style.opacity = (1 - smooth(0.76, 0.94, gp) * 0.40).toFixed(3);
+
+  // 5. Slide 7 (#contact): Trigger graceful physics takeoff right as Finale enters cleanly!
+  if (finR.top < H * 0.28 && takeoffStart === null) {
+    takeoffStart = now + 180;
+  }
+
+  fxCtx.clearRect(0, 0, W, H);
+
+  if (modelReady) {
+    const wingBeatT = wingSt.vis * smooth(0.0, 0.14, wingSt.progress) * (1 - smooth(0.86, 1.0, wingSt.progress));
+    const gearGhostDamp = gearFadeIn * (1 - smooth(0.54, 0.76, gp));
+    const gearMergeShowcase = gearFadeIn * smooth(0.56, 0.82, gp);
+
+    // =========================================================================
+    // EXACT 1-TO-1 SECTION-SYNCED AIRFRAME ASSEMBLY SCHEDULE!
+    //   - Slide 2 (#rotorcraft): Fuselage + Glass + Skids + Tailboom ready (wings rejected!)
+    //   - Slide 3 (#floor)     : Top Turbine Engine Cowling lowers & bolts flush onto cabin roof!
+    //   - Slide 4 (#connected) : 3D Planetary Gearbox locks & merges into transmission deck!
+    //   - Slide 5 (#minutes)   : 4-Blade Main Rotor + 2-Blade Tail Rotor lower & seat (0 RPM!)
+    //   - Slide 6 (#support)   : ROTORS IGNITE & SPOOL SMOOTHLY FROM 0 -> FLIGHT RPM!
+    //   - Slide 7 (#contact)   : PHYSICS ROPE STRUGGLE & 3D BANKING TAKEOFF!
+    // =========================================================================
+    const baseAppear = smooth(0.020, 0.075, p);
+    const baseFly    = easeOutCubic(smooth(0.024, 0.095, p));
+
+    // Slide 3 (#floor): Turbine cowling descends cleanly while pinned in Slide 3!
+    const turbPhase   = floorSt.passed ? 1 : (floorSt.rect.top < H * 0.85 ? smooth(0.02, 0.78, floorSt.progress) : 0);
+    const turbAppear  = floorSt.passed ? 1 : (floorSt.rect.top < H * 0.85 ? smooth(0.00, 0.16, floorSt.progress) : 0);
+    const turbFly     = easeOutCubic(turbPhase);
+
+    // Slide 5 (#minutes):
+    //   0.04..0.44 -> 72-line Normal Distribution compresses middle 80% into mast-thick column ("80% TIME SAVED")
+    //   0.46..0.70 -> Mast-thick column rises cleanly into the Bell 412 top turbine hood as the vertical rotor mast
+    //   0.62..0.94 -> 4-Blade Main Rotor + 2-Blade Tail Rotor lower & seat flush onto that mast (100% STATIONARY, 0 RPM!)
+    const rotorPhase  = minSt.passed ? 1 : (minSt.rect.top < H * 0.85 ? minSt.progress : 0);
+    const mainAppear  = minSt.passed ? 1 : (minSt.rect.top < H * 0.85 ? smooth(0.60, 0.70, rotorPhase) : 0);
+    const mainFly     = easeOutCubic(smooth(0.62, 0.90, rotorPhase));
+    const tailAppear  = minSt.passed ? 1 : (minSt.rect.top < H * 0.85 ? smooth(0.68, 0.78, rotorPhase) : 0);
+    const tailFly     = easeOutCubic(smooth(0.70, 0.94, rotorPhase));
+
+    // Slide 6 (#support — SECOND FROM LAST!): Rotors start from DEAD STOP (0 RPM) and spool up cleanly to flight RPM!
+    const supSpool = supSt.passed ? 1 : (supSt.rect.top < H * 0.65 ? easeInOutCubic(smooth(0.06, 0.88, supSt.progress)) : 0);
+    let mainRpm = supSpool * 0.78;
+    let tailRpm = supSpool * 0.78;
+
+    // Continuous phase-locked planetary gearbox clock (NEVER reverses, < 3e-14 tooth phase error!)
+    gearSunAngle += dt * (0.16 + gearMeshLock * 0.34);
+
+    let worldX = 0, worldY = 0, worldZ = 0;
+    let yawY = 0, pitchZ = 0, bankX = 0;
+    let heliGlobalFade = 1;
+
+    // Slide 2: Counterclockwise ~35 deg 3D yaw matching the twin 3D fixed wings
+    yawY += wingBeatT * 0.60;
+    bankX += wingBeatT * 0.075;
+
+    // Slide 6: Subtle aerodynamic lift & live turbine hover breath as rotors spool up to flight RPM!
+    const spoolLiftY = supSpool * 0.075;
+    const hoverAmp = supSpool * 0.026 + finaleVis * 0.014;
+    const liveHoverY = Math.sin(now * 0.0022) * hoverAmp;
+
+    // Smooth camera choreography framing the Bell 412 dead-center inside every section's open sky window!
+    const aspect = W / Math.max(1, H);
+    const proj = M4.persp(30 * Math.PI / 180, aspect, 0.5, 32.0);
+    const baseDist = Math.max(10.2, 11.5 / Math.min(1.25, aspect));
+    const camDist = baseDist + wingBeatT * 1.55 + floorSt.vis * 0.45 + gearMergeShowcase * 0.45 + minSt.vis * 0.60 - supSt.vis * 0.20 + finaleVis * 2.85;
+    const camY    = 0.20 + wingBeatT * 0.56 + gearMergeShowcase * 0.22 - finaleVis * 0.85;
+    const lookY   = -0.04 + wingBeatT * 0.50 + floorSt.vis * 0.04 + gearMergeShowcase * 0.30 + minSt.vis * (0.18 + smooth(0.45, 0.70, rotorPhase) * 0.24) + supSt.vis * 0.08 - finaleVis * 1.05;
+    // Center lookX squarely on pivots.towHook[0] during Finale so the single vertical long-line drops plumb dead-center!
+    const lookX   = -0.32 - wingBeatT * 0.10 + finaleVis * (pivots.towHook[0] + 0.32);
+    const view = M4.lookAt([lookX, camY, camDist], [lookX, lookY, 0], [0, 1, 0]);
+    const vp = M4.mul(proj, view);
+
+    // Exact fixed-length single long-line + 2-leg Y-bridle metrics (proportional to viewport height, inextensible!)
+    const bannerW = Math.min(352, W * 0.275);
+    const bannerH = bannerW * (328 / 1040);
+    const targetCenterX = W * 0.50;
+    const targetCenterY = Math.min(H * 0.375, H - 432);
+    const targetTopY    = targetCenterY - bannerH * 0.5;
+    // Long vertical single-line stem so at hover start the swivel + Y-bridle + banner sit cleanly down inside the alpine clouds!
+    const L_stem        = Math.max(185, Math.min(305, H * 0.335));
+    const L_bridleY     = Math.max(30, Math.min(44, H * 0.048));
+    const L_total       = L_stem + L_bridleY;
+
+    const hookBaseSc = M4.projectToScreen(vp, [pivots.towHook[0], pivots.towHook[1] + spoolLiftY, pivots.towHook[2]], W, H);
+    const hookUp1Sc  = M4.projectToScreen(vp, [pivots.towHook[0], pivots.towHook[1] + spoolLiftY + 1.0, pivots.towHook[2]], W, H);
+    const pxPerUnit  = Math.max(60, hookBaseSc[1] - hookUp1Sc[1]);
+    const releaseHookY = targetTopY - L_total;
+    const exactHoistWorldY = Math.max(0.35, (hookBaseSc[1] - releaseHookY) / pxPerUnit);
+
+    let slingDropT = 0, loadTakeup = 0, hoistT = 0, departT = 0, settleT = 0, releaseGlint = 0;
+
+    if (takeoffStart !== null && now >= takeoffStart) {
+      const el = (now - takeoffStart) * 0.001;
+      // Real helicopter long-line vertical sling physics:
+      // 0.00..0.55s: Single vertical long-line drops from belly cargo hook & splits into 2-leg Y-bridle onto banner spreader bar
+      // 0.55..1.35s: Gentle collective pitch load take-up (soft cushion dip as cable pulls dead-taut)
+      // 1.28..3.60s: Bell 412 climbs STRAIGHT UP, physically hoisting banner 1-to-1 on the fixed-length cable into dead-center sky!
+      // 3.62..5.90s: Y-swivel releases cleanly -> Bell 412 climbs smoothly straight UP out the top sky pulling empty relaxing Y-bridle!
+      slingDropT = easeOutCubic(clamp(el / 0.55));
+      const spUp = easeOutCubic(clamp(el / 0.55)) * 0.22;
+      mainRpm = Math.min(1.04, mainRpm + spUp);
+      tailRpm = Math.min(1.04, tailRpm + spUp);
+
+      const loadIn  = smooth(0.55, 1.00, el);
+      const loadOut = 1 - smooth(1.30, 1.85, el);
+      loadTakeup = loadIn * loadOut;
+
+      hoistT  = easeInOutCubic(clamp((el - 1.28) / 2.32));
+      departT = easeInOutCubic(clamp((el - 3.68) / 2.25));
+      const extraUp = clamp((el - 5.85) / 0.90) * 1.8;
+
+      releaseGlint = smooth(3.56, 3.70, el) * (1 - smooth(3.78, 4.18, el));
+
+      const loadDipY = -loadTakeup * 0.045;
+      const swayX = loadTakeup * Math.sin(now * 0.0075) * 0.005;
+
+      // Pure vertical climb matching inextensible long-line length -> continues straight UP out of top frame!
+      worldX = swayX;
+      worldY = loadDipY + hoistT * exactHoistWorldY + departT * 3.95 + extraUp;
+      worldZ = -departT * 0.95;
+
+      // Level disciplined hover & vertical collective ascent (subtle graceful yaw turn as it ascends high into the sky)
+      pitchZ = -loadTakeup * 0.018;
+      yawY  += smooth(3.75, 5.65, el) * 0.28;
+      bankX += -smooth(3.75, 5.65, el) * 0.05;
+
+      mainRpm = Math.min(1.22, mainRpm + loadTakeup * 0.14 + smooth(3.62, 4.20, el) * 0.08);
+      tailRpm = Math.min(1.22, tailRpm + loadTakeup * 0.14 + smooth(3.62, 4.20, el) * 0.08);
+      heliGlobalFade = 1 - smooth(0.42, 0.88, departT);
+
+      settleT = easeInOutCubic(clamp((el - 3.72) / 1.25));
+      if (settleT >= 0.95 && !takeoffCompleted) {
+        takeoffCompleted = true;
+        replayBtn.classList.add('show');
+      }
+    }
+
+    // Only advance rotor angles once Support section starts spooling them up!
+    if (mainRpm > 0.002) mainAngle += dt * (mainRpm * 22.5);
+    if (tailRpm > 0.002) tailAngle += dt * (tailRpm * 52.0);
+
+    const heliRoot = M4.mul(
+      M4.translate(worldX, worldY + spoolLiftY + liveHoverY, worldZ),
+      M4.mul(M4.rotY(yawY), M4.mul(M4.rotZ(pitchZ), M4.rotX(bankX)))
+    );
+
+    // =========================================================================
+    // PASS 1: RENDER REAL 3D BELL 412 + 3D FIXED WINGS + 3D PLANETARY GEARBOX
+    // =========================================================================
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.viewport(0, 0, fbW, fbH);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+    gl.useProgram(gbufProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(gbufProg, 'uProj'), false, proj);
+
+    const uMV = gl.getUniformLocation(gbufProg, 'uMV');
+    const uNormMat = gl.getUniformLocation(gbufProg, 'uNormMat');
+    const uPartId = gl.getUniformLocation(gbufProg, 'uPartId');
+    const uPartAlpha = gl.getUniformLocation(gbufProg, 'uPartAlpha');
+
+    function drawMesh3D(mesh, modelMat, partId, alphaVal) {
+      if (!mesh || alphaVal <= 0.01) return;
+      const mv = M4.mul(view, modelMat);
+      gl.uniformMatrix4fv(uMV, false, mv);
+      gl.uniformMatrix3fv(uNormMat, false, mat3FromMat4(mv));
+      gl.uniform1f(uPartId, partId);
+      gl.uniform1f(uPartAlpha, alphaVal);
+      gl.bindVertexArray(mesh.vao);
+      gl.drawElements(gl.TRIANGLES, mesh.iCount, gl.UNSIGNED_INT, 0);
+    }
+
+    // A) Bell 412 sub-assemblies
+    const bellAlphaScale = 1 - gearGhostDamp * 0.58;
+    const bellParts = [
+      { key: 'fuselage',  id: 0.12, a: baseAppear, fly: baseFly, fromP: [ 0.70, 0.16, 0.18], fromR: [ 0.04,-0.20,-0.05] },
+      { key: 'glass',     id: 0.18, a: baseAppear, fly: baseFly, fromP: [ 0.70, 0.16, 0.18], fromR: [ 0.04,-0.20,-0.05] },
+      { key: 'skids',     id: 0.24, a: baseAppear, fly: baseFly, fromP: [ 0.15,-0.75, 0.08], fromR: [-0.06, 0.12, 0.06] },
+      { key: 'tailboom',  id: 0.48, a: baseAppear, fly: baseFly, fromP: [-1.45, 0.00, 0.00], fromR: [ 0.00, 0.00, 0.00] },
+      { key: 'tailfin',   id: 0.60, a: baseAppear, fly: baseFly, fromP: [-1.45, 0.00, 0.00], fromR: [ 0.00, 0.00, 0.00] },
+      { key: 'turbine',   id: 0.36, a: turbAppear, fly: turbFly, fromP: [ 0.00, 1.15, 0.00], fromR: [ 0.04,-0.12,-0.04] },
+      { key: 'mainrotor', id: 0.84, a: mainAppear, fly: mainFly, fromP: [ 0.00, 0.38, 0.00], fromR: [ 0.00, 0.35, 0.00], isMainRotor: true },
+      { key: 'tailrotor', id: 0.72, a: tailAppear, fly: tailFly, fromP: [-0.75, 0.40, 0.52], fromR: [ 0.08, 0.20, 0.10], isTailRotor: true }
+    ];
+
+    bellParts.forEach((bp) => {
+      if (bp.a <= 0.01) return;
+      const dx = (1 - bp.fly) * bp.fromP[0], dy = (1 - bp.fly) * bp.fromP[1], dz = (1 - bp.fly) * bp.fromP[2];
+      const rx = (1 - bp.fly) * bp.fromR[0], ry = (1 - bp.fly) * bp.fromR[1], rz = (1 - bp.fly) * bp.fromR[2];
+      let localM = M4.ident();
+      if (bp.isMainRotor && mainAngle > 0.0001) {
+        const pv = pivots.mainrotor;
+        localM = M4.mul(M4.translate(pv[0], pv[1], pv[2]), M4.mul(M4.rotY(mainAngle), M4.translate(-pv[0], -pv[1], -pv[2])));
+      } else if (bp.isTailRotor && tailAngle > 0.0001) {
+        const pv = pivots.tailrotor;
+        localM = M4.mul(M4.translate(pv[0], pv[1], pv[2]), M4.mul(M4.rotZ(tailAngle), M4.translate(-pv[0], -pv[1], -pv[2])));
+      }
+      const partM = M4.mul(heliRoot, M4.mul(M4.translate(dx, dy, dz), M4.mul(M4.rotY(ry), M4.mul(M4.rotX(rx), M4.mul(M4.rotZ(rz), localM)))));
+      drawMesh3D(meshes[bp.key], partM, bp.id, bp.a * bellAlphaScale);
+    });
+
+    // B) SLIDE 2 (#rotorcraft): 3D SWEPT FIXED WINGS REJECTION (3-STAGE MARQUEE PILL DIRECTLY ON WINGS!)
+    let wingMarqueeScreen = null, wingBoltPairs = [], wingShowMismatch = false, wingSelAlpha = 0;
+    if (wingSt.vis > 0.02) {
+      const wp = wingSt.progress;
+      const wingIn  = smooth(0.04, 0.28, wp);
+      const wingOut = smooth(0.68, 0.96, wp);
+      const wingAlpha = wingSt.vis * wingIn * (1 - wingOut);
+      if (wingAlpha > 0.01) {
+        const approach = 1 - easeOutCubic(wingIn);
+        const rejectE  = easeInOutCubic(wingOut);
+        const bouncePhase = clamp((wp - 0.44) / 0.16);
+        const recoil = bouncePhase > 0 && bouncePhase < 1 ? Math.abs(Math.sin(bouncePhase * Math.PI * 2)) * 0.22 : 0;
+
+        const wm = pivots.wingMount;
+        const standOff = 0.14 + approach * 1.35 + recoil + rejectE * 1.95;
+        const liftOffY = rejectE * 1.10;
+        const rejectTilt = rejectE * 0.26;
+
+        const portM = M4.mul(heliRoot, M4.mul(M4.translate(wm[0]-0.05, wm[1]+0.04+liftOffY, -(wm[2]+standOff)), M4.mul(M4.rotX(-rejectTilt), M4.scale(0.95, 0.95, -0.95))));
+        const stbdM = M4.mul(heliRoot, M4.mul(M4.translate(wm[0]-0.05, wm[1]+0.04+liftOffY, +(wm[2]+standOff)), M4.mul(M4.rotX( rejectTilt), M4.scale(0.95, 0.95,  0.95))));
+        drawMesh3D(meshes.fixedwing, portM, 0.95, wingAlpha);
+        drawMesh3D(meshes.fixedwing, stbdM, 0.99, wingAlpha);
+
+        const boltFade = wingAlpha * (1 - smooth(0.66, 0.80, wp));
+        if (boltFade > 0.02) {
+          wingShowMismatch = wp > 0.44 && wp < 0.80;
+          const rootMVP = M4.mul(vp, heliRoot);
+          [[0.22,0.04],[0.04,0.06],[-0.14,0.04],[-0.32,0.01]].forEach(([ox, oy]) => {
+            wingBoltPairs.push({
+              pHull: M4.projectToScreen(rootMVP, [wm[0]+ox, wm[1]+oy, wm[2]+0.02], W, H),
+              pWing: M4.projectToScreen(rootMVP, [wm[0]+ox, wm[1]+oy+liftOffY, wm[2]+standOff], W, H),
+              alpha: boltFade
+            });
+          });
+        }
+        wingSelAlpha = wingSt.vis * smooth(0.28, 0.36, wp) * (1 - smooth(0.86, 0.96, wp));
+        if (wingSelAlpha > 0.01) {
+          const bb = meshes.fixedwing.bbox;
+          const corners = [
+            [bb[0],bb[2],bb[4]], [bb[1],bb[2],bb[4]], [bb[0],bb[3],bb[4]], [bb[1],bb[3],bb[4]],
+            [bb[0],bb[2],bb[5]], [bb[1],bb[2],bb[5]], [bb[0],bb[3],bb[5]], [bb[1],bb[3],bb[5]]
+          ];
+          let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+          for (const mat of [portM, stbdM]) {
+            const mvp = M4.mul(vp, mat);
+            for (const c of corners) {
+              const s = M4.projectToScreen(mvp, c, W, H);
+              if (s[0] < minX) minX = s[0]; if (s[0] > maxX) maxX = s[0];
+              if (s[1] < minY) minY = s[1]; if (s[1] > maxY) maxY = s[1];
+            }
+          }
+          wingMarqueeScreen = { x: minX - 10, y: minY - 10, w: (maxX - minX) + 20, h: (maxY - minY) + 20 };
+        }
+      }
+    }
+
+    // =========================================================================
+    // PASS 2A: BELL 412 + WINGS SOBEL ARCHITECTURAL INK -> SUPERSAMPLED EDGE BUFFER
+    // (Rendered cleanly BEFORE the 3D Gearbox layer so fading gears NEVER cut holes in the helicopter!)
+    // =========================================================================
+    gl.bindFramebuffer(gl.FRAMEBUFFER, edgeFbo);
+    gl.viewport(0, 0, fbW, fbH);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+
+    gl.useProgram(outlineProg);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, normTex);
+    gl.uniform1i(gl.getUniformLocation(outlineProg, 'uNormTex'), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, depthTex);
+    gl.uniform1i(gl.getUniformLocation(outlineProg, 'uDepthTex'), 1);
+    gl.uniform2f(gl.getUniformLocation(outlineProg, 'uTexel'), 1.0 / fbW, 1.0 / fbH);
+
+    // Crisp showcase opacity on every dedicated open-sky stage (Slides 2, 3, 4 merge, 5, 6 spool, Finale)!
+    const stageBoost = wingBeatT * 0.28 + floorSt.vis * 0.24 + gearMergeShowcase * 0.34 + minSt.vis * 0.26 + supSt.vis * 0.38 + finaleVis * 0.50;
+    const globalOutlineA = Math.min(0.88, 0.24 + stageBoost) * heliGlobalFade;
+    gl.uniform1f(gl.getUniformLocation(outlineProg, 'uGlobalAlpha'), globalOutlineA);
+    gl.uniform1f(gl.getUniformLocation(outlineProg, 'uLayerAlpha'), 1.0);
+    gl.uniform1f(gl.getUniformLocation(outlineProg, 'uSunAccent'), 0.0);
+    gl.uniform1i(gl.getUniformLocation(outlineProg, 'uStyle'), renderStyle);
+
+    gl.bindVertexArray(quadVAO);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // =========================================================================
+    // PASS 1B & PASS 2B: SLIDE 4 (#connected) 3D PLANETARY GEARBOX LAYER
+    // Keeps Bell 412's depthRb (so gearbox sinks naturally inside top turbine hood!) while alpha-blending cleanly over intact Bell 412!
+    // =========================================================================
+    const projectedGearLabels = [];
+    let sunEmblemBasis = null;
+    let seatGlintScreen = null;
+
+    if (gearLayerAlpha > 0.005) {
+      // Silky eased entrance float + two-stage overhead arc & vertical drop into TOP turbine hood!
+      const introEase   = easeOutCubic(gearFadeIn);
+      const introDriftY = (1 - introEase) * -0.24;
+      const introScale  = 0.88 + 0.12 * introEase;
+
+      const liftPhase = smooth(0.56, 0.80, gp);
+      const liftT     = easeInOutCubic(liftPhase);
+      const climbY    = easeOutCubic(smooth(0.56, 0.75, gp));
+      const depthIn   = Math.pow(liftT, 2.3);
+      const dropT     = easeInOutCubic(smooth(0.80, 0.96, gp));
+
+      const startPos = [lookX, -0.82 + introDriftY, 1.75];
+      const hoodX    = pivots.mainrotor[0] - 0.05;
+      const hoverY   = 0.70 + spoolLiftY + liveHoverY;
+      const seatY    = 0.36 + spoolLiftY + liveHoverY;
+
+      const gx = startPos[0] + (hoodX - startPos[0]) * liftT;
+      const gy = startPos[1] + (hoverY - startPos[1]) * climbY + (seatY - hoverY) * dropT;
+      const gz = startPos[2] * (1 - depthIn);
+      const gScale = (0.78 + (0.145 - 0.78) * liftT + (0.105 - 0.145) * dropT) * introScale;
+
+      // Clockwise viewed from right side (-90 deg): TOP tilts smoothly away first while rising above the top hood!
+      const tiltX = (-0.12 * (1 - liftT)) + (-Math.PI * 0.5) * liftT;
+      const tiltY = Math.sin(tSec * 0.55) * 0.12 * (1 - liftT);
+
+      const gearboxRoot = M4.mul(
+        M4.translate(gx, gy, gz),
+        M4.mul(M4.rotY(tiltY), M4.mul(M4.rotX(tiltX), M4.scale(gScale, gScale, gScale)))
+      );
+
+      const thetaSun  =  gearSunAngle;
+      const thetaRing = -(GEAR_ZS / GEAR_ZR) * gearSunAngle;
+
+      const ringAppear = easeInOutCubic(smooth(0.14, 0.36, gp));
+      const ringExpand = 1 + (1 - easeOutCubic(ringAppear)) * 0.14;
+      const ringM = M4.mul(gearboxRoot, M4.mul(M4.scale(ringExpand, ringExpand, 1), M4.rotZ(thetaRing)));
+
+      const compositeGearFbo = (layerA, sunAcc) => {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, edgeFbo);
+        gl.viewport(0, 0, fbW, fbH);
+        gl.disable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+        gl.useProgram(outlineProg);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, normTex);
+        gl.uniform1i(gl.getUniformLocation(outlineProg, 'uNormTex'), 0);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, depthTex);
+        gl.uniform1i(gl.getUniformLocation(outlineProg, 'uDepthTex'), 1);
+        gl.uniform2f(gl.getUniformLocation(outlineProg, 'uTexel'), 1.0 / fbW, 1.0 / fbH);
+        gl.uniform1f(gl.getUniformLocation(outlineProg, 'uGlobalAlpha'), 0.86);
+        gl.uniform1f(gl.getUniformLocation(outlineProg, 'uLayerAlpha'), layerA);
+        gl.uniform1f(gl.getUniformLocation(outlineProg, 'uSunAccent'), sunAcc);
+        gl.uniform1i(gl.getUniformLocation(outlineProg, 'uStyle'), renderStyle);
+
+        gl.bindVertexArray(quadVAO);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+
+      // A) While outer Ring Gear is fading in (0 < ringAppear < 0.995), composite it in its own clean alpha pass BEHIND Sun + Planets
+      //    so it NEVER punches depth-buffer cutouts into Operations / Inventory!
+      if (ringAppear > 0.005 && ringAppear < 0.995) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.viewport(0, 0, fbW, fbH);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        gl.disable(gl.BLEND);
+        gl.useProgram(gbufProg);
+        gl.uniformMatrix4fv(gl.getUniformLocation(gbufProg, 'uProj'), false, proj);
+        drawMesh3D(gearRingMesh, ringM, 0.85, 1.0);
+        compositeGearFbo(gearLayerAlpha * ringAppear, 0.0);
+      }
+
+      // B) Render Sun + 4 Planets (plus outer Ring Gear once 100% locked opaque!)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.viewport(0, 0, fbW, fbH);
+      gl.clearColor(0, 0, 0, 0);
+      // Before lift-off (gp < 0.56), clear depth cleanly (gears are strictly in front of Bell 412);
+      // during overhead drop into top hood (gp >= 0.56), preserve Bell 412 hardware depthRb so hood naturally swallows gearbox!
+      gl.clear(gp < 0.56 ? (gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT) : gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+      gl.useProgram(gbufProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(gbufProg, 'uProj'), false, proj);
+
+      // 1) Central Sun Gear (clean flat machined face, zero dotted boss artifacts!)
+      const sunM = M4.mul(gearboxRoot, M4.rotZ(thetaSun));
+      drawMesh3D(gearSunMesh, sunM, 0.87, 1.0);
+
+      // Official 72-ray Sotro radial emblem projected in true 3D flush onto the Sun Gear (ONLY once working in tact!)
+      const sunEmblemFade = sotroReveal * (1 - smooth(0.68, 0.80, gp));
+      if (sunEmblemCanvas && sunEmblemFade > 0.01) {
+        const sunMVP = M4.mul(vp, sunM);
+        const hzFace = GEAR_THICK * 0.52;
+        const rEmb = GEAR_RS * 0.74;
+        const oSc = M4.projectToScreen(sunMVP, [0, 0, hzFace], W, H);
+        const xSc = M4.projectToScreen(sunMVP, [rEmb, 0, hzFace], W, H);
+        const ySc = M4.projectToScreen(sunMVP, [0, -rEmb, hzFace], W, H);
+        sunEmblemBasis = { oSc, xSc, ySc, alpha: sunEmblemFade * gearLayerAlpha };
+      }
+
+      // 2) Outer Ring Gear joins shared 3D depth once 100% opaque & assembled!
+      if (ringAppear >= 0.995) {
+        drawMesh3D(gearRingMesh, ringM, 0.85, 1.0);
+      }
+
+      // 3) Four real 3D planet gears (exact locked CW rotation, slightly 3D-tilted when scattered!)
+      const planets = [
+        { name: 'Maintenance', ang:  Math.PI * 0.5, phi: 0,                scatter: [-1.35,  0.06,  0.35], tilt: [ 0.36, -0.42], id: 0.91, primary: true },
+        { name: 'Inventory',   ang:  0,             phi: Math.PI/GEAR_ZP,  scatter: [ 1.38,  0.18, -0.25], tilt: [-0.30,  0.48], id: 0.92 },
+        { name: 'Procurement', ang: -Math.PI * 0.5, phi: 0,                scatter: [ 1.24, -0.10,  0.28], tilt: [ 0.38,  0.34], id: 0.93 },
+        { name: 'Operations',  ang:  Math.PI,       phi: Math.PI/GEAR_ZP,  scatter: [-1.38, -0.24, -0.22], tilt: [-0.34, -0.44], id: 0.94 }
+      ];
+
+      planets.forEach((pl) => {
+        const sf = Math.pow(1 - gearAsm, 1.3);
+        const px = Math.cos(pl.ang) * GEAR_D + pl.scatter[0] * sf;
+        const py = Math.sin(pl.ang) * GEAR_D + pl.scatter[1] * sf;
+        const pz = pl.scatter[2] * sf;
+        const pTiltX = pl.tilt[0] * sf;
+        const pTiltY = pl.tilt[1] * sf;
+        const pSpin = pl.phi - (GEAR_ZS / GEAR_ZP) * gearSunAngle;
+
+        const plM = M4.mul(
+          gearboxRoot,
+          M4.mul(M4.translate(px, py, pz), M4.mul(M4.rotY(pTiltY), M4.mul(M4.rotX(pTiltX), M4.rotZ(pSpin))))
+        );
+        drawMesh3D(gearPlanetMesh, plM, pl.id, 1.0);
+
+        if (gearLabelAlpha > 0.01) {
+          const centerSc = M4.projectToScreen(M4.mul(vp, plM), [0, 0, GEAR_THICK * 0.54], W, H);
+          projectedGearLabels.push({ name: pl.name, x: centerSc[0], y: centerSc[1], alpha: gearLabelAlpha, primary: pl.primary });
+        }
+      });
+
+      // Composite smoothly alpha-blended Sun + Planets (+ locked Ring) over the intact Bell 412 in edgeFbo!
+      compositeGearFbo(gearLayerAlpha, sotroReveal);
+
+      // Subtle transmission-lock pulse right on top of the turbine cowling hood once gearbox drops inside!
+      const lockRing = smooth(0.88, 0.94, gp) * (1 - smooth(0.95, 1.0, gp));
+      if (lockRing > 0.01) {
+        const deckSc = M4.projectToScreen(M4.mul(vp, heliRoot), [hoodX, 0.50, 0.0], W, H);
+        seatGlintScreen = { x: deckSc[0], y: deckSc[1], alpha: lockRing };
+      }
+    }
+
+    // Subtle seat confirmation pulse when mast clicks into hood & when main rotor locks down on Slide 5 (#minutes)!
+    if (minSt.vis > 0.2) {
+      const mastSeat = smooth(0.67, 0.72, rotorPhase) * (1 - smooth(0.73, 0.80, rotorPhase));
+      const rotorSeat = smooth(0.86, 0.91, rotorPhase) * (1 - smooth(0.92, 0.99, rotorPhase));
+      const pulseA = Math.max(mastSeat, rotorSeat);
+      if (pulseA > 0.01) {
+        const mastSc = M4.projectToScreen(M4.mul(vp, heliRoot), pivots.mainrotor, W, H);
+        seatGlintScreen = { x: mastSc[0], y: mastSc[1], alpha: pulseA };
+      }
+    }
+
+    // =========================================================================
+    // PASS 3: 5-TAP ROTATED-GRID SUBPIXEL ANTI-ALIASING COMPOSITE TO SCREEN
+    // =========================================================================
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    gl.useProgram(aaProg);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, edgeTex);
+    gl.uniform1i(gl.getUniformLocation(aaProg, 'uEdgeTex'), 0);
+    gl.uniform2f(gl.getUniformLocation(aaProg, 'uTexel'), 1.0 / fbW, 1.0 / fbH);
+    gl.bindVertexArray(quadVAO);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // =========================================================================
+    // 2D FX OVERLAY: OFFICIAL 3D SUN LOGO, 3D GEAR LABELS, MARQUEE, ROPE & BANNER
+    // =========================================================================
+    if (sunEmblemBasis && sunEmblemBasis.alpha > 0.01) {
+      const { oSc, xSc, ySc, alpha } = sunEmblemBasis;
+      const vxX = xSc[0] - oSc[0], vxY = xSc[1] - oSc[1];
+      const vyX = ySc[0] - oSc[0], vyY = ySc[1] - oSc[1];
+      fxCtx.save();
+      fxCtx.globalAlpha = alpha;
+      fxCtx.setTransform(vxX * fxDpr, vxY * fxDpr, vyX * fxDpr, vyY * fxDpr, oSc[0] * fxDpr, oSc[1] * fxDpr);
+      fxCtx.drawImage(sunEmblemCanvas, -1, -1, 2, 2);
+      fxCtx.restore();
+    }
+
+    if (projectedGearLabels.length > 0) {
+      fxCtx.save();
+      fxCtx.textAlign = 'center';
+      fxCtx.textBaseline = 'middle';
+      projectedGearLabels.forEach(glab => {
+        fxCtx.globalAlpha = glab.alpha;
+        fxCtx.shadowColor = 'rgba(253, 251, 246, 0.96)';
+        fxCtx.shadowBlur = 10;
+        fxCtx.font = `400 ${glab.primary ? 22 : 20}px "Instrument Serif", Georgia, serif`;
+        fxCtx.fillStyle = '#141311';
+        fxCtx.fillText(glab.name, glab.x, glab.y + 1);
+      });
+      fxCtx.restore();
+    }
+
+    if (seatGlintScreen) {
+      fxCtx.save();
+      fxCtx.strokeStyle = `rgba(232, 93, 4, ${(seatGlintScreen.alpha * 0.72).toFixed(3)})`;
+      fxCtx.lineWidth = 1.3;
+      fxCtx.beginPath(); fxCtx.arc(seatGlintScreen.x, seatGlintScreen.y, 6 + (1 - seatGlintScreen.alpha) * 18, 0, Math.PI * 2); fxCtx.stroke();
+      fxCtx.restore();
+    }
+
+    // Slide 2 (#rotorcraft): Fixed-wing bolt guides & marquee
+    if (wingBoltPairs.length > 0) {
+      fxCtx.save();
+      wingBoltPairs.forEach(({ pHull, pWing, alpha }) => {
+        fxCtx.setLineDash([4, 3.5]);
+        fxCtx.strokeStyle = wingShowMismatch
+          ? `rgba(37, 99, 235, ${(alpha * 0.80).toFixed(3)})`
+          : `rgba(22, 21, 19, ${(alpha * 0.55).toFixed(3)})`;
+        fxCtx.lineWidth = 1.2;
+        fxCtx.beginPath(); fxCtx.moveTo(pWing[0], pWing[1]); fxCtx.lineTo(pHull[0], pHull[1]); fxCtx.stroke();
+        fxCtx.setLineDash([]);
+
+        fxCtx.strokeStyle = wingShowMismatch
+          ? `rgba(232, 93, 4, ${(alpha * 0.92).toFixed(3)})`
+          : `rgba(22, 21, 19, ${(alpha * 0.55).toFixed(3)})`;
+        fxCtx.lineWidth = 1.3;
+        const cr = 3.8;
+        fxCtx.beginPath();
+        if (wingShowMismatch) {
+          fxCtx.moveTo(pHull[0]-cr, pHull[1]-cr); fxCtx.lineTo(pHull[0]+cr, pHull[1]+cr);
+          fxCtx.moveTo(pHull[0]+cr, pHull[1]-cr); fxCtx.lineTo(pHull[0]-cr, pHull[1]+cr);
+        } else {
+          fxCtx.arc(pHull[0], pHull[1], 2.4, 0, Math.PI * 2);
+        }
+        fxCtx.stroke();
+
+        const bx = (pWing[0] + pHull[0]) * 0.5, by = (pWing[1] + pHull[1]) * 0.5;
+        fxCtx.fillStyle = `rgba(22, 21, 19, ${(alpha * 0.72).toFixed(3)})`;
+        fxCtx.beginPath(); fxCtx.arc(bx, by, 2.2, 0, Math.PI * 2); fxCtx.fill();
+      });
+      fxCtx.restore();
+    }
+    if (wingMarqueeScreen && wingSelAlpha > 0.01) {
+      const wp = wingSt.progress;
+      let mTag = 'FIXED-WING ROTORCRAFT?';
+      let mCol = '#2563eb';
+      if (wp >= 0.63) {
+        mTag = 'NEITHER DOES FIXED-WING SOFTWARE.';
+        mCol = '#141311';
+      } else if (wp >= 0.45) {
+        mTag = "THIS DOESN'T FLY.";
+        mCol = '#e85d04';
+      }
+      drawMarquee(fxCtx, wingMarqueeScreen.x + wingShakePx, wingMarqueeScreen.y, wingMarqueeScreen.w, wingMarqueeScreen.h, wingSelAlpha * 0.92, mTag, mCol, W);
+    }
+
+    // Slide 5 (#minutes): 72-LINE NORMAL DISTRIBUTION -> MAST-THICK SHAFT RISING INTO BELL 412 ROTOR MAST!
+    {
+      const minEnterT = smooth(250, 66, minSt.rect.top) * 0.72 + smooth(0.0, 0.04, rotorPhase) * 0.28;
+      const minExitT  = smooth(66, H * 0.86, minSt.rect.bottom);
+      const minVis = easeInOutCubic(minEnterT * minExitT);
+
+      if (minVis > 0.01 && !minSt.passed) {
+        const mp = rotorPhase;
+        const Z_MAX = 3.25, Z80 = 1.28155, N_LINES = 72;
+        const gauss = z => Math.exp(-0.5 * z * z);
+
+        const cx = W * 0.50;
+        const baseY = H - 84;
+        const ampY  = Math.min(168, Math.max(108, H * 0.185));
+        const unitX = Math.min(92, (W * 0.28) / Z_MAX);
+
+        const compressAll = smooth(0.06, 0.42, mp);
+        const mastFormed  = smooth(0.32, 0.44, mp);
+        const chartFade   = (1 - smooth(0.45, 0.59, mp)) * minVis;
+        const mastRiseT   = easeInOutCubic(smooth(0.46, 0.70, mp));
+        const mastHandoff = (1 - smooth(0.84, 0.96, mp)) * minVis;
+
+        // Project exact 3D Bell 412 mast collar (exact top opening lip of turbine hood -> main rotor hub spline!)
+        const heliMVP = M4.mul(vp, heliRoot);
+        const mastBaseSc = M4.projectToScreen(heliMVP, [pivots.mainrotor[0], 0.492, 0.0], W, H);
+        const mastTopSc  = M4.projectToScreen(heliMVP, [pivots.mainrotor[0], 0.618, 0.0], W, H);
+
+        // 1) Baseline, faint ghost bell curve, 72 vertical lines & "80% TIME SAVED" caption (fade out cleanly as mast rises!)
+        if (chartFade > 0.01) {
+          fxCtx.save();
+          fxCtx.globalAlpha = chartFade;
+
+          // Subtle baseline
+          fxCtx.strokeStyle = 'rgba(20, 19, 17, 0.16)';
+          fxCtx.lineWidth = 1;
+          fxCtx.beginPath();
+          fxCtx.moveTo(cx - Z_MAX * unitX - 18, baseY);
+          fxCtx.lineTo(cx + Z_MAX * unitX + 18, baseY);
+          fxCtx.stroke();
+
+          // Faint ghost envelope of original curve once lines sweep inward
+          if (compressAll > 0.01) {
+            fxCtx.strokeStyle = `rgba(20, 19, 17, ${(0.075 * compressAll).toFixed(3)})`;
+            fxCtx.lineWidth = 1;
+            fxCtx.beginPath();
+            for (let i = 0; i <= 100; i++) {
+              const z = -Z_MAX + (2 * Z_MAX) * (i / 100);
+              const gx = cx + z * unitX;
+              const gy = baseY - gauss(z) * ampY;
+              if (i === 0) fxCtx.moveTo(gx, gy); else fxCtx.lineTo(gx, gy);
+            }
+            fxCtx.stroke();
+          }
+
+          // 72 vertical hairlines: middle 80% sweep into the mast-thick column (+/- 3.8px); outer 10% tails remain calm
+          const mastHalfW = 3.8;
+          for (let i = 0; i < N_LINES; i++) {
+            const z = -Z_MAX + (2 * Z_MAX) * (i / (N_LINES - 1));
+            const h = gauss(z) * ampY;
+            if (Math.abs(z) <= Z80) {
+              const normDist = Math.abs(z) / Z80;
+              const localT = easeInOutCubic(smooth(0.05 + (1 - normDist) * 0.06, 0.36 + (1 - normDist) * 0.06, mp));
+              const targetX = cx + (z / Z80) * mastHalfW;
+              const lx = (cx + z * unitX) * (1 - localT) + targetX * localT;
+              const curH = h + (ampY - h) * localT * 0.92;
+              const rC = Math.round(20 + (232 - 20) * localT);
+              const gC = Math.round(19 + ( 93 - 19) * localT);
+              const bC = Math.round(17 + (  4 - 17) * localT);
+              const la = 0.50 * (1 - localT * 0.72) * (1 - mastRiseT);
+              if (la > 0.01) {
+                fxCtx.strokeStyle = `rgba(${rC}, ${gC}, ${bC}, ${la.toFixed(3)})`;
+                fxCtx.lineWidth = 1.05;
+                fxCtx.beginPath(); fxCtx.moveTo(lx, baseY); fxCtx.lineTo(lx, baseY - curH); fxCtx.stroke();
+              }
+            } else {
+              const lx = cx + z * unitX;
+              fxCtx.strokeStyle = `rgba(20, 19, 17, ${(0.44 + mastFormed * 0.26).toFixed(3)})`;
+              fxCtx.lineWidth = 1.1;
+              fxCtx.beginPath(); fxCtx.moveTo(lx, baseY); fxCtx.lineTo(lx, baseY - h); fxCtx.stroke();
+            }
+          }
+
+          // Whisper bottom label: "ROUTINE · 80%" -> "80% TIME SAVED" (no "EDGES · YOU"!)
+          fxCtx.font = '500 10.5px "IBM Plex Mono", monospace';
+          fxCtx.textAlign = 'center';
+          const preA  = 1 - smooth(0.18, 0.32, mp);
+          const postA = smooth(0.30, 0.42, mp);
+          if (preA > 0.01) {
+            fxCtx.fillStyle = `rgba(125, 119, 108, ${(0.86 * preA).toFixed(3)})`;
+            fxCtx.fillText('ROUTINE · 80%', cx, baseY + 26);
+          }
+          if (postA > 0.01) {
+            fxCtx.fillStyle = `rgba(232, 93, 4, ${postA.toFixed(3)})`;
+            fxCtx.fillText('80% TIME SAVED', cx, baseY + 26);
+          }
+          fxCtx.restore();
+        }
+
+        // 2) THE MAST-THICK VERTICAL COLUMN: forms from the compressed 80% lines -> rises smoothly into the Bell 412 rotor mast!
+        const shaftAlpha = mastFormed * mastHandoff;
+        if (shaftAlpha > 0.01) {
+          const curX   = cx + (mastBaseSc[0] - cx) * mastRiseT;
+          const curBot = baseY + (mastBaseSc[1] - baseY) * mastRiseT;
+          const curTop = (baseY - ampY) + (mastTopSc[1] - (baseY - ampY)) * mastRiseT;
+          const shaftW = 7.6 + (6.2 - 7.6) * mastRiseT; // genuine mast thickness!
+          const shaftH = Math.max(12, curBot - curTop);
+
+          // Color shifts subtly from Sotro orange -> machined architectural drafting ink as it seats into the Bell 412 transmission!
+          const inkBlend = smooth(0.66, 0.88, mp);
+          const rS = Math.round(232 + (24 - 232) * inkBlend);
+          const gS = Math.round( 93 + (23 -  93) * inkBlend);
+          const bS = Math.round(  4 + (20 -   4) * inkBlend);
+
+          fxCtx.save();
+          fxCtx.globalAlpha = shaftAlpha;
+
+          // Machined sunlit alabaster cylinder core with crisp vertical shading
+          const colGrad = fxCtx.createLinearGradient(curX - shaftW * 0.5, 0, curX + shaftW * 0.5, 0);
+          colGrad.addColorStop(0.0, `rgba(${rS}, ${gS}, ${bS}, 0.22)`);
+          colGrad.addColorStop(0.45, 'rgba(255, 253, 249, 0.96)');
+          colGrad.addColorStop(1.0, `rgba(${rS}, ${gS}, ${bS}, 0.28)`);
+          fxCtx.fillStyle = colGrad;
+          fxCtx.fillRect(curX - shaftW * 0.5, curTop, shaftW, shaftH);
+
+          // Crisp machined left/right drafting walls
+          fxCtx.strokeStyle = `rgba(${rS}, ${gS}, ${bS}, 0.94)`;
+          fxCtx.lineWidth = 1.35;
+          fxCtx.strokeRect(curX - shaftW * 0.5, curTop, shaftW, shaftH);
+
+          // Subtle central fluted spline hairline running up the mast shaft
+          fxCtx.strokeStyle = `rgba(${rS}, ${gS}, ${bS}, 0.42)`;
+          fxCtx.lineWidth = 0.85;
+          fxCtx.beginPath();
+          fxCtx.moveTo(curX, curTop + 4);
+          fxCtx.lineTo(curX, curBot - 4);
+          fxCtx.stroke();
+
+          // Top rotor-hub flange collar cap (ready to receive the 4-blade main rotor!)
+          const capW = shaftW + 5.0;
+          fxCtx.fillStyle = '#fcfaf5';
+          fxCtx.fillRect(curX - capW * 0.5, curTop - 2.5, capW, 4.5);
+          fxCtx.strokeStyle = `rgba(${rS}, ${gS}, ${bS}, 0.94)`;
+          fxCtx.lineWidth = 1.25;
+          fxCtx.strokeRect(curX - capW * 0.5, curTop - 2.5, capW, 4.5);
+
+          fxCtx.restore();
+        }
+      }
+    }
+
+    // Slide 7 (#contact): REAL HELICOPTER SINGLE LONG-LINE + 2-LEG Y-BRIDLE VERTICAL HOIST!
+    // One inextensible steel long-line drops plumb from belly cargo hook -> splits at swivel shackle into 2 short Y-bridle legs ->
+    // Bell 412 climbs STRAIGHT UP pulling banner 1-to-1 out of clouds -> swivel releases -> Bell 412 ascends straight UP out of top sky!
+    if (bannerClothCanvas && bannerLogoCanvas && slingDropT > 0.01 && finaleVis > 0.25) {
+      const finVis = smooth(0.25, 0.75, finaleVis);
+      const hookScreen = M4.projectToScreen(M4.mul(vp, heliRoot), pivots.towHook, W, H);
+      const hookX = hookScreen[0], hookY = hookScreen[1];
+
+      // Subtle gravity pendulum angle driven by mountain air breeze (damps cleanly to 0 right as banner arrives at release!)
+      const isReleased = departT > 0.001;
+      const releaseLock = smooth(0.0, 0.035, departT);
+      const pendDamp = (1 - smooth(0.80, 1.0, hoistT)) * (1 - settleT);
+      const pendAng = Math.sin(now * 0.0025) * 0.022 * pendDamp * (0.3 + hoistT * 0.7);
+      const shackleInset = bannerW * (76 / 1040);
+      const halfSpread = bannerW * 0.5 - shackleInset;
+
+      // True inextensible swivel & banner coordinates:
+      // While attached: swivel & banner hang rigidly L_stem + L_bridleY directly below live hookY!
+      // Once released (departT > 0): banner stays serenely anchored dead-center at targetCenterY while hook + long-line + limp Y-bridle ascend UP!
+      const liveSwivelX = hookX + Math.sin(pendAng) * L_stem;
+      const liveSwivelY = hookY + Math.cos(pendAng) * L_stem;
+
+      const attachedTopY = liveSwivelY + L_bridleY;
+      const topY = attachedTopY + (targetTopY - attachedTopY) * releaseLock;
+      const curCenterX = liveSwivelX + (targetCenterX - liveSwivelX) * releaseLock;
+      const curCenterY = topY + bannerH * 0.5;
+      const leftX  = curCenterX - bannerW * 0.5;
+      const rightX = curCenterX + bannerW * 0.5;
+      const botY   = topY + bannerH;
+      const shackleL = leftX + shackleInset;
+      const shackleR = rightX - shackleInset;
+
+      // Banner, spreader bar, and Y-bridle emerge TOGETHER cleanly out of the alpine clouds (never an empty bridle in mid-air!)
+      const rigEmergence = smooth(Math.min(635, H * 0.70), Math.min(455, targetTopY + 170), topY);
+      const bannerEmergence = Math.max(rigEmergence, releaseLock);
+
+      // 1) SINGLE LONG-LINE + SWIVEL RING + 2-LEG Y-BRIDLE + SPREADER BAR
+      const cableFade = (1 - smooth(0.55, 0.96, departT)) * finVis;
+      if (cableFade > 0.01) {
+        fxCtx.save();
+        // Clip cleanly below the 66px top site-header hairline so climbing cable glides seamlessly behind header!
+        fxCtx.beginPath();
+        fxCtx.rect(0, 66, W, H - 66);
+        fxCtx.clip();
+
+        // Single vertical long-line stem: hook -> swivel (extends smoothly down into alpine clouds during slingDropT 0..1)
+        const dropStemT = clamp(slingDropT / 0.85);
+        const stemEndX = hookX + (liveSwivelX - hookX) * dropStemT;
+        const stemEndY = hookY + (liveSwivelY - hookY) * dropStemT;
+
+        // Subtle unloaded slack bow only during initial drop or post-release unloaded wind drift (dead-taut while carrying load!)
+        const stemBow = (1 - smooth(0.55, 1.0, slingDropT)) * 10
+          + smooth(0.0, 0.35, departT) * Math.sin(now * 0.0045) * 14;
+        const stemVib = loadTakeup * Math.sin(now * 0.022) * 0.8;
+
+        const drawCable = (x1, y1, cx, cy, x2, y2, width, alpha, fadeIntoClouds) => {
+          if (alpha <= 0.01) return;
+          if (fadeIntoClouds && y2 > 500) {
+            const g = fxCtx.createLinearGradient(0, Math.min(y1, 460), 0, Math.min(H, y2));
+            g.addColorStop(0, `rgba(34, 33, 30, ${(0.76 * alpha).toFixed(3)})`);
+            g.addColorStop(0.75, `rgba(34, 33, 30, ${(0.55 * alpha).toFixed(3)})`);
+            g.addColorStop(1, `rgba(34, 33, 30, ${(0.12 * alpha).toFixed(3)})`);
+            fxCtx.strokeStyle = g;
+            fxCtx.lineWidth = width;
+            fxCtx.beginPath(); fxCtx.moveTo(x1, y1); fxCtx.quadraticCurveTo(cx, cy, x2, y2); fxCtx.stroke();
+            return;
+          }
+          fxCtx.strokeStyle = `rgba(28, 32, 38, ${(0.18 * alpha).toFixed(3)})`;
+          fxCtx.lineWidth = width + 1.1;
+          fxCtx.beginPath(); fxCtx.moveTo(x1 + 1, y1); fxCtx.quadraticCurveTo(cx + 1, cy, x2 + 1, y2); fxCtx.stroke();
+          fxCtx.strokeStyle = `rgba(34, 33, 30, ${(0.76 * alpha).toFixed(3)})`;
+          fxCtx.lineWidth = width;
+          fxCtx.beginPath(); fxCtx.moveTo(x1, y1); fxCtx.quadraticCurveTo(cx, cy, x2, y2); fxCtx.stroke();
+        };
+
+        // Draw ONE single braided steel long-line from belly hook straight down to swivel ring!
+        drawCable(
+          hookX, hookY,
+          (hookX + stemEndX) * 0.5 + stemBow + stemVib, (hookY + stemEndY) * 0.5,
+          stemEndX, stemEndY,
+          1.35, cableFade, !isReleased && rigEmergence < 0.85
+        );
+
+        // Belly cargo hook anchor dot
+        fxCtx.fillStyle = `rgba(232, 93, 4, ${(0.90 * cableFade).toFixed(3)})`;
+        fxCtx.beginPath(); fxCtx.arc(hookX, hookY, 2.7, 0, Math.PI * 2); fxCtx.fill();
+
+        // Machined Y-junction Swivel Shackle Ring + 2 short symmetrical Y-bridle legs (emerge together with banner!)
+        const bridleAlpha = cableFade * (isReleased ? 1.0 : rigEmergence);
+        if (dropStemT >= 0.96 && bridleAlpha > 0.01) {
+          // Swivel eyelet ring
+          fxCtx.fillStyle = `rgba(254, 253, 251, ${(0.92 * bridleAlpha).toFixed(3)})`;
+          fxCtx.strokeStyle = `rgba(42, 39, 34, ${(0.88 * bridleAlpha).toFixed(3)})`;
+          fxCtx.lineWidth = 1.45;
+          fxCtx.beginPath(); fxCtx.arc(liveSwivelX, liveSwivelY, 3.1, 0, Math.PI * 2); fxCtx.fill(); fxCtx.stroke();
+
+          // Real physics for the 2 Y-bridle legs:
+          // - Attached: taut straight V from swivel -> left/right spreader shackles (length L_leg = hypot(halfSpread, L_bridleY))
+          // - Released (departT > 0): unloaded legs relax inward under gravity (exact same cable length L_leg!)
+          const relaxT = easeOutCubic(smooth(0.0, 0.28, departT));
+          const L_leg  = Math.hypot(halfSpread, L_bridleY);
+          const curHalfSpread = halfSpread * (1 - relaxT) + 10 * relaxT;
+          const curLegDropY   = Math.sqrt(Math.max(16, L_leg * L_leg - curHalfSpread * curHalfSpread));
+          const freeSway = relaxT * Math.sin(now * 0.0055) * 10;
+
+          const legEndLX = liveSwivelX + (-curHalfSpread + freeSway);
+          const legEndLY = liveSwivelY + curLegDropY;
+          const legEndRX = liveSwivelX + (+curHalfSpread + freeSway * 0.85);
+          const legEndRY = liveSwivelY + curLegDropY;
+
+          const legCurl = relaxT * 9;
+          drawCable(liveSwivelX, liveSwivelY + 2.5, (liveSwivelX + legEndLX)*0.5 - legCurl, (liveSwivelY + legEndLY)*0.5, legEndLX, legEndLY, 1.15, bridleAlpha, false);
+          drawCable(liveSwivelX, liveSwivelY + 2.5, (liveSwivelX + legEndRX)*0.5 + legCurl, (liveSwivelY + legEndRY)*0.5, legEndRX, legEndRY, 1.15, bridleAlpha, false);
+
+          // Tiny hook clips at bottom tips of unloaded Y-bridle legs
+          if (relaxT > 0.05) {
+            fxCtx.fillStyle = `rgba(42, 39, 34, ${(0.75 * bridleAlpha).toFixed(3)})`;
+            fxCtx.beginPath(); fxCtx.arc(legEndLX, legEndLY, 2.0, 0, Math.PI * 2); fxCtx.fill();
+            fxCtx.beginPath(); fxCtx.arc(legEndRX, legEndRY, 2.0, 0, Math.PI * 2); fxCtx.fill();
+          }
+
+          // Subtle orange release confirmation glint right at the Y-swivel shackle!
+          if (releaseGlint > 0.01) {
+            fxCtx.strokeStyle = `rgba(232, 93, 4, ${(releaseGlint * 0.88).toFixed(3)})`;
+            fxCtx.lineWidth = 1.4;
+            fxCtx.beginPath(); fxCtx.arc(liveSwivelX, liveSwivelY, 5 + (1 - releaseGlint) * 16, 0, Math.PI * 2); fxCtx.stroke();
+          }
+        }
+        fxCtx.restore();
+      }
+
+      // 2) TOP ALUMINUM SPREADER BAR + WEIGHTED BOTTOM BAR + ORANGE TELLTALE RIBBONS
+      const barAlpha = bannerEmergence * (1 - smooth(0.0, 0.55, settleT)) * finVis;
+      if (barAlpha > 0.01) {
+        fxCtx.save();
+        const sparGrad = fxCtx.createLinearGradient(0, topY - 2.5, 0, topY + 2.5);
+        sparGrad.addColorStop(0, `rgba(42, 40, 36, ${(0.84 * barAlpha).toFixed(3)})`);
+        sparGrad.addColorStop(0.5, `rgba(222, 218, 210, ${(0.95 * barAlpha).toFixed(3)})`);
+        sparGrad.addColorStop(1, `rgba(54, 51, 46, ${(0.84 * barAlpha).toFixed(3)})`);
+        fxCtx.fillStyle = sparGrad;
+        fxCtx.fillRect(leftX - 6, topY - 2.2, bannerW + 12, 4.0);
+
+        fxCtx.strokeStyle = `rgba(44, 41, 36, ${(0.80 * barAlpha).toFixed(3)})`;
+        fxCtx.lineWidth = 1.3;
+        fxCtx.beginPath(); fxCtx.arc(shackleL, topY - 2, 2.5, 0, Math.PI * 2); fxCtx.stroke();
+        fxCtx.beginPath(); fxCtx.arc(shackleR, topY - 2, 2.5, 0, Math.PI * 2); fxCtx.stroke();
+
+        fxCtx.fillStyle = `rgba(46, 43, 38, ${(0.58 * barAlpha).toFixed(3)})`;
+        fxCtx.fillRect(leftX - 2, botY - 1.2, bannerW + 4, 2.6);
+
+        const ribA = Math.sin(now * 0.012) * 3.8 * (1 - settleT);
+        const ribB = Math.cos(now * 0.0135) * 3.8 * (1 - settleT);
+        fxCtx.fillStyle = `rgba(232, 93, 4, ${(0.84 * barAlpha).toFixed(3)})`;
+        fxCtx.beginPath();
+        fxCtx.moveTo(leftX + 1, botY + 1);
+        fxCtx.lineTo(leftX - 4 + ribA, botY + 18);
+        fxCtx.lineTo(leftX + 2 + ribA, botY + 16);
+        fxCtx.lineTo(leftX + 5, botY + 1);
+        fxCtx.closePath(); fxCtx.fill();
+
+        fxCtx.beginPath();
+        fxCtx.moveTo(rightX - 1, botY + 1);
+        fxCtx.lineTo(rightX + 4 + ribB, botY + 18);
+        fxCtx.lineTo(rightX - 2 + ribB, botY + 16);
+        fxCtx.lineTo(rightX - 5, botY + 1);
+        fxCtx.closePath(); fxCtx.fill();
+        fxCtx.restore();
+      }
+
+      // 3) WOVEN SAILCLOTH BANNER BILLOWING GENTLY IN ROTOR DOWNWASH -> DISSOLVES INTO PERMANENT OFFICIAL SOTRO LOGO!
+      if (bannerEmergence > 0.01) {
+        const slices = 56;
+        const srcW = bannerClothCanvas.width, srcH = bannerClothCanvas.height;
+        const srcSliceH = srcH / slices, baseDstSliceH = bannerH / slices;
+        const waveAmp = 1 - easeOutCubic(settleT);
+        const clothAlpha = (1 - smooth(0.14, 0.88, settleT)) * 0.96 * finVis * bannerEmergence;
+        const logoAlpha  = finVis * bannerEmergence;
+        const settledBreathe = settleT > 0.5 ? Math.sin(now * 0.0018) * 2.2 * (settleT - 0.5) * 2 : 0;
+
+        // Downwash fabric ripple: anchored rigid at top spreader bar (v=0), gentle aerodynamic billow washing downward!
+        const downwashWave = (v) => {
+          const env = Math.sin(v * Math.PI * 0.92);
+          return (Math.sin(v * 5.6 - now * 0.0082) * 5.2 * env + Math.sin(v * 11.4 - now * 0.0135) * 1.6 * v) * waveAmp;
+        };
+
+        if (clothAlpha > 0.02) {
+          fxCtx.save(); fxCtx.filter = 'blur(12px)';
+          fxCtx.fillStyle = `rgba(38, 42, 50, ${(0.085 * clothAlpha).toFixed(3)})`;
+          fxCtx.beginPath(); fxCtx.ellipse(curCenterX, botY + 8, bannerW * 0.46, 9, 0, 0, Math.PI * 2); fxCtx.fill();
+          fxCtx.restore();
+        }
+
+        fxCtx.save();
+        let cursorY = topY + settledBreathe;
+        for (let i = 0; i < slices; i++) {
+          const v = i / (slices - 1), vNext = (i + 1) / (slices - 1);
+          const x0 = downwashWave(v), x1 = downwashWave(vNext);
+          const slope = (x1 - x0) / Math.max(0.001, baseDstSliceH);
+          const foreshorten = Math.max(0.90, 1.0 - Math.min(0.10, slope * slope * 0.25) * waveAmp);
+          const dstSliceH = baseDstSliceH * foreshorten;
+          const horizBillow = 1 + Math.sin(v * 4.4 - now * 0.0075) * 0.014 * Math.sin(v * Math.PI) * waveAmp;
+          const sliceW = bannerW * horizBillow;
+          const dx = leftX + x0 + (bannerW - sliceW) * 0.5;
+          const sy = i * srcSliceH;
+          const dy = cursorY;
+          cursorY += dstSliceH;
+
+          if (clothAlpha > 0.01) {
+            fxCtx.globalAlpha = clothAlpha;
+            fxCtx.drawImage(bannerClothCanvas, 0, sy, srcW, srcSliceH + 0.8, dx, dy, sliceW, dstSliceH + 0.85);
+          }
+          fxCtx.globalAlpha = logoAlpha;
+          fxCtx.drawImage(bannerLogoCanvas, 0, sy, srcW, srcSliceH + 0.8, dx, dy, sliceW, dstSliceH + 0.85);
+
+          if (clothAlpha > 0.015 && waveAmp > 0.02) {
+            const light = clamp(slope * 1.45, -1, 1);
+            fxCtx.globalAlpha = 1;
+            if (light > 0.03) {
+              fxCtx.fillStyle = `rgba(255, 251, 240, ${(light * 0.22 * clothAlpha * waveAmp).toFixed(3)})`;
+              fxCtx.fillRect(dx, dy, sliceW, dstSliceH + 0.85);
+            } else if (light < -0.03) {
+              fxCtx.fillStyle = `rgba(34, 42, 56, ${(-light * 0.18 * clothAlpha * waveAmp).toFixed(3)})`;
+              fxCtx.fillRect(dx, dy, sliceW, dstSliceH + 0.85);
+            }
+          }
+        }
+        fxCtx.restore();
+      }
+    }
+  }
+
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

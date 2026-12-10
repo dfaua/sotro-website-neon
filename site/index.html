@@ -1,0 +1,3030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Sotro — The Rotorcraft Operating System</title>
+<meta name="description" content="One operating system built specifically for rotorcraft management. Maintenance, planning, inventory, procurement, and records — clear as the sky." />
+<meta name="theme-color" content="#f8f6f1" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://sotro.io/" />
+
+<!-- Favicons & App Icons -->
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+<!-- Open Graph / Social Sharing -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://sotro.io/" />
+<meta property="og:site_name" content="Sotro" />
+<meta property="og:title" content="Sotro — The Rotorcraft Operating System" />
+<meta property="og:description" content="One operating system built specifically for rotorcraft management. Clear as the sky." />
+<meta property="og:image" content="https://sotro.io/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Sotro — Clear as the sky. The Rotorcraft Operating System." />
+
+<!-- Twitter / X Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Sotro — The Rotorcraft Operating System" />
+<meta name="twitter:description" content="One operating system built specifically for rotorcraft management. Clear as the sky." />
+<meta name="twitter:image" content="https://sotro.io/og-image.jpg" />
+
+<!-- Structured Data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Sotro",
+  "url": "https://sotro.io",
+  "logo": "https://sotro.io/favicon.svg",
+  "email": "mailto:hello@sotro.io",
+  "description": "The Rotorcraft Operating System — maintenance, planning, inventory, procurement, and records in one unified platform."
+}
+</script>
+
+<!-- Fonts & Critical Asset Preloads -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="preload" as="image" href="assets/plate-sky.jpg" fetchpriority="high" />
+<link rel="preload" as="fetch" href="assets/bell412.bin" crossorigin="anonymous" />
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8f6f1;
+    --paper: rgba(254, 253, 251, 0.74);
+    --ink: #141311;
+    --ink-2: #46423b;
+    --ink-3: #7d776c;
+    --line: rgba(20, 19, 17, 0.09);
+    --line-strong: rgba(20, 19, 17, 0.15);
+    --orange: #e85d04;
+    --orange-soft: rgba(232, 93, 4, 0.11);
+    --select: #2563eb;
+    --font-serif: "Instrument Serif", "Iowan Old Style", "Baskerville", Georgia, serif;
+    --font-sans: "Karla", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    --max-w: 1180px;
+    --header-h: 66px;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overscroll-behavior-y: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--bg);
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+    position: relative;
+  }
+
+  /* Subtle warm film grain */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0.022;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* =====================================================================
+     CONTINUOUS CINEMATIC ALPINE SKY & MOUNTAIN BACKDROP
+     ===================================================================== */
+  #sky-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: var(--bg);
+    pointer-events: none;
+  }
+  #sky-upper {
+    position: absolute;
+    inset: -6% 0;
+    width: 100%; height: 112%;
+    object-fit: cover; object-position: center 45%;
+    opacity: 0.94;
+    will-change: transform, opacity;
+  }
+  #sky-mountains {
+    position: absolute;
+    inset: -4% 0 0 0;
+    width: 100%; height: 108%;
+    object-fit: cover; object-position: center bottom;
+    opacity: 0.14;
+    will-change: transform, opacity;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 36%, rgba(0,0,0,1) 100%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 36%, rgba(0,0,0,1) 100%);
+  }
+  .sky-sun-veil {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 92% 65% at 50% 24%, rgba(255, 253, 248, 0.56) 0%, rgba(248, 246, 241, 0.14) 68%, rgba(248, 246, 241, 0) 100%);
+  }
+
+  /* =====================================================================
+     LIVE 3D WEBGL2 ARCHITECTURAL OUTLINE CANVAS + 2D OVERLAY CANVAS
+     ===================================================================== */
+  #gl-canvas, #fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  #gl-canvas { z-index: 2; }
+  #fx-canvas { z-index: 3; }
+
+  /* =====================================================================
+     MINIMAL WEBSITE HEADER (OFFICIAL 72-RAY RADIAL MARK)
+     ===================================================================== */
+  .site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--header-h);
+    z-index: 50;
+    background: rgba(248, 246, 241, 0.54);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(20, 19, 17, 0.06);
+  }
+  .header-inner {
+    max-width: var(--max-w);
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--ink);
+    font-weight: 600; font-size: 15.5px; letter-spacing: -0.02em;
+  }
+  .brand-mark {
+    width: 25px;
+    height: 25px;
+    border-radius: 5.5px;
+    display: block;
+    border: 1px solid rgba(232, 93, 4, 0.16);
+    box-shadow: 0 2px 8px rgba(20, 19, 17, 0.04);
+    object-fit: cover;
+  }
+  .nav-right {
+    display: flex; align-items: center; gap: 26px;
+    font-size: 13.5px; color: var(--ink-2);
+  }
+  .nav-right a {
+    text-decoration: none;
+    color: inherit;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+  .nav-right a:hover { color: var(--orange); }
+
+  #progress-line {
+    position: fixed; top: calc(var(--header-h) - 1px); left: 0;
+    height: 1.5px; width: 0%;
+    background: var(--orange); z-index: 55; opacity: 0.78;
+  }
+
+  /* =====================================================================
+     SINGLE-ENTITY FLYING "What if" MORPH
+     ===================================================================== */
+  #flying-whatif {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 46;
+    pointer-events: none;
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.024em;
+    color: var(--orange);
+    white-space: nowrap;
+    user-select: none;
+  }
+  #flying-whatif .fw-dash {
+    position: absolute;
+    right: calc(100% + 22px);
+    top: 52%;
+    width: 44px;
+    height: 2.4px;
+    background: rgba(232, 93, 4, 0.48);
+    transform: translateY(-50%) scaleX(0);
+    transform-origin: right center;
+    opacity: 0;
+  }
+  #flying-whatif .fw-ellipsis {
+    position: absolute;
+    left: 100%;
+    top: 0;
+    opacity: 0;
+  }
+
+  /* =====================================================================
+     EDITORIAL FLOW & SYNCHRONIZED STICKY STAGES
+     ===================================================================== */
+  main { position: relative; z-index: 10; }
+  .wrap { max-width: var(--max-w); margin: 0 auto; padding: 0 36px; }
+
+  .beat {
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center; position: relative;
+  }
+  .beat-hero {
+    min-height: 98vh;
+    min-height: 98svh;
+    padding: 130px 0 90px;
+  }
+
+  .beat-sticky-outer {
+    justify-content: flex-start;
+    padding: 0;
+  }
+  /* Unified Metronome Sticky Framing: EVERY visual beat = exact 75vh travel */
+  .beat-wing    { min-height: 325vh; }
+  .beat-floor   { min-height: 190vh; }
+  .beat-gearbox { min-height: 400vh; }
+  .beat-minutes { min-height: 475vh; }
+  .beat-support { min-height: 190vh; }
+
+  .sticky-frame {
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100vh - var(--header-h));
+    height: calc(100dvh - var(--header-h));
+    width: 100%;
+    padding: 32px 36px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sticky-frame.top-only {
+    justify-content: flex-start;
+  }
+  .sticky-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    will-change: opacity;
+  }
+
+  .title-xl {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(42px, 4.9vw, 72px);
+    line-height: 1.03;
+    letter-spacing: -0.024em;
+    color: var(--ink);
+    max-width: 18ch;
+  }
+  .title-hero {
+    font-size: clamp(42px, 4.9vw, 72px);
+    max-width: 24ch;
+    position: relative;
+  }
+  .title-xl em { font-style: italic; color: var(--ink-2); }
+
+  #hero-whatif-slot {
+    font-style: italic;
+    visibility: hidden;
+    display: inline-block;
+  }
+
+  /* Hero Typewriter Choreography */
+  .tw-ch { opacity: 0; transition: opacity 0.06s ease-out; }
+  .tw-ch.on { opacity: 1; }
+
+  .thought-slot {
+    height: 28px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: visible; position: relative;
+  }
+  #intro-thought {
+    display: inline-flex; align-items: center; gap: 18px;
+    font-family: var(--font-serif); font-weight: 400;
+    font-size: clamp(42px, 4.9vw, 72px);
+    line-height: 1.04; letter-spacing: -0.024em;
+    color: var(--ink); white-space: nowrap;
+    transform-origin: center center;
+    transform: translateY(108px) scale(1);
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), color 0.75s ease, letter-spacing 0.85s ease;
+    will-change: transform, color;
+  }
+  #intro-thought.settled {
+    transform: translateY(0px) scale(0.32);
+    color: var(--ink-3);
+    letter-spacing: 0.03em;
+  }
+  #intro-thought .it-dash {
+    width: 0; height: 3px; background: var(--orange); opacity: 0;
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.22s, opacity 0.45s ease 0.22s;
+  }
+  #intro-thought.settled .it-dash { width: 48px; opacity: 1; }
+
+  #hero-caret {
+    position: fixed; left: 0; top: 0;
+    width: 2.2px; height: 54px;
+    background: var(--orange); z-index: 48;
+    pointer-events: none; display: none; opacity: 0;
+  }
+  #hero-caret.active {
+    display: block; opacity: 1;
+    animation: caret-blink 0.85s steps(1) infinite;
+  }
+  @keyframes caret-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  .sub-whisper {
+    margin-top: 14px;
+    font-size: clamp(15.5px, 1.35vw, 19px);
+    color: var(--ink-2); font-weight: 400; letter-spacing: -0.01em; min-height: 1.35em;
+  }
+
+  .eyebrow-quiet {
+    font-family: var(--font-mono);
+    font-size: 10.5px; letter-spacing: 0.11em; text-transform: uppercase;
+    color: var(--ink-3); margin-bottom: 14px;
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  .eyebrow-quiet::before { content: ""; width: 16px; height: 1px; background: var(--orange); }
+
+  .reveal {
+    opacity: 0; transform: translateY(18px);
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  .scroll-cue {
+    margin-top: 52px;
+    display: inline-flex; flex-direction: column; align-items: center; gap: 12px;
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-3);
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .scroll-cue.show { opacity: 1; transform: translateY(0); }
+  .scroll-cue .bar { width: 1px; height: 42px; background: var(--line-strong); position: relative; overflow: hidden; }
+  .scroll-cue .bar::after {
+    content: ""; position: absolute; left: 0; top: -14px;
+    width: 1px; height: 14px; background: var(--orange);
+    animation: drop 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  @keyframes drop {
+    0% { top: -14px; opacity: 0; }
+    25% { opacity: 1; }
+    85% { top: 42px; opacity: 1; }
+    100% { top: 42px; opacity: 0; }
+  }
+
+  /* Slide 3: Simple Interface frosted card */
+  .clarity-pill-card {
+    width: min(560px, 92vw);
+    background: var(--paper);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(20, 19, 17, 0.10); border-radius: 12px;
+    padding: 24px 32px;
+    box-shadow: 0 24px 60px rgba(20, 19, 17, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  .cp-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+  .cp-tail { font-family: var(--font-mono); font-size: 21px; font-weight: 500; letter-spacing: 0.04em; color: var(--ink); }
+  .cp-status { font-family: var(--font-mono); font-size: 11px; color: var(--orange); background: var(--orange-soft); padding: 4px 12px; border-radius: 999px; }
+  .cp-grid { margin-top: 17px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: left; }
+  .cp-cell span { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 5px; }
+  .cp-cell strong { font-family: var(--font-mono); font-size: 16px; font-weight: 500; color: var(--ink); }
+
+  /* Slide 6: Support beacon pill */
+  .presence-pill {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 13px 26px; border-radius: 999px;
+    background: rgba(254, 253, 251, 0.80);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(20, 19, 17, 0.10);
+    font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; color: var(--ink-2);
+    box-shadow: 0 18px 46px rgba(20, 19, 17, 0.055);
+  }
+  .beacon { flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); animation: beacon-ring 2.2s ease-out infinite; }
+  @keyframes beacon-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(232, 93, 4, 0.45); }
+    70%  { box-shadow: 0 0 0 12px rgba(232, 93, 4, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(232, 93, 4, 0); }
+  }
+
+  /* Finale */
+  .finale {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 250px 32px 44px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end;
+    text-align: center; position: relative;
+  }
+  .rollout-pill {
+    margin-top: 22px; display: inline-flex; align-items: center; gap: 9px;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(254, 253, 251, 0.68);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(232, 93, 4, 0.24);
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-2);
+  }
+  .rollout-pill .r-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+  .doorway {
+    margin-top: 22px; display: inline-flex; align-items: center; gap: 20px;
+    padding: 13px 26px; border-radius: 999px;
+    background: rgba(254, 253, 251, 0.88);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(20, 19, 17, 0.12);
+    box-shadow: 0 20px 50px rgba(20, 19, 17, 0.08);
+  }
+  .doorway a { text-decoration: none; font-size: 14.5px; font-weight: 500; color: var(--ink-2); transition: color 0.2s; }
+  .doorway a:hover, .doorway a.hot { color: var(--orange); }
+  .doorway a.hot:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .doorway-note { font-size: 14px; font-weight: 400; color: var(--ink-2); letter-spacing: -0.005em; }
+  .doorway .sep { width: 1px; height: 15px; background: var(--line-strong); }
+
+  #replay-flight {
+    margin-top: 20px; background: none; border: none;
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--ink-3); cursor: pointer;
+    padding: 6px 10px;
+    opacity: 0; transition: opacity 0.6s ease, color 0.2s ease; pointer-events: none;
+  }
+  #replay-flight.show { opacity: 1; pointer-events: auto; }
+  #replay-flight:hover { color: var(--orange); }
+
+  .site-footer {
+    position: relative; z-index: 25;
+    border-top: 1px solid rgba(20, 19, 17, 0.08);
+    background: rgba(248, 246, 241, 0.94);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    padding: 24px 0;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.07em; color: var(--ink-3);
+  }
+  .footer-inner { max-width: var(--max-w); margin: 0 auto; padding: 0 36px; display: flex; justify-content: space-between; align-items: center; }
+
+  /* Tablet & Medium Viewports */
+  @media (max-width: 900px) {
+    .header-inner { padding: 0 24px; }
+    .wrap { padding: 0 24px; }
+    .sticky-frame { padding: 40px 24px 30px; }
+    .footer-inner { padding: 0 24px; flex-direction: column; gap: 8px; text-align: center; }
+  }
+
+  /* Mobile Phones (360px - 640px) */
+  @media (max-width: 640px) {
+    :root { --header-h: 58px; }
+    .header-inner { padding: 0 18px; }
+    .wrap { padding: 0 18px; }
+    .brand { font-size: 15px; gap: 8px; }
+    .brand-mark { width: 23px; height: 23px; }
+    .nav-right a { font-size: 11px; }
+
+    .beat-hero { padding: 108px 0 64px; }
+    .title-xl, .title-hero, #intro-thought { font-size: clamp(32px, 9.2vw, 46px); }
+    .title-hero { max-width: 17ch; }
+    .thought-slot { height: 22px; margin-bottom: 14px; }
+    #intro-thought { transform: translateY(68px) scale(1); gap: 12px; }
+    #intro-thought.settled { transform: translateY(0px) scale(0.42); }
+    #intro-thought.settled .it-dash { width: 32px; }
+    .scroll-cue { margin-top: 38px; }
+
+    #flying-whatif .fw-dash { width: 24px; right: calc(100% + 12px); }
+
+    .sticky-frame { padding: 50px 18px 24px; }
+    .eyebrow-quiet { font-size: 9.5px; margin-bottom: 10px; gap: 8px; }
+    .eyebrow-quiet::before { width: 12px; }
+    .sub-whisper { font-size: 14.5px; margin-top: 10px; max-width: 30ch; }
+
+    .clarity-pill-card { padding: 18px 20px; border-radius: 10px; }
+    .cp-head { padding-bottom: 12px; }
+    .cp-tail { font-size: 17.5px; }
+    .cp-status { font-size: 10px; padding: 3px 10px; }
+    .cp-grid { margin-top: 13px; gap: 10px; }
+    .cp-cell span { font-size: 9px; margin-bottom: 3px; }
+    .cp-cell strong { font-size: 13.5px; }
+
+    .presence-pill { gap: 10px; padding: 11px 16px; font-size: 9.8px; letter-spacing: 0.04em; max-width: 92vw; line-height: 1.35; }
+    .beacon { width: 8px; height: 8px; }
+
+    .finale { padding: 210px 18px 34px; }
+    .rollout-pill { margin-top: 16px; font-size: 9.5px; padding: 5px 12px; }
+    .doorway { margin-top: 16px; gap: 14px; padding: 11px 20px; }
+    .doorway-note, .doorway a { font-size: 13.5px; }
+    #replay-flight { margin-top: 16px; font-size: 10px; }
+
+    .site-footer { padding: 18px 0; padding-bottom: max(18px, env(safe-area-inset-bottom)); font-size: 9.5px; }
+    .footer-inner { padding: 0 18px; gap: 6px; }
+  }
+
+  /* Short Laptop Viewports (e.g. 1280x680 / 1366x700) */
+  @media (max-height: 720px) and (min-width: 641px) {
+    .sticky-frame { padding: 22px 32px 24px; }
+    .title-xl { font-size: clamp(36px, 4.4vw, 56px); }
+    .finale { padding: 190px 32px 30px; }
+  }
+
+  /* Accessibility: Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .beacon { animation: none; }
+    .scroll-cue .bar::after { animation: none; top: 14px; opacity: 0.85; }
+  }
+</style>
+</head>
+<body>
+
+<div id="sky-stage" aria-hidden="true">
+  <img id="sky-upper" src="assets/plate-sky.jpg" alt="" decoding="async" fetchpriority="high" />
+  <img id="sky-mountains" src="assets/plate-horizon.jpg" alt="" decoding="async" />
+  <div class="sky-sun-veil"></div>
+</div>
+
+<!-- LIVE 3D WEBGL2: REAL BELL 412 + 3D FIXED WINGS + REAL 3D EXTRUDED PLANETARY GEARBOX -->
+<canvas id="gl-canvas" aria-hidden="true"></canvas>
+<!-- 2D OVERLAY: OFFICIAL RADIAL LOGO ON SUN GEAR, 3D GEAR LABELS, WING MARQUEE, PHYSICS TOW ROPE & SAILCLOTH BANNER -->
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+<div id="progress-line" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="Sotro home">
+      <img class="brand-mark" src="assets/radial-logo.svg" alt="" width="25" height="25" />
+      <span>sotro</span>
+    </a>
+    <nav class="nav-right" aria-label="Contact">
+      <a href="mailto:hello@sotro.io">hello@sotro.io</a>
+    </nav>
+  </div>
+</header>
+
+<!-- SINGLE-ENTITY FLYING "What if" -->
+<div id="flying-whatif" aria-hidden="true">
+  <span class="fw-dash" id="fw-dash"></span>
+  <span class="fw-word" id="fw-word"></span>
+  <span class="fw-ellipsis" id="fw-ellipsis">…</span>
+</div>
+<div id="hero-caret" aria-hidden="true"></div>
+
+<main id="top">
+
+  <!-- SLIDE 1 · HERO -->
+  <section class="beat beat-hero" id="hero-section">
+    <div class="wrap" id="hero-wrap" style="display:flex;flex-direction:column;align-items:center;will-change:opacity;">
+      <div class="thought-slot">
+        <div id="intro-thought">
+          <span class="it-dash"></span>
+          <span id="intro-thought-chars"></span>
+        </div>
+      </div>
+      <h1 class="title-xl title-hero" id="hero-h1">
+        <span id="hero-whatif-slot">What if</span><span id="hero-line1-rest"></span><br/>
+        <em id="hero-line2"></em>
+      </h1>
+      <div class="scroll-cue" id="hero-scroll-cue">
+        <span>Scroll</span>
+        <span class="bar"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 · ROTORCRAFT FIRST -->
+  <section class="beat beat-sticky-outer beat-wing" id="rotorcraft">
+    <div class="sticky-frame top-only">
+      <div class="sticky-head reveal">
+        <div class="eyebrow-quiet">Rotorcraft first</div>
+        <h2 class="title-xl">
+          Built specifically<br/>
+          <em>for rotorcraft?</em>
+        </h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 · SIMPLE INTERFACE -->
+  <section class="beat beat-sticky-outer beat-floor" id="floor">
+    <div class="sticky-frame">
+      <div class="sticky-head reveal">
+        <div class="eyebrow-quiet">Simple interface</div>
+        <h2 class="title-xl">
+          Made for hands<br/>
+          <em>on the aircraft?</em>
+        </h2>
+        <div class="sub-whisper">A simple interface with nothing you don't need.</div>
+      </div>
+      <div class="clarity-pill-card reveal">
+        <div class="cp-head">
+          <span class="cp-tail">C-STRO</span>
+          <span class="cp-status">Airworthy · 41.6 hrs</span>
+        </div>
+        <div class="cp-grid">
+          <div class="cp-cell"><span>Next task</span><strong>100-Hr Insp</strong></div>
+          <div class="cp-cell"><span>Parts</span><strong>Reserved</strong></div>
+          <div class="cp-cell"><span>Status</span><strong>Clear</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 · ONE OPERATING SYSTEM -->
+  <section class="beat beat-sticky-outer beat-gearbox" id="connected">
+    <div class="sticky-frame top-only">
+      <div class="sticky-head reveal" id="gearbox-heading">
+        <div class="eyebrow-quiet">One operating system</div>
+        <h2 class="title-xl">
+          One system connected<br/>
+          <em>everything?</em>
+        </h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 · HUMAN IN THE LOOP -->
+  <section class="beat beat-sticky-outer beat-minutes" id="minutes">
+    <div class="sticky-frame top-only">
+      <div class="sticky-head reveal">
+        <div class="eyebrow-quiet">Human in the loop</div>
+        <h2 class="title-xl">
+          Days of work<br/>
+          <em>took minutes?</em>
+        </h2>
+        <div class="sub-whisper">The machine prepares. You sign.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 · DIRECT SUPPORT -->
+  <section class="beat beat-sticky-outer beat-support" id="support">
+    <div class="sticky-frame">
+      <div class="sticky-head reveal">
+        <div class="eyebrow-quiet">Direct support</div>
+        <h2 class="title-xl">
+          Support answered<br/>
+          <em>right away?</em>
+        </h2>
+        <div class="sub-whisper">Direct to the engineers who built it.</div>
+      </div>
+      <div class="presence-pill reveal">
+        <span class="beacon"></span>
+        <span>DIRECT TO THE ENGINEERS · STANDING BESIDE YOUR CREW</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7 · FINALE -->
+  <section class="finale" id="contact">
+    <div class="reveal" style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;">
+      <h2 class="title-xl" id="finale-heading">
+        Clear as<br/>
+        <em>the sky.</em>
+      </h2>
+      <div class="rollout-pill">
+        <span class="r-dot"></span>
+        <span>Now in invite-only rollout</span>
+      </div>
+      <div class="doorway">
+        <span class="doorway-note">Have ideas?</span>
+        <span class="sep"></span>
+        <a href="mailto:hello@sotro.io" class="hot">hello@sotro.io</a>
+      </div>
+      <button id="replay-flight" type="button">↻ Replay flight</button>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>SOTRO · THE ROTORCRAFT OPERATING SYSTEM</span>
+    <span>NOW IN INVITE-ONLY ROLLOUT</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+'use strict';
+
+const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============================================================================
+   1. HERO TYPEWRITER CHOREOGRAPHY + SINGLE-ENTITY FLYING "What if" MORPH
+   ============================================================================ */
+const introThoughtEl    = document.getElementById('intro-thought');
+const introThoughtChars = document.getElementById('intro-thought-chars');
+const heroH1            = document.getElementById('hero-h1');
+const heroWhatIfSlot    = document.getElementById('hero-whatif-slot');
+const heroLine1Rest     = document.getElementById('hero-line1-rest');
+const heroLine2         = document.getElementById('hero-line2');
+const heroScrollCue     = document.getElementById('hero-scroll-cue');
+const heroCaret         = document.getElementById('hero-caret');
+
+const flyingWhatIf = document.getElementById('flying-whatif');
+const fwDash       = document.getElementById('fw-dash');
+const fwWord       = document.getElementById('fw-word');
+const fwEllipsis   = document.getElementById('fw-ellipsis');
+
+function makeCharSpans(str, parent) {
+  const spans = [];
+  for (const ch of str) {
+    const s = document.createElement('span');
+    s.className = 'tw-ch';
+    s.textContent = ch;
+    parent.appendChild(s);
+    spans.push(s);
+  }
+  return spans;
+}
+
+const thoughtSpans = makeCharSpans('We just thought', introThoughtChars);
+const whatIfSpans  = makeCharSpans('What if', fwWord);
+const line1Spans   = makeCharSpans(' one system redefined', heroLine1Rest);
+const line2Spans   = makeCharSpans('rotorcraft management?', heroLine2);
+const allHeroSpans = [...whatIfSpans, ...line1Spans, ...line2Spans];
+
+let introDone = false;
+let heroTypingActive = false;
+
+function positionCaretAt(spanEl) {
+  if (!spanEl || !heroTypingActive) { heroCaret.classList.remove('active'); return; }
+  const r = spanEl.getBoundingClientRect();
+  heroCaret.style.left = (r.right + 2.5).toFixed(1) + 'px';
+  heroCaret.style.top = (r.top + r.height * 0.14).toFixed(1) + 'px';
+  heroCaret.style.height = (r.height * 0.74).toFixed(1) + 'px';
+  heroCaret.classList.add('active');
+}
+function hideHeroCaret() {
+  heroTypingActive = false;
+  heroCaret.classList.remove('active');
+}
+function finishIntroImmediately() {
+  if (introDone) return;
+  introDone = true;
+  hideHeroCaret();
+  thoughtSpans.forEach(s => s.classList.add('on'));
+  introThoughtEl.classList.add('settled');
+  allHeroSpans.forEach(s => s.classList.add('on'));
+  heroScrollCue.classList.add('show');
+}
+
+(function runHeroTypewriter() {
+  if (prefersReducedMotion || window.scrollY > 24) { finishIntroImmediately(); return; }
+  let ti = 0, hi = 0;
+  function typeThought() {
+    if (introDone) return;
+    if (ti === 0) heroTypingActive = true;
+    if (ti < thoughtSpans.length) {
+      const sp = thoughtSpans[ti];
+      sp.classList.add('on');
+      positionCaretAt(sp);
+      ti++;
+      setTimeout(typeThought, ti === 1 ? 75 : 52);
+    } else {
+      setTimeout(() => {
+        if (introDone) return;
+        hideHeroCaret();
+        introThoughtEl.classList.add('settled');
+        setTimeout(() => {
+          if (introDone) return;
+          heroTypingActive = true;
+          function typeHero() {
+            if (introDone) return;
+            if (hi < allHeroSpans.length) {
+              const sp = allHeroSpans[hi];
+              sp.classList.add('on');
+              positionCaretAt(sp);
+              hi++;
+              const delay = hi === whatIfSpans.length ? 160 : (hi === whatIfSpans.length + line1Spans.length ? 90 : 32);
+              setTimeout(typeHero, delay);
+            } else {
+              setTimeout(() => { hideHeroCaret(); introDone = true; heroScrollCue.classList.add('show'); }, 360);
+            }
+          }
+          typeHero();
+        }, 680);
+      }, 420);
+    }
+  }
+  setTimeout(typeThought, 240);
+})();
+
+let slotMetrics = { docLeft: 320, docTop: 320, fontSize: 70 };
+function measureHeroWhatIfSlot() {
+  const cs = getComputedStyle(heroH1);
+  const fs = parseFloat(cs.fontSize) || 70;
+  flyingWhatIf.style.fontSize = fs.toFixed(2) + 'px';
+  const r = heroWhatIfSlot.getBoundingClientRect();
+  slotMetrics = { docLeft: r.left, docTop: r.top + window.scrollY, fontSize: fs };
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureHeroWhatIfSlot);
+measureHeroWhatIfSlot();
+
+/* ============================================================================
+   2. SLIDE 2 & SLIDE 5 STATE
+   ============================================================================ */
+let wingShakeTriggered = false, wingShakeStart = 0;
+let bellFlashTriggered = false, bellFlashStart = 0;
+
+/* ============================================================================
+   3. OFFICIAL 72-RAY SOTRO RADIAL LOGO + UNDERSLUNG WOVEN SAILCLOTH BANNER
+   ============================================================================ */
+let sunEmblemCanvas = null;
+let bannerClothCanvas = null, bannerLogoCanvas = null;
+
+function buildWovenClothCanvas() {
+  const bw = 1040, bh = 328;
+  const c1 = document.createElement('canvas'); c1.width = bw; c1.height = bh;
+  const g1 = c1.getContext('2d');
+
+  const baseGrad = g1.createLinearGradient(0, 0, 0, bh);
+  baseGrad.addColorStop(0.0, '#fffdf7');
+  baseGrad.addColorStop(0.45, '#faf6ec');
+  baseGrad.addColorStop(1.0, '#ece6d9');
+  g1.fillStyle = baseGrad;
+  g1.fillRect(4, 4, bw - 8, bh - 8);
+
+  const sunGlow = g1.createRadialGradient(bw * 0.50, bh * 0.28, 30, bw * 0.50, bh * 0.48, bw * 0.56);
+  sunGlow.addColorStop(0, 'rgba(255, 252, 242, 0.58)');
+  sunGlow.addColorStop(1, 'rgba(235, 226, 208, 0.0)');
+  g1.fillStyle = sunGlow;
+  g1.fillRect(4, 4, bw - 8, bh - 8);
+
+  g1.strokeStyle = 'rgba(105, 95, 80, 0.055)';
+  g1.lineWidth = 1;
+  g1.beginPath();
+  for (let x = 14; x < bw - 14; x += 12) { g1.moveTo(x, 6); g1.lineTo(x, bh - 6); }
+  for (let y = 14; y < bh - 14; y += 12) { g1.moveTo(6, y); g1.lineTo(bw - 6, y); }
+  g1.stroke();
+
+  g1.strokeStyle = 'rgba(72, 64, 54, 0.10)';
+  g1.lineWidth = 1.3;
+  for (const sx of [260, 520, 780]) {
+    g1.beginPath(); g1.moveTo(sx, 28); g1.lineTo(sx, bh - 22); g1.stroke();
+    g1.strokeStyle = 'rgba(255, 253, 248, 0.45)';
+    g1.beginPath(); g1.moveTo(sx + 1.5, 28); g1.lineTo(sx + 1.5, bh - 22); g1.stroke();
+    g1.strokeStyle = 'rgba(72, 64, 54, 0.10)';
+  }
+
+  g1.fillStyle = 'rgba(42, 37, 32, 0.095)';
+  g1.fillRect(4, 4, bw - 8, 28);
+  g1.fillStyle = 'rgba(42, 37, 32, 0.075)';
+  g1.fillRect(4, bh - 24, bw - 8, 20);
+  g1.fillStyle = 'rgba(42, 37, 32, 0.04)';
+  g1.fillRect(4, 4, 18, bh - 8); g1.fillRect(bw - 22, 4, 18, bh - 8);
+
+  g1.fillStyle = 'rgba(38, 34, 29, 0.08)';
+  g1.beginPath(); g1.moveTo(4, 4); g1.lineTo(96, 4); g1.lineTo(4, 62); g1.closePath(); g1.fill();
+  g1.beginPath(); g1.moveTo(bw - 4, 4); g1.lineTo(bw - 96, 4); g1.lineTo(bw - 4, 62); g1.closePath(); g1.fill();
+
+  g1.strokeStyle = 'rgba(54, 48, 40, 0.28)'; g1.lineWidth = 1.1; g1.setLineDash([5, 4]);
+  g1.strokeRect(14, 14, bw - 28, bh - 28); g1.strokeRect(20, 32, bw - 40, bh - 56);
+  g1.setLineDash([]);
+
+  g1.strokeStyle = 'rgba(32, 29, 24, 0.34)'; g1.lineWidth = 2; g1.strokeRect(4, 4, bw - 8, bh - 8);
+
+  for (const gx of [76, bw - 76]) {
+    const gy = 18;
+    const gr = g1.createLinearGradient(gx - 10, gy - 10, gx + 10, gy + 10);
+    gr.addColorStop(0, '#c8c3b8'); gr.addColorStop(0.5, '#59544c'); gr.addColorStop(1, '#e6e1d7');
+    g1.fillStyle = gr; g1.beginPath(); g1.arc(gx, gy, 9.5, 0, Math.PI * 2); g1.fill();
+    g1.fillStyle = '#e7e2d8'; g1.beginPath(); g1.arc(gx, gy, 4.4, 0, Math.PI * 2); g1.fill();
+    g1.strokeStyle = 'rgba(20, 19, 17, 0.55)'; g1.lineWidth = 1.3; g1.stroke();
+  }
+  bannerClothCanvas = c1;
+}
+buildWovenClothCanvas();
+
+(function loadOfficialSotroLogo() {
+  const img = new Image();
+  img.onload = () => {
+    const sc = document.createElement('canvas'); sc.width = 512; sc.height = 512;
+    const sg = sc.getContext('2d');
+    const sPad = -36;
+    sg.drawImage(img, sPad, sPad, 512 - sPad * 2, 512 - sPad * 2);
+    sg.globalCompositeOperation = 'destination-in';
+    const maskG = sg.createRadialGradient(256, 256, 178, 256, 256, 250);
+    maskG.addColorStop(0, 'rgba(0,0,0,1)');
+    maskG.addColorStop(0.75, 'rgba(0,0,0,0.88)');
+    maskG.addColorStop(1, 'rgba(0,0,0,0)');
+    sg.fillStyle = maskG;
+    sg.fillRect(0, 0, 512, 512);
+    sunEmblemCanvas = sc;
+
+    const bw = 1040, bh = 328;
+    const c2 = document.createElement('canvas'); c2.width = bw; c2.height = bh;
+    const g2 = c2.getContext('2d');
+
+    const markBox = 286;
+    const mc = document.createElement('canvas'); mc.width = markBox; mc.height = markBox;
+    const mg = mc.getContext('2d');
+    mg.drawImage(img, -10, -10, markBox + 20, markBox + 20);
+    mg.globalCompositeOperation = 'destination-in';
+    const mGrad = mg.createRadialGradient(markBox / 2, markBox / 2, markBox * 0.39, markBox / 2, markBox / 2, markBox * 0.50);
+    mGrad.addColorStop(0, 'rgba(0,0,0,1)');
+    mGrad.addColorStop(0.76, 'rgba(0,0,0,0.90)');
+    mGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    mg.fillStyle = mGrad;
+    mg.fillRect(0, 0, markBox, markBox);
+
+    const drawBannerLogo = () => {
+      g2.clearRect(0, 0, bw, bh);
+      g2.drawImage(mc, 190, (bh - markBox) * 0.5);
+      g2.fillStyle = '#141311';
+      g2.font = '600 124px "Karla", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+      g2.textBaseline = 'middle';
+      g2.fillText('sotro', 496, bh * 0.5 + 4);
+      bannerLogoCanvas = c2;
+    };
+    drawBannerLogo();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawBannerLogo);
+  };
+  img.src = 'assets/sotro-logo-official.svg';
+})();
+
+const planetLabelCanvases = {};
+(function buildPlanetMedallions() {
+  const names = ['Maintenance', 'Planning', 'Inventory', 'Procurement', 'Records'];
+  const drawAll = () => {
+    names.forEach((name) => {
+      const sz = 512;
+      const c = planetLabelCanvases[name] || document.createElement('canvas');
+      c.width = sz; c.height = sz;
+      const g = c.getContext('2d');
+      g.clearRect(0, 0, sz, sz);
+
+      g.save();
+      g.strokeStyle = 'rgba(26, 24, 21, 0.16)';
+      g.lineWidth = 3.2;
+      g.beginPath(); g.arc(sz * 0.5, sz * 0.5, 240, 0, Math.PI * 2); g.stroke();
+
+      g.strokeStyle = 'rgba(255, 253, 248, 0.55)';
+      g.lineWidth = 2.2;
+      g.beginPath(); g.arc(sz * 0.5, sz * 0.5, 236, 0, Math.PI * 2); g.stroke();
+
+      const fs = name.length >= 10 ? 78 : (name.length >= 8 ? 84 : 90);
+      g.font = `400 ${fs}px "Instrument Serif", Georgia, serif`;
+      g.fillStyle = 'rgba(24, 22, 19, 0.88)';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(name, sz * 0.5, sz * 0.5 + 3);
+      g.restore();
+
+      planetLabelCanvases[name] = c;
+    });
+  };
+  drawAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
+})();
+
+/* ============================================================================
+   4. WEBGL2 4-PASS ARCHITECTURAL OUTLINE RENDERER (ADAPTIVE DESKTOP/MOBILE SSAA)
+   ============================================================================ */
+const glCanvas = document.getElementById('gl-canvas');
+const gl = glCanvas.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+const fxCanvas = document.getElementById('fx-canvas');
+const fxCtx = fxCanvas.getContext('2d');
+
+let glContextLost = false;
+glCanvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  glContextLost = true;
+}, false);
+glCanvas.addEventListener('webglcontextrestored', () => {
+  window.location.reload();
+}, false);
+
+const renderStyle = 1;
+
+const M4 = {
+  ident: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+  mul: (a, b) => {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++)
+      for (let r = 0; r < 4; r++)
+        o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+    return o;
+  },
+  persp: (fovY, aspect, near, far) => {
+    const f = 1 / Math.tan(fovY * 0.5), nf = 1 / (near - far);
+    return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+  },
+  lookAt: (eye, target, up) => {
+    const sub = (a,b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+    const norm = v => { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
+    const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const z = norm(sub(eye, target)), x = norm(cross(up, z)), y = cross(z, x);
+    return new Float32Array([x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dot(x,eye),-dot(y,eye),-dot(z,eye),1]);
+  },
+  translate: (x,y,z) => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]),
+  scale: (x,y,z) => new Float32Array([x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1]),
+  rotX: a => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); },
+  rotY: a => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); },
+  rotZ: a => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); },
+  projectToScreen: (mvp, p, W, H) => {
+    const x=p[0], y=p[1], z=p[2];
+    const cx = mvp[0]*x + mvp[4]*y + mvp[8]*z + mvp[12];
+    const cy = mvp[1]*x + mvp[5]*y + mvp[9]*z + mvp[13];
+    const cw = mvp[3]*x + mvp[7]*y + mvp[11]*z + mvp[15];
+    if (Math.abs(cw) < 1e-6) return [-9999, -9999];
+    return [(cx / cw * 0.5 + 0.5) * W, (-cy / cw * 0.5 + 0.5) * H];
+  }
+};
+function mat3FromMat4(m) { return new Float32Array([m[0],m[1],m[2], m[4],m[5],m[6], m[8],m[9],m[10]]); }
+
+let gbufProg = null, outlineProg = null, fxaaProg = null, resolveProg = null;
+let uLoc = {};
+let fbo = null, normTex = null, depthTex = null, depthRb = null, edgeFbo = null, edgeTex = null, fxaaFbo = null, fxaaTex = null;
+let fbW = 1, fbH = 1, renderSS = 3, fxDpr = 2;
+let quadVAO = null;
+let gearSunMesh = null, gearPlanetMesh = null, gearRingMesh = null;
+let modelReady = false, pivots = null;
+const meshes = {};
+
+const GEAR_M = 0.041;
+const GEAR_ZS = 25, GEAR_ZP = 20, GEAR_ZR = 65;
+const GEAR_RS = (GEAR_M * GEAR_ZS) * 0.5;
+const GEAR_RP = (GEAR_M * GEAR_ZP) * 0.5;
+const GEAR_D  = GEAR_RS + GEAR_RP;
+const GEAR_THICK = 0.112;
+const GEAR_BASE_ANG = Math.PI * 0.5;
+const GEAR_RING_PHI0 = (GEAR_BASE_ANG * (GEAR_ZR + GEAR_ZS) + Math.PI * (GEAR_ZP - 1) - Math.PI) / GEAR_ZR;
+
+if (gl) {
+  const compileShader = (type, src) => {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error('Shader:', gl.getShaderInfoLog(s));
+    return s;
+  };
+  const makeProgram = (vs, fs) => {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error('Link:', gl.getProgramInfoLog(p));
+    return p;
+  };
+
+  gbufProg = makeProgram(`#version 300 es
+  layout(location=0) in vec3 aPos;
+  layout(location=1) in vec3 aNorm;
+  uniform mat4 uMV;
+  uniform mat4 uProj;
+  uniform mat3 uNormMat;
+  out vec3 vNormal;
+  out float vViewZ;
+  void main() {
+    vec4 vp = uMV * vec4(aPos, 1.0);
+    vViewZ = -vp.z;
+    vNormal = normalize(uNormMat * aNorm);
+    gl_Position = uProj * vp;
+  }`, `#version 300 es
+  precision highp float;
+  in vec3 vNormal;
+  in float vViewZ;
+  uniform float uPartId;
+  uniform float uPartAlpha;
+  uniform float uDepthMax;
+  layout(location=0) out vec4 outNorm;
+  layout(location=1) out vec4 outDepth;
+  void main() {
+    vec3 N = normalize(vNormal);
+    if (!gl_FrontFacing) N = -N;
+    outNorm = vec4(N * 0.5 + 0.5, uPartAlpha);
+
+    float d = clamp((vViewZ - 0.5) / uDepthMax, 0.0, 1.0);
+    float d255 = d * 255.0;
+    float hi = floor(d255) / 255.0;
+    float lo = fract(d255);
+
+    vec3 L = normalize(vec3(0.45, 0.78, 0.48));
+    float shade = clamp(0.42 + 0.58 * (0.5 + 0.5 * dot(N, L)), 0.0, 1.0);
+    outDepth = vec4(hi, lo, shade, uPartId);
+  }`);
+
+  outlineProg = makeProgram(`#version 300 es
+  const vec2 POS[3] = vec2[](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+  out vec2 vUV;
+  void main() { vec2 p = POS[gl_VertexID]; vUV = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`,
+  `#version 300 es
+  precision highp float;
+  in vec2 vUV;
+  uniform sampler2D uNormTex;
+  uniform sampler2D uDepthTex;
+  uniform vec2 uTexel;
+  uniform float uSobelStep;
+  uniform float uDepthScale;
+  uniform float uGlobalAlpha;
+  uniform float uLayerAlpha;
+  uniform float uSunAccent;
+  uniform int uStyle;
+  out vec4 fragColor;
+
+  float readDepth(vec2 uv) { vec4 t = texture(uDepthTex, uv); return t.r + t.g / 255.0; }
+
+  void main() {
+    vec4 cN = texture(uNormTex, vUV);
+    vec4 cD = texture(uDepthTex, vUV);
+    float centerMask = cN.a;
+
+    vec2 st = uTexel * uSobelStep;
+    vec2 o1 = vec2(st.x, 0.0), o2 = vec2(0.0, st.y);
+    vec2 o3 = vec2(st.x, st.y), o4 = vec2(st.x, -st.y);
+
+    vec4 nL = texture(uNormTex, vUV - o1), nR = texture(uNormTex, vUV + o1);
+    vec4 nD = texture(uNormTex, vUV - o2), nU = texture(uNormTex, vUV + o2);
+    vec4 nTL = texture(uNormTex, vUV - o3), nBR = texture(uNormTex, vUV + o3);
+    vec4 nTR = texture(uNormTex, vUV + o4), nBL = texture(uNormTex, vUV - o4);
+
+    float maxMask = max(centerMask, max(max(nL.a, nR.a), max(nD.a, nU.a)));
+    if (maxMask < 0.01) discard;
+
+    vec3 gNx = (nR.rgb - nL.rgb) * 2.0 + (nBR.rgb - nTL.rgb) + (nTR.rgb - nBL.rgb);
+    vec3 gNy = (nU.rgb - nD.rgb) * 2.0 + (nTR.rgb - nBL.rgb) - (nBR.rgb - nTL.rgb);
+    float normEdge = sqrt(dot(gNx, gNx) + dot(gNy, gNy)) * 0.40;
+
+    float dL = readDepth(vUV - o1), dR = readDepth(vUV + o1);
+    float dD = readDepth(vUV - o2), dU = readDepth(vUV + o2);
+    float dTL = readDepth(vUV - o3), dBR = readDepth(vUV + o3);
+    float dTR = readDepth(vUV + o4), dBL = readDepth(vUV - o4);
+    float gDx = (dR - dL) * 2.0 + (dBR - dTL) + (dTR - dBL);
+    float gDy = (dU - dD) * 2.0 + (dTR - dBL) - (dBR - dTL);
+    float depthEdge = sqrt(gDx * gDx + gDy * gDy) * 42.0 * uDepthScale;
+
+    float maskEdge = (abs(nR.a - nL.a) + abs(nU.a - nD.a)) * 1.15;
+    float idL = texture(uDepthTex, vUV - o1).a, idR = texture(uDepthTex, vUV + o1).a;
+    float idD = texture(uDepthTex, vUV - o2).a, idU = texture(uDepthTex, vUV + o2).a;
+    float partEdge = smoothstep(0.015, 0.035, max(abs(idR - idL), abs(idU - idD))) * 0.90;
+
+    float rawEdge = max(max(normEdge, depthEdge), max(maskEdge, partEdge));
+    float ink = smoothstep(0.30, 0.80, rawEdge);
+
+    float isGlass   = 1.0 - step(0.025, abs(cD.a - 0.18));
+    float isSunGear = 1.0 - step(0.015, abs(cD.a - 0.87));
+    float isGearObj = step(0.84, cD.a);
+
+    vec3 baseInk  = vec3(0.095, 0.090, 0.082);
+    vec3 inkCol   = mix(baseInk, vec3(0.86, 0.35, 0.02), isSunGear * uSunAccent * 0.85);
+    vec3 paperCol = mix(vec3(0.975, 0.968, 0.950), vec3(0.885, 0.875, 0.855), isGlass * 0.55);
+
+    float effA = mix(uGlobalAlpha, 0.86, isGearObj);
+
+    float sh = pow(cD.b, 1.35);
+    vec3 shadedPaper = mix(vec3(0.68, 0.65, 0.60), vec3(0.985, 0.978, 0.962), sh);
+    shadedPaper = mix(shadedPaper, vec3(0.55, 0.54, 0.52), isGlass * 0.32);
+    float fillA = centerMask * 0.92 * min(1.0, effA * 2.5);
+    float inkA  = ink * maxMask * effA * 1.28;
+    float outAlpha = clamp(max(fillA, inkA), 0.0, 1.0) * uLayerAlpha;
+    vec3 outCol = mix(shadedPaper, inkCol, clamp(ink * 0.96, 0.0, 1.0));
+
+    fragColor = vec4(outCol * outAlpha, outAlpha);
+  }`);
+
+  fxaaProg = makeProgram(`#version 300 es
+  const vec2 POS[3] = vec2[](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+  out vec2 vUV;
+  void main() { vec2 p = POS[gl_VertexID]; vUV = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`,
+  `#version 300 es
+  precision highp float;
+  in vec2 vUV;
+  uniform sampler2D uEdgeTex;
+  uniform vec2 uTexel;
+  out vec4 fragColor;
+
+  float inkLuma(vec4 c) {
+    vec3 comp = c.rgb + vec3(0.97, 0.955, 0.925) * (1.0 - c.a);
+    return dot(comp, vec3(0.299, 0.587, 0.114));
+  }
+
+  void main() {
+    vec4 cM = texture(uEdgeTex, vUV);
+    float lM = inkLuma(cM);
+    float lN = inkLuma(texture(uEdgeTex, vUV + vec2(0.0,  uTexel.y)));
+    float lS = inkLuma(texture(uEdgeTex, vUV + vec2(0.0, -uTexel.y)));
+    float lE = inkLuma(texture(uEdgeTex, vUV + vec2( uTexel.x, 0.0)));
+    float lW = inkLuma(texture(uEdgeTex, vUV + vec2(-uTexel.x, 0.0)));
+
+    float lMin = min(lM, min(min(lN, lS), min(lE, lW)));
+    float lMax = max(lM, max(max(lN, lS), max(lE, lW)));
+    float lRange = lMax - lMin;
+    if (lRange < max(0.022, lMax * 0.065)) {
+      fragColor = cM;
+      return;
+    }
+
+    float lNE = inkLuma(texture(uEdgeTex, vUV + vec2( uTexel.x,  uTexel.y)));
+    float lNW = inkLuma(texture(uEdgeTex, vUV + vec2(-uTexel.x,  uTexel.y)));
+    float lSE = inkLuma(texture(uEdgeTex, vUV + vec2( uTexel.x, -uTexel.y)));
+    float lSW = inkLuma(texture(uEdgeTex, vUV + vec2(-uTexel.x, -uTexel.y)));
+
+    float lNS = lN + lS;
+    float lEW = lE + lW;
+    float lCornersN = lNE + lNW;
+    float lCornersS = lSE + lSW;
+    float lCornersE = lNE + lSE;
+    float lCornersW = lNW + lSW;
+
+    float edgeHorz = abs(-2.0 * lW + lCornersW) + abs(-2.0 * lM + lNS) * 2.0 + abs(-2.0 * lE + lCornersE);
+    float edgeVert = abs(-2.0 * lN + lCornersN) + abs(-2.0 * lM + lEW) * 2.0 + abs(-2.0 * lS + lCornersS);
+    bool isHorz = (edgeHorz >= edgeVert);
+
+    float l1 = isHorz ? lS : lW;
+    float l2 = isHorz ? lN : lE;
+    float grad1 = abs(l1 - lM);
+    float grad2 = abs(l2 - lM);
+    bool is1Steeper = (grad1 >= grad2);
+    float gradScaled = 0.25 * max(grad1, grad2);
+
+    float stepLen = isHorz ? uTexel.y : uTexel.x;
+    float lLocalAvg = 0.0;
+    if (is1Steeper) {
+      stepLen = -stepLen;
+      lLocalAvg = 0.5 * (l1 + lM);
+    } else {
+      lLocalAvg = 0.5 * (l2 + lM);
+    }
+
+    vec2 curUV = vUV;
+    if (isHorz) curUV.y += stepLen * 0.5;
+    else        curUV.x += stepLen * 0.5;
+
+    vec2 tangent = isHorz ? vec2(uTexel.x, 0.0) : vec2(0.0, uTexel.y);
+    vec2 uv1 = curUV - tangent;
+    vec2 uv2 = curUV + tangent;
+    float lEnd1 = inkLuma(texture(uEdgeTex, uv1)) - lLocalAvg;
+    float lEnd2 = inkLuma(texture(uEdgeTex, uv2)) - lLocalAvg;
+    bool reached1 = abs(lEnd1) >= gradScaled;
+    bool reached2 = abs(lEnd2) >= gradScaled;
+
+    const float STEPS[9] = float[9](1.0, 1.5, 2.0, 2.0, 2.0, 2.0, 4.0, 4.0, 8.0);
+    for (int i = 0; i < 9; i++) {
+      if (reached1 && reached2) break;
+      if (!reached1) {
+        uv1 -= tangent * STEPS[i];
+        lEnd1 = inkLuma(texture(uEdgeTex, uv1)) - lLocalAvg;
+        reached1 = abs(lEnd1) >= gradScaled;
+      }
+      if (!reached2) {
+        uv2 += tangent * STEPS[i];
+        lEnd2 = inkLuma(texture(uEdgeTex, uv2)) - lLocalAvg;
+        reached2 = abs(lEnd2) >= gradScaled;
+      }
+    }
+
+    float dist1 = isHorz ? (vUV.x - uv1.x) : (vUV.y - uv1.y);
+    float dist2 = isHorz ? (uv2.x - vUV.x) : (uv2.y - vUV.y);
+    bool isDir1 = dist1 < dist2;
+    float distMin = min(dist1, dist2);
+    float spanLen = max(dist1 + dist2, 1e-5);
+    bool isMCenterSmaller = lM < lLocalAvg;
+    bool goodSpan = ((isDir1 ? lEnd1 : lEnd2) < 0.0) != isMCenterSmaller;
+    float edgeOffset = goodSpan ? (0.5 - distMin / spanLen) : 0.0;
+
+    float lFullAvg = (1.0 / 12.0) * (2.0 * (lNS + lEW) + lCornersN + lCornersS);
+    float subpix1 = clamp(abs(lFullAvg - lM) / lRange, 0.0, 1.0);
+    float subpix2 = (-2.0 * subpix1 + 3.0) * subpix1 * subpix1;
+    float subpixOffset = subpix2 * subpix2 * 0.65;
+
+    float finalOffset = max(edgeOffset, subpixOffset);
+    vec2 finalUV = vUV;
+    if (isHorz) finalUV.y += finalOffset * stepLen;
+    else        finalUV.x += finalOffset * stepLen;
+
+    fragColor = texture(uEdgeTex, finalUV);
+  }`);
+
+  resolveProg = makeProgram(`#version 300 es
+  const vec2 POS[3] = vec2[](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+  out vec2 vUV;
+  void main() { vec2 p = POS[gl_VertexID]; vUV = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`,
+  `#version 300 es
+  precision highp float;
+  in vec2 vUV;
+  uniform sampler2D uFxaaTex;
+  uniform vec2 uTexel;
+  uniform vec2 uRatio;
+  out vec4 fragColor;
+  void main() {
+    const float P[4] = float[4](-0.375, -0.125, 0.125, 0.375);
+    const float W[4] = float[4]( 0.175,  0.325, 0.325, 0.175);
+    vec2 stepUV = uTexel * uRatio;
+    vec4 acc = vec4(0.0);
+    for (int y = 0; y < 4; y++) {
+      for (int x = 0; x < 4; x++) {
+        acc += texture(uFxaaTex, vUV + vec2(P[x], P[y]) * stepUV) * (W[x] * W[y]);
+      }
+    }
+    fragColor = acc;
+  }`);
+
+  uLoc = {
+    gbProj:      gl.getUniformLocation(gbufProg, 'uProj'),
+    gbMV:        gl.getUniformLocation(gbufProg, 'uMV'),
+    gbNormMat:   gl.getUniformLocation(gbufProg, 'uNormMat'),
+    gbPartId:    gl.getUniformLocation(gbufProg, 'uPartId'),
+    gbPartAlpha: gl.getUniformLocation(gbufProg, 'uPartAlpha'),
+    gbDepthMax:  gl.getUniformLocation(gbufProg, 'uDepthMax'),
+
+    olNormTex:   gl.getUniformLocation(outlineProg, 'uNormTex'),
+    olDepthTex:  gl.getUniformLocation(outlineProg, 'uDepthTex'),
+    olTexel:     gl.getUniformLocation(outlineProg, 'uTexel'),
+    olSobelStep: gl.getUniformLocation(outlineProg, 'uSobelStep'),
+    olDepthScale:gl.getUniformLocation(outlineProg, 'uDepthScale'),
+    olGlobalA:   gl.getUniformLocation(outlineProg, 'uGlobalAlpha'),
+    olLayerA:    gl.getUniformLocation(outlineProg, 'uLayerAlpha'),
+    olSunAccent: gl.getUniformLocation(outlineProg, 'uSunAccent'),
+    olStyle:     gl.getUniformLocation(outlineProg, 'uStyle'),
+
+    fxEdgeTex:   gl.getUniformLocation(fxaaProg, 'uEdgeTex'),
+    fxTexel:     gl.getUniformLocation(fxaaProg, 'uTexel'),
+
+    rsFxaaTex:   gl.getUniformLocation(resolveProg, 'uFxaaTex'),
+    rsTexel:     gl.getUniformLocation(resolveProg, 'uTexel'),
+    rsRatio:     gl.getUniformLocation(resolveProg, 'uRatio')
+  };
+
+  quadVAO = gl.createVertexArray();
+
+  const uploadMesh = (posArr, nrmArr, idxArr) => {
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(posArr), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(nrmArr), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idxArr), gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, iCount: idxArr.length };
+  };
+
+  const build3DExternalGear = (Z, m, thick) => {
+    const Rp = (m * Z) * 0.5;
+    const Ra = Rp + m * 0.78;
+    const Rf = Rp - m * 1.08;
+    const step = (Math.PI * 2) / Z;
+    const hz = thick * 0.5;
+
+    const ring = [];
+    for (let i = 0; i < Z; i++) {
+      const a = i * step;
+      const pts = [
+        [a - step * 0.29, Rf],
+        [a - step * 0.13, Ra],
+        [a + step * 0.13, Ra],
+        [a + step * 0.29, Rf]
+      ];
+      for (const [ang, rad] of pts) ring.push([Math.cos(ang) * rad, Math.sin(ang) * rad]);
+    }
+    const N = ring.length;
+    const pos = [], nrm = [], idx = [];
+
+    const addCap = (zVal, nz, flip) => {
+      const cIdx = pos.length / 3;
+      pos.push(0, 0, zVal); nrm.push(0, 0, nz);
+      const start = pos.length / 3;
+      for (let i = 0; i < N; i++) { pos.push(ring[i][0], ring[i][1], zVal); nrm.push(0, 0, nz); }
+      for (let i = 0; i < N; i++) {
+        const a = start + i, b = start + ((i + 1) % N);
+        if (flip) idx.push(cIdx, b, a); else idx.push(cIdx, a, b);
+      }
+    };
+    addCap(+hz, +1, false);
+    addCap(-hz, -1, true);
+
+    for (let i = 0; i < N; i++) {
+      const p0 = ring[i], p1 = ring[(i + 1) % N];
+      const ex = p1[0] - p0[0], ey = p1[1] - p0[1];
+      const el = Math.hypot(ex, ey) || 1;
+      const nx = ey / el, ny = -ex / el;
+      const base = pos.length / 3;
+      pos.push(p0[0], p0[1], +hz,  p0[0], p0[1], -hz,  p1[0], p1[1], -hz,  p1[0], p1[1], +hz);
+      nrm.push(nx, ny, 0,          nx, ny, 0,          nx, ny, 0,          nx, ny, 0);
+      idx.push(base, base+1, base+2, base, base+2, base+3);
+    }
+    return uploadMesh(pos, nrm, idx);
+  };
+
+  const build3DInternalRingGear = (Z, m, thick) => {
+    const Rp = (m * Z) * 0.5;
+    const rTip  = Rp - m * 0.76;
+    const rRoot = Rp + m * 1.08;
+    const rOut  = Rp + m * 4.15;
+    const step = (Math.PI * 2) / Z;
+    const hz = thick * 0.52;
+
+    const inner = [], outer = [];
+    for (let i = 0; i < Z; i++) {
+      const a = i * step;
+      const pts = [
+        [a - step * 0.29, rRoot],
+        [a - step * 0.13, rTip],
+        [a + step * 0.13, rTip],
+        [a + step * 0.29, rRoot]
+      ];
+      for (const [ang, rad] of pts) {
+        inner.push([Math.cos(ang) * rad, Math.sin(ang) * rad]);
+        outer.push([Math.cos(ang) * rOut, Math.sin(ang) * rOut]);
+      }
+    }
+    const N = inner.length;
+    const pos = [], nrm = [], idx = [];
+
+    const addAnnulus = (zVal, nz, flip) => {
+      const base = pos.length / 3;
+      for (let i = 0; i < N; i++) {
+        pos.push(inner[i][0], inner[i][1], zVal); nrm.push(0, 0, nz);
+        pos.push(outer[i][0], outer[i][1], zVal); nrm.push(0, 0, nz);
+      }
+      for (let i = 0; i < N; i++) {
+        const i0 = base + i * 2, i1 = base + ((i + 1) % N) * 2;
+        if (flip) idx.push(i0, i1, i1+1, i0, i1+1, i0+1);
+        else      idx.push(i0, i1+1, i1, i0, i0+1, i1+1);
+      }
+    };
+    addAnnulus(+hz, +1, false);
+    addAnnulus(-hz, -1, true);
+
+    for (let i = 0; i < N; i++) {
+      const p0 = inner[i], p1 = inner[(i + 1) % N];
+      const ex = p1[0] - p0[0], ey = p1[1] - p0[1];
+      const el = Math.hypot(ex, ey) || 1;
+      const nx = -ey / el, ny = ex / el;
+      const base = pos.length / 3;
+      pos.push(p0[0], p0[1], +hz,  p1[0], p1[1], +hz,  p1[0], p1[1], -hz,  p0[0], p0[1], -hz);
+      nrm.push(nx, ny, 0,          nx, ny, 0,          nx, ny, 0,          nx, ny, 0);
+      idx.push(base, base+1, base+2, base, base+2, base+3);
+    }
+
+    const oBase = pos.length / 3;
+    for (let i = 0; i <= N; i++) {
+      const p = outer[i % N];
+      const pl = Math.hypot(p[0], p[1]) || 1;
+      const nx = p[0] / pl, ny = p[1] / pl;
+      pos.push(p[0], p[1], +hz,  p[0], p[1], -hz);
+      nrm.push(nx, ny, 0,        nx, ny, 0);
+    }
+    for (let i = 0; i < N; i++) {
+      const k = oBase + i * 2;
+      idx.push(k, k+1, k+3, k, k+3, k+2);
+    }
+    return uploadMesh(pos, nrm, idx);
+  };
+
+  gearSunMesh    = build3DExternalGear(GEAR_ZS, GEAR_M, GEAR_THICK);
+  gearPlanetMesh = build3DExternalGear(GEAR_ZP, GEAR_M, GEAR_THICK);
+  gearRingMesh   = build3DInternalRingGear(GEAR_ZR, GEAR_M, GEAR_THICK * 1.18);
+
+  (async function loadBell412() {
+    try {
+      const [metaRes, bufRes] = await Promise.all([
+        fetch('assets/bell412.json', { credentials: 'omit' }),
+        fetch('assets/bell412.bin', { credentials: 'omit' })
+      ]);
+      if (!metaRes.ok || !bufRes.ok) return;
+      const [meta, buf] = await Promise.all([metaRes.json(), bufRes.arrayBuffer()]);
+      pivots = meta.pivots;
+      for (const [name, info] of Object.entries(meta.parts)) {
+        const pos = new Float32Array(buf, info.posOff, info.posLen / 4);
+        const nrm = new Float32Array(buf, info.nrmOff, info.nrmLen / 4);
+        const idx = new Uint32Array(buf, info.idxOff, info.idxLen / 4);
+        const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+        const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+        const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+        const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+        gl.bindVertexArray(null);
+        meshes[name] = { vao, iCount: info.iCount, bbox: info.bbox };
+      }
+      modelReady = true;
+    } catch (err) {
+      console.error('Bell 412 load failed:', err);
+    }
+  })();
+}
+
+function setupFBO(w, h) {
+  if (!gl) return;
+  fbW = Math.max(1, w); fbH = Math.max(1, h);
+  if (fbo) {
+    gl.deleteFramebuffer(fbo); gl.deleteTexture(normTex); gl.deleteTexture(depthTex); gl.deleteRenderbuffer(depthRb);
+    gl.deleteFramebuffer(edgeFbo); gl.deleteTexture(edgeTex);
+    gl.deleteFramebuffer(fxaaFbo); gl.deleteTexture(fxaaTex);
+  }
+  const makeTex = () => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, fbW, fbH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  };
+  normTex = makeTex(); depthTex = makeTex(); edgeTex = makeTex(); fxaaTex = makeTex();
+  depthRb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, depthRb);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, fbW, fbH);
+  fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, normTex, 0);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, depthTex, 0);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depthRb);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+
+  edgeFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, edgeFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, edgeTex, 0);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
+
+  fxaaFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fxaaFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fxaaTex, 0);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+
+/* ============================================================================
+   5. REAL-TIME 42-NODE POSITION-BASED DYNAMICS (VERLET PBD) CABLE & BRIDLE ENGINE
+   ============================================================================ */
+const ROPE_N_STEM = 22;
+const ROPE_N_LEG  = 10;
+const ropeSim = {
+  inited: false,
+  released: false,
+  stem: [],
+  legL: [],
+  legR: [],
+  prevHookX: 0,
+  prevHookY: 0,
+  reset() {
+    this.inited = false;
+    this.released = false;
+    this.stem.length = 0;
+    this.legL.length = 0;
+    this.legR.length = 0;
+  },
+  init(hx, hy, swX, swY, shackleL, shackleR, topY) {
+    this.stem = [];
+    this.legL = [];
+    this.legR = [];
+    for (let i = 0; i <= ROPE_N_STEM; i++) {
+      const f = i / ROPE_N_STEM;
+      const x = hx + (swX - hx) * f;
+      const y = hy + (swY - hy) * f;
+      this.stem.push({
+        x, y, ox: x, oy: y,
+        invM: i === 0 ? 0.0 : (i === ROPE_N_STEM ? 0.34 : 1.0),
+        dragMul: 1.0
+      });
+    }
+    const sw = this.stem[ROPE_N_STEM];
+    this.legL.push(sw);
+    this.legR.push(sw);
+    for (let i = 1; i <= ROPE_N_LEG; i++) {
+      const f = i / ROPE_N_LEG;
+      const lx = sw.x + (shackleL - sw.x) * f, ly = sw.y + (topY - sw.y) * f;
+      const rx = sw.x + (shackleR - sw.x) * f, ry = sw.y + (topY - sw.y) * f;
+      const isEnd = i === ROPE_N_LEG;
+      this.legL.push({ x: lx, y: ly, ox: lx, oy: ly, invM: isEnd ? 0.52 : 1.15, dragMul: 0.92 });
+      this.legR.push({ x: rx, y: ry, ox: rx, oy: ry, invM: isEnd ? 0.56 : 1.15, dragMul: 1.08 });
+    }
+    this.prevHookX = hx;
+    this.prevHookY = hy;
+    this.released = false;
+    this.inited = true;
+  },
+  step(dt, tSec, hx, hy, L_stem, L_leg, shackleL, shackleR, topY, isReleased, loadTakeup) {
+    const safeDt = Math.min(0.028, Math.max(0.004, dt));
+    const heliVx = clamp((hx - this.prevHookX) / safeDt, -900, 900);
+    const heliVy = clamp((hy - this.prevHookY) / safeDt, -900, 900);
+    this.prevHookX = hx;
+    this.prevHookY = hy;
+
+    if (isReleased && !this.released) {
+      this.released = true;
+      const eL = this.legL[ROPE_N_LEG], eR = this.legR[ROPE_N_LEG];
+      eL.ox += 3.2; eL.oy -= 1.8;
+      eR.ox -= 2.4; eR.oy -= 2.6;
+      for (let i = 3; i < ROPE_N_LEG; i++) {
+        this.legL[i].ox += Math.sin(i * 0.9) * 1.6;
+        this.legR[i].ox -= Math.cos(i * 0.85) * 1.8;
+      }
+      for (let i = ROPE_N_STEM - 8; i < ROPE_N_STEM; i++) {
+        this.stem[i].ox += Math.sin((i - (ROPE_N_STEM - 8)) * 0.85) * 1.9;
+      }
+    }
+
+    const subSteps = 2;
+    const h = safeDt / subSteps;
+    const h2 = h * h;
+    const damp = isReleased ? 0.990 : 0.984;
+    const stemSegLen = L_stem / ROPE_N_STEM;
+    const legSegLen  = L_leg  / ROPE_N_LEG;
+
+    const solveDist = (a, b, rest, stiffness = 1.0) => {
+      const wSum = a.invM + b.invM;
+      if (wSum <= 1e-6) return;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx, dy) || 1e-5;
+      const diff = ((d - rest) / d) * stiffness;
+      const corrX = dx * diff, corrY = dy * diff;
+      const wa = a.invM / wSum, wb = b.invM / wSum;
+      a.x += corrX * wa; a.y += corrY * wa;
+      b.x -= corrX * wb; b.y -= corrY * wb;
+    };
+
+    const integrateNode = (nd, idx, isLeg, legSign, tipFrac) => {
+      if (nd.invM === 0) return;
+      const vx = (nd.x - nd.ox) * damp;
+      const vy = (nd.y - nd.oy) * damp;
+      nd.ox = nd.x;
+      nd.oy = nd.y;
+
+      const gY = isReleased ? (isLeg ? 420 : 620) : 1450;
+      const phaseOffset = legSign < 0 ? 0.0 : (legSign > 0 ? 2.15 : 0.6);
+      const wavePhase1 = tSec * (isLeg ? 7.2 : 5.4) - idx * 0.52 + phaseOffset;
+      const wavePhase2 = tSec * (isLeg ? 12.1 : 8.9) - idx * 0.94 + phaseOffset * 1.6;
+
+      const whipGain = isReleased ? (0.35 + 0.85 * tipFrac) : (0.15 + 0.35 * tipFrac);
+      const gustAmp = isReleased ? (isLeg ? 1150 : 560) : (loadTakeup * 110 + 28);
+      const gustX = (Math.sin(wavePhase1) * 0.68 + Math.sin(wavePhase2) * 0.32) * gustAmp * whipGain * nd.dragMul;
+      const gustY = (Math.cos(wavePhase1 * 1.18) * 0.65 + Math.sin(wavePhase2 * 0.8) * 0.35) * gustAmp * 0.28 * whipGain;
+
+      const airVx = isReleased ? (-heliVx * 0.44 - 130) * nd.dragMul : (-heliVx * 0.14);
+      const airVy = isReleased ? (-heliVy * 0.15 + 100) : 60;
+      const airDrag = isReleased ? 2.1 : 1.1;
+
+      const ax = (airVx - vx / h) * airDrag + gustX;
+      const ay = gY + (airVy - vy / h) * (airDrag * 0.42) + gustY;
+
+      nd.x += vx + ax * h2;
+      nd.y += vy + ay * h2;
+    };
+
+    for (let s = 0; s < subSteps; s++) {
+      for (let i = 1; i <= ROPE_N_STEM; i++) integrateNode(this.stem[i], i, false, 0, i / ROPE_N_STEM);
+      for (let i = 1; i <= ROPE_N_LEG; i++) {
+        const tf = i / ROPE_N_LEG;
+        integrateNode(this.legL[i], ROPE_N_STEM + i, true, -1, tf);
+        integrateNode(this.legR[i], ROPE_N_STEM + i, true,  1, tf);
+      }
+
+      const attachEnds = !isReleased;
+      const endL = this.legL[ROPE_N_LEG], endR = this.legR[ROPE_N_LEG];
+      const savedInvML = endL.invM, savedInvMR = endR.invM;
+      if (attachEnds) { endL.invM = 0; endR.invM = 0; }
+
+      for (let it = 0; it < 22; it++) {
+        this.stem[0].x = hx; this.stem[0].y = hy;
+        if (attachEnds) {
+          endL.x = shackleL; endL.y = topY;
+          endR.x = shackleR; endR.y = topY;
+        }
+        for (let i = 0; i < ROPE_N_STEM; i++) {
+          solveDist(this.stem[i], this.stem[i + 1], stemSegLen, 1.0);
+        }
+        for (let i = 0; i < ROPE_N_LEG; i++) {
+          solveDist(this.legL[i], this.legL[i + 1], legSegLen, 1.0);
+          solveDist(this.legR[i], this.legR[i + 1], legSegLen, 1.0);
+        }
+        if (isReleased && it % 4 === 0) {
+          for (let i = 2; i <= ROPE_N_LEG; i++) {
+            const a = this.legL[i], b = this.legR[i];
+            const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01;
+            const minSep = 8.0 + (i / ROPE_N_LEG) * 14.0;
+            if (d < minSep) {
+              const push = (minSep - d) * 0.07 / d;
+              a.x -= dx * push; a.y -= dy * push;
+              b.x += dx * push; b.y += dy * push;
+            }
+          }
+        }
+      }
+      if (attachEnds) {
+        endL.invM = savedInvML; endR.invM = savedInvMR;
+        endL.x = shackleL; endL.y = topY;
+        endR.x = shackleR; endR.y = topY;
+      }
+    }
+  }
+};
+
+function resizeAll() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const dpr = window.devicePixelRatio || 1;
+  const isMobileTier = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || w < 768;
+
+  if (gl && !glContextLost) {
+    glCanvas.width = Math.max(1, Math.floor(w * dpr));
+    glCanvas.height = Math.max(1, Math.floor(h * dpr));
+
+    const maxTex = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096, 8192);
+    const cap = Math.min(maxTex / Math.max(1, w), maxTex / Math.max(1, h));
+    const pxBudget = Math.sqrt((isMobileTier ? 6500000 : 22000000) / Math.max(1, w * h));
+
+    if (isMobileTier) {
+      // Smooth mobile/tablet GPU budget: crisp up to 2.0x + FXAA 3.11 + 4x4 resolve
+      renderSS = Math.max(Math.min(dpr, 2.0), Math.min(2.0, cap, pxBudget));
+    } else {
+      // Desktop / Retina / 1x external monitor: full 3.0x–3.5x SSAA + FXAA 3.11 + 4x4 1:1 resolve
+      renderSS = Math.max(dpr, Math.min(Math.max(dpr * 1.65, 3.0), cap, pxBudget, 3.5));
+    }
+    setupFBO(Math.floor(w * renderSS), Math.floor(h * renderSS));
+  }
+
+  fxDpr = Math.min(Math.max(dpr, 1.75), isMobileTier ? 2.0 : 2.5);
+  fxCanvas.width = Math.max(1, Math.floor(w * fxDpr));
+  fxCanvas.height = Math.max(1, Math.floor(h * fxDpr));
+  fxCtx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
+  measureHeroWhatIfSlot();
+  ropeSim.reset();
+}
+window.addEventListener('resize', resizeAll);
+resizeAll();
+
+function drawMarquee(ctx, x, y, w, h, alpha, label, pillBg, viewportW, pillPop = 0) {
+  if (alpha <= 0.01) return;
+  const isNarrow = (viewportW || 1440) < 480;
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, w, h);
+  ctx.beginPath(); ctx.moveTo(x + w * 0.5, y); ctx.lineTo(x + w * 0.5, y - 14); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + w * 0.5, y - 18, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  [[x,y],[x+w*0.5,y],[x+w,y],[x,y+h*0.5],[x+w,y+h*0.5],[x,y+h],[x+w*0.5,y+h],[x+w,y+h]].forEach(([px, py]) => {
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(px - 3.5, py - 3.5, 7, 7); ctx.strokeRect(px - 3.5, py - 3.5, 7, 7);
+  });
+  if (label) {
+    ctx.font = `500 ${isNarrow ? 9.5 : 11.5}px "IBM Plex Mono", monospace`;
+    const pad = isNarrow ? 18 : 26;
+    const edgeMargin = isNarrow ? 14 : 36;
+    const tw = ctx.measureText(label).width + pad;
+    const rawLx = isNarrow ? (x + w * 0.5 - tw * 0.5) : (x + w - tw);
+    const lx = Math.max(edgeMargin, Math.min((viewportW || 1440) - tw - edgeMargin, rawLx));
+    const pillH = isNarrow ? 24 : 26;
+    const ly = y - (isNarrow ? 36 : 38);
+    const sc = 1 + pillPop * 0.075;
+    ctx.save();
+    ctx.translate(lx + tw * 0.5, ly + pillH * 0.5);
+    ctx.scale(sc, sc);
+    ctx.fillStyle = pillBg || '#2563eb';
+    ctx.beginPath();
+    ctx.roundRect(-tw * 0.5, -pillH * 0.5, tw, pillH, 3);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, 0, 0.5);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+/* ============================================================================
+   6. MASTER SYNCHRONIZED 7-SECTION CHOREOGRAPHY LOOP
+   ============================================================================ */
+const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+const revObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+const skyUpper        = document.getElementById('sky-upper');
+const skyMountains    = document.getElementById('sky-mountains');
+const heroWrap        = document.getElementById('hero-wrap');
+const progressLine    = document.getElementById('progress-line');
+
+const rotorcraftSec   = document.getElementById('rotorcraft');
+const floorSec        = document.getElementById('floor');
+const connectedSec    = document.getElementById('connected');
+const gearboxHeading  = document.getElementById('gearbox-heading');
+const minutesSec      = document.getElementById('minutes');
+const supportSec      = document.getElementById('support');
+const contactSec      = document.getElementById('contact');
+
+const replayBtn       = document.getElementById('replay-flight');
+const finaleHeadingEl = document.getElementById('finale-heading');
+const siteFooterEl    = document.querySelector('.site-footer');
+
+function stickyState(el, headerH) {
+  const r = el.getBoundingClientRect();
+  const H = window.innerHeight;
+  const stickyH = H - headerH;
+  const travel = Math.max(1, r.height - stickyH);
+  const progress = clamp((headerH - r.top) / travel);
+  const enter = smooth(H * 0.90, headerH, r.top);
+  const exit  = smooth(headerH, H * 0.86, r.bottom);
+  const passed = r.bottom < H * 0.5;
+  return { progress, vis: enter * exit, passed, rect: r };
+}
+
+let curP = 0, targetP = 0;
+let sWingP = 0, sFloorP = 0, sGearP = 0, sMinP = 0, sSupP = 0;
+let lastWingStage = -1, wingPillPopStart = 0;
+let takeoffStart = null, takeoffCompleted = false;
+let lastTime = performance.now();
+let mainAngle = 0, tailAngle = 0, gearSunAngle = 0;
+let rafId = null;
+
+function onScroll() {
+  if (window.scrollY > 24 && !introDone) finishIntroImmediately();
+  const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  targetP = clamp(window.scrollY / maxS);
+  const finR = contactSec.getBoundingClientRect();
+  if (finR.top > window.innerHeight * 0.55 && takeoffStart !== null) {
+    takeoffStart = null; takeoffCompleted = false;
+    ropeSim.reset();
+    replayBtn.classList.remove('show');
+  }
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+replayBtn.addEventListener('click', () => {
+  takeoffStart = performance.now() + 100;
+  takeoffCompleted = false;
+  ropeSim.reset();
+  replayBtn.classList.remove('show');
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+  } else {
+    lastTime = performance.now();
+    if (rafId === null) rafId = requestAnimationFrame(render);
+  }
+});
+
+function render(now) {
+  rafId = null;
+  if (document.hidden) return;
+
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
+  lastTime = now;
+  const tSec = now * 0.001;
+
+  const smoothFactor = 1 - Math.exp(-7.2 * dt);
+  curP += (targetP - curP) * smoothFactor;
+  const p = curP;
+  const W = window.innerWidth, H = window.innerHeight;
+  const headerH = W <= 640 ? 58 : 66;
+  progressLine.style.width = (p * 100).toFixed(2) + '%';
+
+  const wingSt  = stickyState(rotorcraftSec, headerH);
+  const floorSt = stickyState(floorSec, headerH);
+  const gearSt  = stickyState(connectedSec, headerH);
+  const minSt   = stickyState(minutesSec, headerH);
+  const supSt   = stickyState(supportSec, headerH);
+  const finR    = contactSec.getBoundingClientRect();
+  const finaleVis = smooth(H * 0.92, H * 0.18, finR.top);
+
+  sWingP  += (wingSt.progress  - sWingP)  * smoothFactor;
+  sFloorP += (floorSt.progress - sFloorP) * smoothFactor;
+  sGearP  += (gearSt.progress  - sGearP)  * smoothFactor;
+  sMinP   += (minSt.progress   - sMinP)   * smoothFactor;
+  sSupP   += (supSt.progress   - sSupP)   * smoothFactor;
+
+  // 1. Continuous alpine sky & rising mountain peaks
+  skyUpper.style.transform = `translate3d(0, ${(-p * 32).toFixed(1)}px, 0) scale(${(1.04 - p * 0.03).toFixed(4)})`;
+  const mtnAlpha = 0.14 + smooth(0.54, 0.96, p) * 0.80;
+  skyMountains.style.opacity = mtnAlpha.toFixed(3);
+  skyMountains.style.transform = `translate3d(0, ${((1 - p) * 54).toFixed(1)}px, 0) scale(${(1.06 - p * 0.05).toFixed(4)})`;
+
+  // 2. Single-entity flying "What if" + clean Hero dissolve before navbar
+  heroWrap.style.opacity = (1 - smooth(0.008, 0.055, p)).toFixed(3);
+  {
+    const flyT = easeInOutCubic(smooth(0.004, 0.088, p));
+    const scrollCarry = window.scrollY * (1 - smooth(0.003, 0.032, p));
+    const startX = slotMetrics.docLeft;
+    const startY = slotMetrics.docTop - scrollCarry;
+
+    const isMobile = W <= 640;
+    const cornerLeft = isMobile ? 38 : (Math.max(36, (W - 1180) * 0.5 + 36) + 28);
+    const cornerTop  = isMobile ? (headerH + 10) : 86;
+    const endPx      = isMobile ? 19 : (W < 900 ? 24 : 29);
+    const endScale   = endPx / Math.max(20, slotMetrics.fontSize);
+
+    const arcY = -Math.sin(flyT * Math.PI) * (isMobile ? 14 : 26);
+    const curX = startX + (cornerLeft - startX) * flyT;
+    const curY = startY + (cornerTop - startY) * flyT + arcY;
+    const curS = 1 + (endScale - 1) * flyT;
+
+    const finaleFadeOut = 1 - smooth(H * 0.78, H * 0.35, finR.top);
+    flyingWhatIf.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) scale(${curS.toFixed(4)})`;
+    flyingWhatIf.style.opacity = finaleFadeOut.toFixed(3);
+
+    const ornamentT = smooth(0.72, 1.0, flyT);
+    fwDash.style.opacity = ornamentT.toFixed(3);
+    fwDash.style.transform = `translateY(-50%) scaleX(${ornamentT.toFixed(3)})`;
+    fwEllipsis.style.opacity = ornamentT.toFixed(3);
+  }
+
+  // 3. Slide 2 (#rotorcraft): 3 equal 75vh metronome beats
+  const wpSmooth = sWingP;
+  const wingStage = wpSmooth >= 0.67 ? 2 : (wpSmooth >= 0.33 ? 1 : (wpSmooth >= 0.08 ? 0 : -1));
+  if (wingSt.vis > 0.35 && wingStage !== lastWingStage) {
+    if (wingStage >= 0) wingPillPopStart = now;
+    if (wingStage === 1 && !wingShakeTriggered) {
+      wingShakeTriggered = true;
+      wingShakeStart = now;
+    }
+    lastWingStage = wingStage;
+  }
+  if (wpSmooth < 0.22 || wingSt.rect.top > H * 0.55) {
+    wingShakeTriggered = false;
+  }
+  const shakeEl = wingShakeStart ? clamp((now - wingShakeStart) / 360) : 1;
+  const wingShakePx = (!prefersReducedMotion && wingSt.vis > 0.2 && shakeEl > 0 && shakeEl < 1)
+    ? Math.sin(shakeEl * Math.PI * 2) * Math.pow(1 - shakeEl, 1.5) * 3.8
+    : 0;
+  const popEl = wingPillPopStart ? clamp((now - wingPillPopStart) / 220) : 1;
+  const wingPillPop = popEl < 1 ? Math.sin(popEl * Math.PI) * 0.55 : 0;
+
+  // 4. Slide 4 (#connected): 4 equal 75vh metronome beats
+  const gp = sGearP;
+  const gearEnterT = smooth(250, headerH, gearSt.rect.top) * 0.62 + smooth(0.0, 0.03, gp) * 0.38;
+  const gearExitT  = smooth(headerH, H * 0.86, gearSt.rect.bottom);
+  const gearFadeIn = easeInOutCubic(gearEnterT * gearExitT);
+  const gearAsm = easeInOutCubic(smooth(0.25, 0.50, gp));
+  const gearMeshLock = smooth(0.44, 0.52, gp);
+  const sotroReveal = smooth(0.46, 0.54, gp);
+  const gearLabelAlpha = smooth(0.24, 0.88, gearFadeIn) * (1 - smooth(0.76, 0.84, gp));
+  const gearFadeIntoHull = 1 - smooth(0.91, 0.98, gp);
+  const gearLayerAlpha = gearFadeIn * gearFadeIntoHull;
+  gearboxHeading.style.opacity = (1 - smooth(0.84, 0.97, gp) * 0.38).toFixed(3);
+
+  // 5. Slide 7 (#contact): Trigger graceful physics takeoff right as Finale enters
+  if (finR.top < H * 0.28 && takeoffStart === null) {
+    takeoffStart = now + 180;
+  }
+
+  fxCtx.clearRect(0, 0, W, H);
+
+  if (gl && !glContextLost && modelReady) {
+    const wingBeatT = wingSt.vis * smooth(0.0, 0.09, wpSmooth) * (1 - smooth(0.92, 1.0, wpSmooth));
+    const gearGhostDamp = gearFadeIn * (1 - smooth(0.73, 0.88, gp));
+    const gearMergeShowcase = gearFadeIn * smooth(0.75, 0.90, gp);
+
+    const baseAppear = smooth(0.015, 0.065, p);
+    const baseFly    = easeOutCubic(smooth(0.018, 0.082, p));
+
+    const turbPhase  = floorSt.passed ? 1 : (floorSt.rect.top < H * 0.85 ? smooth(0.06, 0.84, sFloorP) : 0);
+    const turbAppear = floorSt.passed ? 1 : (floorSt.rect.top < H * 0.85 ? smooth(0.00, 0.14, sFloorP) : 0);
+    const turbFly    = easeOutCubic(turbPhase);
+
+    const rotorPhase = minSt.passed ? 1 : (minSt.rect.top < H * 0.85 ? sMinP : 0);
+    const mainAppear = minSt.passed ? 1 : (minSt.rect.top < H * 0.85 ? smooth(0.77, 0.83, rotorPhase) : 0);
+    const mainFly    = easeOutCubic(smooth(0.79, 0.96, rotorPhase));
+    const tailAppear = minSt.passed ? 1 : (minSt.rect.top < H * 0.85 ? smooth(0.82, 0.88, rotorPhase) : 0);
+    const tailFly    = easeOutCubic(smooth(0.83, 0.98, rotorPhase));
+
+    const supSpool = supSt.passed ? 1 : (supSt.rect.top < H * 0.65 ? easeInOutCubic(smooth(0.08, 0.88, sSupP)) : 0);
+    let mainRpm = supSpool * 0.78;
+    let tailRpm = supSpool * 0.78;
+
+    gearSunAngle += dt * (0.16 + gearMeshLock * 0.34);
+
+    let worldX = 0, worldY = 0, worldZ = 0;
+    let yawY = 0, pitchZ = 0, bankX = 0;
+    let heliGlobalFade = 1;
+
+    yawY  += wingBeatT * 0.60;
+    bankX += wingBeatT * 0.075;
+
+    const spoolLiftY = supSpool * 0.075;
+    const hoverAmp = (prefersReducedMotion ? 0.25 : 1.0) * (supSpool * 0.026 + finaleVis * 0.012);
+    const liveHoverY = Math.sin(now * 0.0022) * hoverAmp;
+
+    const aspect = W / Math.max(1, H);
+    const isPortrait = aspect < 1.0;
+    const isPhone = W < 640;
+
+    const baseDist = Math.max(10.2, 11.5 / Math.min(1.25, aspect));
+    const camDist  = baseDist + wingBeatT * 1.55 + floorSt.vis * 0.45 + gearMergeShowcase * 0.45 + minSt.vis * 0.60 - supSt.vis * 0.20 + finaleVis * (isPortrait ? 3.2 : 2.85);
+    const depthMax = Math.max(36.0, camDist + 24.0);
+    const proj     = M4.persp(30 * Math.PI / 180, aspect, 0.5, Math.max(60.0, camDist + 48.0));
+
+    const camY  = 0.20 + wingBeatT * 0.56 + gearMergeShowcase * 0.22 - finaleVis * 0.42;
+    const lookY = -0.04 + wingBeatT * 0.50 + floorSt.vis * 0.04 + gearMergeShowcase * 0.30 + minSt.vis * (0.18 + smooth(0.58, 0.78, rotorPhase) * 0.24) + supSt.vis * 0.08 - finaleVis * 0.50;
+    const lookX = -0.32 - wingBeatT * 0.10 + finaleVis * (pivots.towHook[0] + 0.32);
+    const view  = M4.lookAt([lookX, camY, camDist], [lookX, lookY, 0], [0, 1, 0]);
+    const vp    = M4.mul(proj, view);
+
+    // =========================================================================
+    // FINALE LONG-LINE PULL & RESPONSIVE BANNER FRAMING (DESKTOP, TABLET, PHONE)
+    // =========================================================================
+    const bannerW = isPhone
+      ? Math.min(286, W * 0.74)
+      : (W < 1024 ? Math.min(330, W * 0.46) : Math.min(352, W * 0.275));
+    const bannerH = bannerW * (328 / 1040);
+    const targetCenterX = W * 0.50;
+
+    const finHeadTop = finaleHeadingEl ? finaleHeadingEl.getBoundingClientRect().top : (H - 410);
+    const clearSkyGap = isPhone ? Math.max(46, Math.min(62, H * 0.064)) : Math.max(52, Math.min(78, H * 0.072));
+    const maxPortraitTopY = finHeadTop - clearSkyGap - bannerH;
+    const targetTopY = isPortrait
+      ? Math.max(headerH + 24, maxPortraitTopY)
+      : Math.max(headerH + 22, Math.min(H * 0.34 - bannerH * 0.5, maxPortraitTopY));
+
+    const hookBaseSc = M4.projectToScreen(vp, [pivots.towHook[0], pivots.towHook[1] + spoolLiftY, pivots.towHook[2]], W, H);
+    const hookUp1Sc  = M4.projectToScreen(vp, [pivots.towHook[0], pivots.towHook[1] + spoolLiftY + 1.0, pivots.towHook[2]], W, H);
+    const pxPerUnit  = Math.max(40, hookBaseSc[1] - hookUp1Sc[1]);
+
+    const L_bridleY  = Math.max(26, Math.min(44, H * 0.048));
+    const L_stem     = Math.max(220, (H + 24) - hookBaseSc[1] - L_bridleY);
+
+    const shiftLeftPx  = isPhone ? Math.min(56, W * 0.14) : Math.min(220, W * 0.155);
+    const startWorldX  = -(shiftLeftPx / pxPerUnit);
+    const finaleStageX = finaleVis * startWorldX;
+
+    const dragAngMax   = isPhone ? 0.24 : (W < 900 ? 0.38 : 0.50);
+    const hoistPitch   = -0.064;
+    const hoistEndYaw  =  1.08;
+    const hoistEndBank = -0.40;
+    const hoistEndZ    = -5.8;
+
+    const rotAtRel = M4.mul(M4.rotY(hoistEndYaw), M4.mul(M4.rotZ(hoistPitch), M4.rotX(hoistEndBank)));
+    const th = pivots.towHook;
+    const thRelX = rotAtRel[0]*th[0] + rotAtRel[4]*th[1] + rotAtRel[8]*th[2];
+    const thRelY = rotAtRel[1]*th[0] + rotAtRel[5]*th[1] + rotAtRel[9]*th[2];
+    const thRelZ = rotAtRel[2]*th[0] + rotAtRel[6]*th[1] + rotAtRel[10]*th[2];
+    const hookRelSc0 = M4.projectToScreen(vp, [thRelX, thRelY + spoolLiftY, thRelZ + hoistEndZ], W, H);
+    const hookRelScX = M4.projectToScreen(vp, [thRelX + 1.0, thRelY + spoolLiftY, thRelZ + hoistEndZ], W, H);
+    const hookRelScY = M4.projectToScreen(vp, [thRelX, thRelY + spoolLiftY + 1.0, thRelZ + hoistEndZ], W, H);
+    const pxPerRelX  = Math.max(24, hookRelScX[0] - hookRelSc0[0]);
+    const pxPerRelY  = Math.max(24, hookRelSc0[1] - hookRelScY[1]);
+
+    const releaseHookX = targetCenterX + Math.sin(dragAngMax) * L_stem;
+    const releaseHookY = (targetTopY - L_bridleY) - Math.cos(dragAngMax) * L_stem;
+    const exactHoistWorldX = ((releaseHookX - hookRelSc0[0]) / pxPerRelX) - startWorldX;
+    const exactHoistWorldY = Math.max(0.5, (hookRelSc0[1] - releaseHookY) / pxPerRelY);
+    const departClimbScale = Math.max(1.0, camDist / 13.2);
+
+    let loadTakeup = 0, hoistT = 0, departT = 0, settleT = 0, releaseGlint = 0, dragAng = 0;
+
+    worldX = finaleStageX;
+
+    if (takeoffStart !== null && now >= takeoffStart) {
+      const el = (now - takeoffStart) * 0.001;
+      const spUp = easeOutCubic(clamp(el / 0.55)) * 0.22;
+      mainRpm = Math.min(1.04, mainRpm + spUp);
+      tailRpm = Math.min(1.04, tailRpm + spUp);
+
+      const loadIn  = smooth(0.08, 0.52, el);
+      const loadOut = 1 - smooth(0.74, 1.32, el);
+      loadTakeup = loadIn * loadOut;
+
+      const hoistRaw = clamp((el - 0.65) / 4.05);
+      hoistT  = easeInOutCubic(hoistRaw);
+      departT = easeInOutCubic(clamp((el - 4.78) / 3.40));
+      const extraExit = clamp((el - 7.80) / 1.60);
+
+      releaseGlint = smooth(4.62, 4.78, el) * (1 - smooth(4.88, 5.38, el));
+      dragAng = smooth(0.0, 0.70, hoistRaw) * dragAngMax;
+
+      const loadDipY = -loadTakeup * 0.045;
+      const swayX = loadTakeup * Math.sin(now * 0.0075) * 0.005;
+
+      const xCurveT     = smooth(0.0, 0.85, hoistRaw) * 0.65 + hoistT * 0.35;
+      const yCurveT     = hoistT * 0.55 + Math.pow(hoistRaw, 1.65) * 0.45;
+      const turnSmoothT = smooth(0.0, 0.68, hoistRaw);
+
+      worldX = finaleStageX + swayX + xCurveT * exactHoistWorldX + departT * (isPhone ? 3.2 : 5.2) + extraExit * (isPhone ? 1.5 : 2.4);
+      worldY = loadDipY + yCurveT * exactHoistWorldY + (departT * 8.4 + extraExit * 3.8) * departClimbScale;
+      worldZ = turnSmoothT * hoistEndZ - departT * 8.5 - extraExit * 3.0;
+
+      pitchZ = -(loadTakeup * 0.018 + smooth(0.50, 1.55, el) * (-hoistPitch));
+      yawY  += turnSmoothT * hoistEndYaw + departT * 0.38;
+      bankX += turnSmoothT * hoistEndBank - departT * 0.10;
+
+      mainRpm = Math.min(1.22, mainRpm + loadTakeup * 0.14 + smooth(0.65, 1.65, el) * 0.10);
+      tailRpm = Math.min(1.22, tailRpm + loadTakeup * 0.14 + smooth(0.65, 1.65, el) * 0.10);
+      heliGlobalFade = 1 - smooth(0.65, 0.98, departT);
+
+      settleT = easeInOutCubic(clamp((el - 4.84) / 1.50));
+      if (settleT >= 0.95 && !takeoffCompleted) {
+        takeoffCompleted = true;
+        replayBtn.classList.add('show');
+      }
+    }
+
+    if (mainRpm > 0.002) mainAngle += dt * (mainRpm * 22.5);
+    if (tailRpm > 0.002) tailAngle += dt * (tailRpm * 52.0);
+
+    const releaseHoverDamp = 1 - smooth(0.75, 1.0, hoistT) * (1 - smooth(0.05, 0.30, departT));
+    const heliRoot = M4.mul(
+      M4.translate(worldX, worldY + spoolLiftY + liveHoverY * releaseHoverDamp, worldZ),
+      M4.mul(M4.rotY(yawY), M4.mul(M4.rotZ(pitchZ), M4.rotX(bankX)))
+    );
+
+    // =========================================================================
+    // PASS 1: RENDER 3D BELL 412 + 3D FIXED WINGS
+    // =========================================================================
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.viewport(0, 0, fbW, fbH);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+    gl.useProgram(gbufProg);
+    gl.uniformMatrix4fv(uLoc.gbProj, false, proj);
+    gl.uniform1f(uLoc.gbDepthMax, depthMax);
+
+    const drawMesh3D = (mesh, modelMat, partId, alphaVal) => {
+      if (!mesh || alphaVal <= 0.01) return;
+      const mv = M4.mul(view, modelMat);
+      gl.uniformMatrix4fv(uLoc.gbMV, false, mv);
+      gl.uniformMatrix3fv(uLoc.gbNormMat, false, mat3FromMat4(mv));
+      gl.uniform1f(uLoc.gbPartId, partId);
+      gl.uniform1f(uLoc.gbPartAlpha, alphaVal);
+      gl.bindVertexArray(mesh.vao);
+      gl.drawElements(gl.TRIANGLES, mesh.iCount, gl.UNSIGNED_INT, 0);
+    };
+
+    const bellAlphaScale = 1 - gearGhostDamp * 0.58;
+    const bellParts = [
+      { key: 'fuselage',  id: 0.12, a: baseAppear, fly: baseFly, fromP: [ 0.70, 0.16, 0.18], fromR: [ 0.04,-0.20,-0.05] },
+      { key: 'glass',     id: 0.18, a: baseAppear, fly: baseFly, fromP: [ 0.70, 0.16, 0.18], fromR: [ 0.04,-0.20,-0.05] },
+      { key: 'skids',     id: 0.24, a: baseAppear, fly: baseFly, fromP: [ 0.15,-0.75, 0.08], fromR: [-0.06, 0.12, 0.06] },
+      { key: 'tailboom',  id: 0.48, a: baseAppear, fly: baseFly, fromP: [-1.45, 0.00, 0.00], fromR: [ 0.00, 0.00, 0.00] },
+      { key: 'tailfin',   id: 0.60, a: baseAppear, fly: baseFly, fromP: [-1.45, 0.00, 0.00], fromR: [ 0.00, 0.00, 0.00] },
+      { key: 'turbine',   id: 0.36, a: turbAppear, fly: turbFly, fromP: [ 0.00, 1.15, 0.00], fromR: [ 0.04,-0.12,-0.04] },
+      { key: 'mainrotor', id: 0.84, a: mainAppear, fly: mainFly, fromP: [ 0.00, 0.38, 0.00], fromR: [ 0.00, 0.35, 0.00], isMainRotor: true },
+      { key: 'tailrotor', id: 0.72, a: tailAppear, fly: tailFly, fromP: [-0.75, 0.40, 0.52], fromR: [ 0.08, 0.20, 0.10], isTailRotor: true }
+    ];
+
+    bellParts.forEach((bp) => {
+      if (bp.a <= 0.01) return;
+      const dx = (1 - bp.fly) * bp.fromP[0], dy = (1 - bp.fly) * bp.fromP[1], dz = (1 - bp.fly) * bp.fromP[2];
+      const rx = (1 - bp.fly) * bp.fromR[0], ry = (1 - bp.fly) * bp.fromR[1], rz = (1 - bp.fly) * bp.fromR[2];
+      let localM = M4.ident();
+      if (bp.isMainRotor && mainAngle > 0.0001) {
+        const pv = pivots.mainrotor;
+        localM = M4.mul(M4.translate(pv[0], pv[1], pv[2]), M4.mul(M4.rotY(mainAngle), M4.translate(-pv[0], -pv[1], -pv[2])));
+      } else if (bp.isTailRotor && tailAngle > 0.0001) {
+        const pv = pivots.tailrotor;
+        localM = M4.mul(M4.translate(pv[0], pv[1], pv[2]), M4.mul(M4.rotZ(tailAngle), M4.translate(-pv[0], -pv[1], -pv[2])));
+      }
+      const partM = M4.mul(heliRoot, M4.mul(M4.translate(dx, dy, dz), M4.mul(M4.rotY(ry), M4.mul(M4.rotX(rx), M4.mul(M4.rotZ(rz), localM)))));
+      drawMesh3D(meshes[bp.key], partM, bp.id, bp.a * bellAlphaScale);
+    });
+
+    // Slide 2 (#rotorcraft): Fixed-Wing rejection
+    let wingMarqueeScreen = null, wingBoltPairs = [], wingShowMismatch = false, wingSelAlpha = 0;
+    if (wingSt.vis > 0.02) {
+      const wp = wpSmooth;
+      const wingIn  = smooth(0.02, 0.14, wp);
+      const wingOut = smooth(0.86, 0.99, wp);
+      const wingAlpha = wingSt.vis * wingIn * (1 - wingOut);
+      if (wingAlpha > 0.01) {
+        const approach = 1 - easeOutCubic(wingIn);
+        const rejectE  = easeInOutCubic(wingOut);
+        const bouncePhase = clamp((wp - 0.33) / 0.12);
+        const recoil = bouncePhase > 0 && bouncePhase < 1 ? Math.sin(bouncePhase * Math.PI) * 0.14 : 0;
+
+        const wm = pivots.wingMount;
+        const holdStandOff = smooth(0.64, 0.72, wp) * 0.24;
+        const standOff = 0.14 + approach * 1.35 + recoil + holdStandOff + rejectE * 1.85;
+        const liftOffY = rejectE * 1.10;
+        const rejectTilt = smooth(0.64, 0.74, wp) * 0.05 + rejectE * 0.24;
+
+        const portM = M4.mul(heliRoot, M4.mul(M4.translate(wm[0]-0.05, wm[1]+0.04+liftOffY, -(wm[2]+standOff)), M4.mul(M4.rotX(-rejectTilt), M4.scale(0.95, 0.95, -0.95))));
+        const stbdM = M4.mul(heliRoot, M4.mul(M4.translate(wm[0]-0.05, wm[1]+0.04+liftOffY, +(wm[2]+standOff)), M4.mul(M4.rotX( rejectTilt), M4.scale(0.95, 0.95,  0.95))));
+        drawMesh3D(meshes.fixedwing, portM, 0.95, wingAlpha);
+        drawMesh3D(meshes.fixedwing, stbdM, 0.99, wingAlpha);
+
+        const boltFade = wingAlpha * (1 - smooth(0.84, 0.92, wp));
+        if (boltFade > 0.02) {
+          wingShowMismatch = wp >= 0.33 && wp < 0.92;
+          const rootMVP = M4.mul(vp, heliRoot);
+          [[0.22,0.04],[0.04,0.06],[-0.14,0.04],[-0.32,0.01]].forEach(([ox, oy]) => {
+            wingBoltPairs.push({
+              pHull: M4.projectToScreen(rootMVP, [wm[0]+ox, wm[1]+oy, wm[2]+0.02], W, H),
+              pWing: M4.projectToScreen(rootMVP, [wm[0]+ox, wm[1]+oy+liftOffY, wm[2]+standOff], W, H),
+              alpha: boltFade
+            });
+          });
+        }
+        wingSelAlpha = wingSt.vis * smooth(0.08, 0.15, wp) * (1 - smooth(0.93, 0.99, wp));
+        if (wingSelAlpha > 0.01) {
+          const bb = meshes.fixedwing.bbox;
+          const corners = [
+            [bb[0],bb[2],bb[4]], [bb[1],bb[2],bb[4]], [bb[0],bb[3],bb[4]], [bb[1],bb[3],bb[4]],
+            [bb[0],bb[2],bb[5]], [bb[1],bb[2],bb[5]], [bb[0],bb[3],bb[5]], [bb[1],bb[3],bb[5]]
+          ];
+          let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+          for (const mat of [portM, stbdM]) {
+            const mvp = M4.mul(vp, mat);
+            for (const c of corners) {
+              const s = M4.projectToScreen(mvp, c, W, H);
+              if (s[0] < minX) minX = s[0]; if (s[0] > maxX) maxX = s[0];
+              if (s[1] < minY) minY = s[1]; if (s[1] > maxY) maxY = s[1];
+            }
+          }
+          wingMarqueeScreen = { x: minX - 10, y: minY - 10, w: (maxX - minX) + 20, h: (maxY - minY) + 20 };
+        }
+      }
+    }
+
+    // =========================================================================
+    // PASS 2A: BELL 412 + WINGS SOBEL ARCHITECTURAL INK -> EDGE BUFFER
+    // =========================================================================
+    const sobelStep = Math.max(1.0, renderSS * 0.42);
+    const depthScale = depthMax / 36.0;
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, edgeFbo);
+    gl.viewport(0, 0, fbW, fbH);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+
+    gl.useProgram(outlineProg);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, normTex);
+    gl.uniform1i(uLoc.olNormTex, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, depthTex);
+    gl.uniform1i(uLoc.olDepthTex, 1);
+    gl.uniform2f(uLoc.olTexel, 1.0 / fbW, 1.0 / fbH);
+    gl.uniform1f(uLoc.olSobelStep, sobelStep);
+    gl.uniform1f(uLoc.olDepthScale, depthScale);
+
+    const stageBoost = wingBeatT * 0.28 + floorSt.vis * 0.24 + gearMergeShowcase * 0.34 + minSt.vis * 0.26 + supSt.vis * 0.38 + finaleVis * 0.50;
+    const globalOutlineA = Math.min(0.88, 0.24 + stageBoost) * heliGlobalFade;
+    gl.uniform1f(uLoc.olGlobalA, globalOutlineA);
+    gl.uniform1f(uLoc.olLayerA, 1.0);
+    gl.uniform1f(uLoc.olSunAccent, 0.0);
+    gl.uniform1i(uLoc.olStyle, renderStyle);
+
+    gl.bindVertexArray(quadVAO);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // =========================================================================
+    // PASS 1B & PASS 2B: SLIDE 4 (#connected) 3D 5-SATELLITE PLANETARY GEARBOX
+    // =========================================================================
+    const projectedGearLabels = [];
+    let sunEmblemBasis = null;
+    let seatGlintScreen = null;
+
+    if (gearLayerAlpha > 0.005) {
+      const introEase   = easeOutCubic(gearFadeIn);
+      const introDriftY = (1 - introEase) * -0.24;
+      const introScale  = 0.88 + 0.12 * introEase;
+
+      const liftPhase = smooth(0.75, 0.90, gp);
+      const liftT     = easeInOutCubic(liftPhase);
+      const climbY    = easeOutCubic(smooth(0.75, 0.87, gp));
+      const depthIn   = Math.pow(liftT, 2.3);
+      const dropT     = easeInOutCubic(smooth(0.89, 0.98, gp));
+
+      // Responsive gearbox framing: 100% locked at 0.78 / -0.82 on desktop, comfortably sized & readable on portrait tablets & phones!
+      const gearCamDz  = Math.max(4.0, camDist - 1.75);
+      const gearVisH   = 2 * Math.tan(15 * Math.PI / 180) * gearCamDz;
+      const gearVisW   = gearVisH * aspect;
+      const restGScale = isPortrait
+        ? Math.max(0.78, Math.min(gearVisW * 0.78, gearVisH * 0.45) / 3.006)
+        : 0.78;
+      const restStartY = isPortrait ? (-0.145 * gearVisH) : -0.82;
+
+      const startPos = [lookX, restStartY + introDriftY, 1.75];
+      const hoodX    = pivots.mainrotor[0] - 0.05;
+      const hoverY   = 0.70 + spoolLiftY + liveHoverY;
+      const seatY    = 0.36 + spoolLiftY + liveHoverY;
+
+      const gx = startPos[0] + (hoodX - startPos[0]) * liftT;
+      const gy = startPos[1] + (hoverY - startPos[1]) * climbY + (seatY - hoverY) * dropT;
+      const gz = startPos[2] * (1 - depthIn);
+      const gScale = (restGScale + (0.145 - restGScale) * liftT + (0.103 - 0.145) * dropT) * introScale;
+
+      const tiltX = (-0.12 * (1 - liftT)) + (-Math.PI * 0.5) * liftT;
+      const tiltY = Math.sin(tSec * 0.55) * 0.11 * (1 - liftT);
+
+      const gearboxRoot = M4.mul(
+        M4.translate(gx, gy, gz),
+        M4.mul(M4.rotY(tiltY), M4.mul(M4.rotX(tiltX), M4.scale(gScale, gScale, gScale)))
+      );
+
+      const thetaSun  =  gearSunAngle;
+      const thetaRing =  GEAR_RING_PHI0 - (GEAR_ZS / GEAR_ZR) * gearSunAngle;
+
+      const ringAppear = easeInOutCubic(smooth(0.32, 0.50, gp));
+      const ringExpand = 1 + (1 - easeOutCubic(ringAppear)) * 0.14;
+      const ringM = M4.mul(gearboxRoot, M4.mul(M4.scale(ringExpand, ringExpand, 1), M4.rotZ(thetaRing)));
+
+      const compositeGearFbo = (layerA, sunAcc) => {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, edgeFbo);
+        gl.viewport(0, 0, fbW, fbH);
+        gl.disable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+        gl.useProgram(outlineProg);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, normTex);
+        gl.uniform1i(uLoc.olNormTex, 0);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, depthTex);
+        gl.uniform1i(uLoc.olDepthTex, 1);
+        gl.uniform2f(uLoc.olTexel, 1.0 / fbW, 1.0 / fbH);
+        gl.uniform1f(uLoc.olSobelStep, sobelStep);
+        gl.uniform1f(uLoc.olDepthScale, depthScale);
+        gl.uniform1f(uLoc.olGlobalA, 0.86);
+        gl.uniform1f(uLoc.olLayerA, layerA);
+        gl.uniform1f(uLoc.olSunAccent, sunAcc);
+        gl.uniform1i(uLoc.olStyle, renderStyle);
+
+        gl.bindVertexArray(quadVAO);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+
+      if (ringAppear > 0.005 && ringAppear < 0.995) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.viewport(0, 0, fbW, fbH);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        gl.disable(gl.BLEND);
+        gl.useProgram(gbufProg);
+        gl.uniformMatrix4fv(uLoc.gbProj, false, proj);
+        gl.uniform1f(uLoc.gbDepthMax, depthMax);
+        drawMesh3D(gearRingMesh, ringM, 0.85, 1.0);
+        compositeGearFbo(gearLayerAlpha * ringAppear, 0.0);
+      }
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.viewport(0, 0, fbW, fbH);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gp < 0.73 ? (gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT) : gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+      gl.useProgram(gbufProg);
+      gl.uniformMatrix4fv(uLoc.gbProj, false, proj);
+      gl.uniform1f(uLoc.gbDepthMax, depthMax);
+
+      const sunM = M4.mul(gearboxRoot, M4.rotZ(thetaSun));
+      drawMesh3D(gearSunMesh, sunM, 0.87, 1.0);
+
+      const sunEmblemFade = sotroReveal * (1 - smooth(0.80, 0.89, gp));
+      if (sunEmblemCanvas && sunEmblemFade > 0.01) {
+        const sunMVP = M4.mul(vp, sunM);
+        const hzFace = GEAR_THICK * 0.52;
+        const rEmb = GEAR_RS * 0.74;
+        const oSc = M4.projectToScreen(sunMVP, [0, 0, hzFace], W, H);
+        const xSc = M4.projectToScreen(sunMVP, [rEmb, 0, hzFace], W, H);
+        const ySc = M4.projectToScreen(sunMVP, [0, -rEmb, hzFace], W, H);
+        sunEmblemBasis = { oSc, xSc, ySc, alpha: sunEmblemFade * gearLayerAlpha };
+      }
+
+      if (ringAppear >= 0.995) {
+        drawMesh3D(gearRingMesh, ringM, 0.85, 1.0);
+      }
+
+      const scatterXMul = isPortrait ? 0.34 : 1.0;
+      const scatterYMul = isPortrait ? 1.45 : 1.0;
+      const planetSpecs = [
+        { name: 'Maintenance', scatter: [-0.38,  0.14,  0.30], tilt: [ 0.34, -0.38], id: 0.90 },
+        { name: 'Planning',    scatter: [ 1.05,  0.18, -0.24], tilt: [-0.28,  0.44], id: 0.92 },
+        { name: 'Inventory',   scatter: [ 0.86, -0.18,  0.26], tilt: [ 0.34,  0.32], id: 0.94 },
+        { name: 'Procurement', scatter: [-0.86, -0.20, -0.22], tilt: [-0.32, -0.38], id: 0.96 },
+        { name: 'Records',     scatter: [-1.05,  0.16,  0.22], tilt: [ 0.28, -0.44], id: 0.98 }
+      ];
+
+      planetSpecs.forEach((pl, k) => {
+        const ang = GEAR_BASE_ANG - k * (Math.PI * 2 / 5);
+        const sf = Math.pow(1 - gearAsm, 1.3);
+        const px = Math.cos(ang) * GEAR_D + pl.scatter[0] * scatterXMul * sf;
+        const py = Math.sin(ang) * GEAR_D + pl.scatter[1] * scatterYMul * sf;
+        const pz = pl.scatter[2] * sf;
+        const pTiltX = pl.tilt[0] * sf;
+        const pTiltY = pl.tilt[1] * sf;
+        const meshPhi = (ang * GEAR_ZS + (ang + Math.PI) * GEAR_ZP - Math.PI) / GEAR_ZP;
+        const pSpin = meshPhi - (GEAR_ZS / GEAR_ZP) * gearSunAngle;
+
+        const plFaceM = M4.mul(
+          gearboxRoot,
+          M4.mul(M4.translate(px, py, pz), M4.mul(M4.rotY(pTiltY), M4.rotX(pTiltX)))
+        );
+        const plM = M4.mul(plFaceM, M4.rotZ(pSpin));
+        drawMesh3D(gearPlanetMesh, plM, pl.id, 1.0);
+
+        if (gearLabelAlpha > 0.01 && planetLabelCanvases[pl.name]) {
+          const faceMVP = M4.mul(vp, plFaceM);
+          const hzFace = GEAR_THICK * 0.525;
+          const rMed = GEAR_RP * 0.80;
+          const oSc = M4.projectToScreen(faceMVP, [0, 0, hzFace], W, H);
+          const xSc = M4.projectToScreen(faceMVP, [rMed, 0, hzFace], W, H);
+          const ySc = M4.projectToScreen(faceMVP, [0, -rMed, hzFace], W, H);
+          projectedGearLabels.push({ name: pl.name, oSc, xSc, ySc, alpha: gearLabelAlpha });
+        }
+      });
+
+      compositeGearFbo(gearLayerAlpha, sotroReveal);
+
+      const lockRing = smooth(0.92, 0.96, gp) * (1 - smooth(0.97, 1.0, gp));
+      if (lockRing > 0.01) {
+        const deckSc = M4.projectToScreen(M4.mul(vp, heliRoot), [hoodX, 0.50, 0.0], W, H);
+        seatGlintScreen = { x: deckSc[0], y: deckSc[1], alpha: lockRing };
+      }
+    }
+
+    if (minSt.vis > 0.2) {
+      const mastSeat = smooth(0.77, 0.82, rotorPhase) * (1 - smooth(0.83, 0.89, rotorPhase));
+      const rotorSeat = smooth(0.93, 0.96, rotorPhase) * (1 - smooth(0.97, 1.0, rotorPhase));
+      const pulseA = Math.max(mastSeat, rotorSeat);
+      if (pulseA > 0.01) {
+        const mastSc = M4.projectToScreen(M4.mul(vp, heliRoot), pivots.mainrotor, W, H);
+        seatGlintScreen = { x: mastSc[0], y: mastSc[1], alpha: pulseA };
+      }
+    }
+
+    // =========================================================================
+    // PASS 3: INK-AWARE MORPHOLOGICAL FXAA 3.11
+    // =========================================================================
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fxaaFbo);
+    gl.viewport(0, 0, fbW, fbH);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+
+    gl.useProgram(fxaaProg);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, edgeTex);
+    gl.uniform1i(uLoc.fxEdgeTex, 0);
+    gl.uniform2f(uLoc.fxTexel, 1.0 / fbW, 1.0 / fbH);
+    gl.bindVertexArray(quadVAO);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // =========================================================================
+    // PASS 4: EXACT 4x4 SUBPIXEL FOOTPRINT RESOLVE -> 1:1 PHYSICAL DISPLAY CANVAS
+    // =========================================================================
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    gl.useProgram(resolveProg);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fxaaTex);
+    gl.uniform1i(uLoc.rsFxaaTex, 0);
+    gl.uniform2f(uLoc.rsTexel, 1.0 / fbW, 1.0 / fbH);
+    gl.uniform2f(uLoc.rsRatio, fbW / Math.max(1, glCanvas.width), fbH / Math.max(1, glCanvas.height));
+    gl.bindVertexArray(quadVAO);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // =========================================================================
+    // 2D FX OVERLAY: 3D SUN LOGO, 3D GEAR MEDALLIONS, MARQUEE, BELL CURVE, ROPE & BANNER
+    // =========================================================================
+    if (sunEmblemBasis && sunEmblemBasis.alpha > 0.01) {
+      const { oSc, xSc, ySc, alpha } = sunEmblemBasis;
+      const vxX = xSc[0] - oSc[0], vxY = xSc[1] - oSc[1];
+      const vyX = ySc[0] - oSc[0], vyY = ySc[1] - oSc[1];
+      fxCtx.save();
+      fxCtx.globalAlpha = alpha;
+      fxCtx.setTransform(vxX * fxDpr, vxY * fxDpr, vyX * fxDpr, vyY * fxDpr, oSc[0] * fxDpr, oSc[1] * fxDpr);
+      fxCtx.drawImage(sunEmblemCanvas, -1, -1, 2, 2);
+      fxCtx.restore();
+    }
+
+    if (projectedGearLabels.length > 0) {
+      projectedGearLabels.forEach(glab => {
+        const medCanvas = planetLabelCanvases[glab.name];
+        if (!medCanvas) return;
+        const { oSc, xSc, ySc, alpha } = glab;
+        const vxX = xSc[0] - oSc[0], vxY = xSc[1] - oSc[1];
+        const vyX = ySc[0] - oSc[0], vyY = ySc[1] - oSc[1];
+        const faceArea = Math.abs(vxX * vyY - vxY * vyX);
+        if (faceArea < 16) return;
+        fxCtx.save();
+        fxCtx.globalAlpha = alpha;
+        fxCtx.setTransform(vxX * fxDpr, vxY * fxDpr, vyX * fxDpr, vyY * fxDpr, oSc[0] * fxDpr, oSc[1] * fxDpr);
+        fxCtx.drawImage(medCanvas, -1, -1, 2, 2);
+        fxCtx.restore();
+      });
+    }
+
+    if (seatGlintScreen) {
+      fxCtx.save();
+      fxCtx.strokeStyle = `rgba(232, 93, 4, ${(seatGlintScreen.alpha * 0.72).toFixed(3)})`;
+      fxCtx.lineWidth = 1.3;
+      fxCtx.beginPath(); fxCtx.arc(seatGlintScreen.x, seatGlintScreen.y, 6 + (1 - seatGlintScreen.alpha) * 18, 0, Math.PI * 2); fxCtx.stroke();
+      fxCtx.restore();
+    }
+
+    if (wingBoltPairs.length > 0) {
+      fxCtx.save();
+      wingBoltPairs.forEach(({ pHull, pWing, alpha }) => {
+        fxCtx.setLineDash([4, 3.5]);
+        fxCtx.strokeStyle = wingShowMismatch
+          ? `rgba(37, 99, 235, ${(alpha * 0.80).toFixed(3)})`
+          : `rgba(22, 21, 19, ${(alpha * 0.55).toFixed(3)})`;
+        fxCtx.lineWidth = 1.2;
+        fxCtx.beginPath(); fxCtx.moveTo(pWing[0], pWing[1]); fxCtx.lineTo(pHull[0], pHull[1]); fxCtx.stroke();
+        fxCtx.setLineDash([]);
+
+        fxCtx.strokeStyle = wingShowMismatch
+          ? `rgba(232, 93, 4, ${(alpha * 0.92).toFixed(3)})`
+          : `rgba(22, 21, 19, ${(alpha * 0.55).toFixed(3)})`;
+        fxCtx.lineWidth = 1.3;
+        const cr = 3.8;
+        fxCtx.beginPath();
+        if (wingShowMismatch) {
+          fxCtx.moveTo(pHull[0]-cr, pHull[1]-cr); fxCtx.lineTo(pHull[0]+cr, pHull[1]+cr);
+          fxCtx.moveTo(pHull[0]+cr, pHull[1]-cr); fxCtx.lineTo(pHull[0]-cr, pHull[1]+cr);
+        } else {
+          fxCtx.arc(pHull[0], pHull[1], 2.4, 0, Math.PI * 2);
+        }
+        fxCtx.stroke();
+
+        const bx = (pWing[0] + pHull[0]) * 0.5, by = (pWing[1] + pHull[1]) * 0.5;
+        fxCtx.fillStyle = `rgba(22, 21, 19, ${(alpha * 0.72).toFixed(3)})`;
+        fxCtx.beginPath(); fxCtx.arc(bx, by, 2.2, 0, Math.PI * 2); fxCtx.fill();
+      });
+      fxCtx.restore();
+    }
+    if (wingMarqueeScreen && wingSelAlpha > 0.01) {
+      const wp = wpSmooth;
+      let mTag = 'FIXED-WING ROTORCRAFT?';
+      let mCol = '#2563eb';
+      if (wp >= 0.67) {
+        mTag = 'NEITHER DOES FIXED-WING SOFTWARE.';
+        mCol = '#e85d04';
+      } else if (wp >= 0.33) {
+        mTag = "THIS DOESN'T FLY.";
+        mCol = '#e85d04';
+      }
+      drawMarquee(fxCtx, wingMarqueeScreen.x + wingShakePx, wingMarqueeScreen.y, wingMarqueeScreen.w, wingMarqueeScreen.h, wingSelAlpha * 0.94, mTag, mCol, W, wingPillPop);
+    }
+
+    // Slide 5 (#minutes): Normal Distribution -> momentary ~580ms orange flash -> mast-thick column -> rises into main rotor mast
+    {
+      const minEnterT = smooth(250, headerH, minSt.rect.top) * 0.72 + smooth(0.0, 0.03, rotorPhase) * 0.28;
+      const minExitT  = smooth(headerH, H * 0.86, minSt.rect.bottom);
+      const minVis = easeInOutCubic(minEnterT * minExitT);
+
+      if (minSt.vis > 0.72 && !minSt.passed && !bellFlashTriggered && rotorPhase < 0.22) {
+        bellFlashTriggered = true;
+        bellFlashStart = now + 180;
+      }
+      if (minSt.rect.top > H * 0.65 || minSt.passed) {
+        bellFlashTriggered = false;
+      }
+      let bellFlashT = 0;
+      if (bellFlashStart && now >= bellFlashStart) {
+        const fEl = (now - bellFlashStart) / 580;
+        if (fEl < 1.0) {
+          bellFlashT = smooth(0.0, 0.28, fEl) * (1 - smooth(0.46, 1.0, fEl));
+        }
+      }
+
+      if (minVis > 0.01 && !minSt.passed) {
+        const mp = rotorPhase;
+        const Z_MAX = 3.25, Z80 = 1.28155, N_LINES = 72;
+        const gauss = z => Math.exp(-0.5 * z * z);
+
+        const cx = W * 0.50;
+        const baseY = isPhone ? H - 64 : H - 84;
+        const ampY  = isPhone ? Math.min(148, Math.max(96, H * 0.175)) : Math.min(168, Math.max(108, H * 0.185));
+        const unitX = isPhone ? (W * 0.41) / Z_MAX : Math.min(92, (W * 0.28) / Z_MAX);
+
+        const compressAll = smooth(0.19, 0.40, mp);
+        const flashAmt    = bellFlashT * (1 - smooth(0.18, 0.25, mp));
+        const mastFormed  = smooth(0.32, 0.41, mp);
+        const chartFade   = (1 - smooth(0.58, 0.68, mp)) * minVis;
+        const mastRiseT   = easeInOutCubic(smooth(0.60, 0.80, mp));
+        const mastHandoff = (1 - smooth(0.92, 0.99, mp)) * minVis;
+
+        const heliMVP = M4.mul(vp, heliRoot);
+        const mastBaseSc = M4.projectToScreen(heliMVP, [pivots.mainrotor[0], 0.492, 0.0], W, H);
+        const mastTopSc  = M4.projectToScreen(heliMVP, [pivots.mainrotor[0], 0.618, 0.0], W, H);
+
+        if (chartFade > 0.01) {
+          fxCtx.save();
+          fxCtx.globalAlpha = chartFade;
+
+          fxCtx.strokeStyle = 'rgba(20, 19, 17, 0.16)';
+          fxCtx.lineWidth = 1;
+          fxCtx.beginPath();
+          fxCtx.moveTo(cx - Z_MAX * unitX - 14, baseY);
+          fxCtx.lineTo(cx + Z_MAX * unitX + 14, baseY);
+          fxCtx.stroke();
+
+          if (flashAmt > 0.01) {
+            const fillGrad = fxCtx.createLinearGradient(0, baseY - ampY, 0, baseY);
+            fillGrad.addColorStop(0, `rgba(232, 93, 4, ${(0.20 * flashAmt).toFixed(3)})`);
+            fillGrad.addColorStop(1, `rgba(232, 93, 4, ${(0.05 * flashAmt).toFixed(3)})`);
+            fxCtx.fillStyle = fillGrad;
+            fxCtx.beginPath();
+            fxCtx.moveTo(cx - Z80 * unitX, baseY);
+            for (let i = 0; i <= 48; i++) {
+              const z = -Z80 + (2 * Z80) * (i / 48);
+              fxCtx.lineTo(cx + z * unitX, baseY - gauss(z) * ampY);
+            }
+            fxCtx.lineTo(cx + Z80 * unitX, baseY);
+            fxCtx.closePath();
+            fxCtx.fill();
+
+            fxCtx.strokeStyle = `rgba(232, 93, 4, ${(0.72 * flashAmt).toFixed(3)})`;
+            fxCtx.lineWidth = 1.3;
+            fxCtx.beginPath();
+            fxCtx.moveTo(cx - Z80 * unitX, baseY);
+            fxCtx.lineTo(cx + Z80 * unitX, baseY);
+            fxCtx.moveTo(cx - Z80 * unitX, baseY - 4);
+            fxCtx.lineTo(cx - Z80 * unitX, baseY + 6);
+            fxCtx.moveTo(cx + Z80 * unitX, baseY - 4);
+            fxCtx.lineTo(cx + Z80 * unitX, baseY + 6);
+            fxCtx.stroke();
+          }
+
+          if (compressAll > 0.01) {
+            fxCtx.strokeStyle = `rgba(20, 19, 17, ${(0.075 * compressAll).toFixed(3)})`;
+            fxCtx.lineWidth = 1;
+            fxCtx.beginPath();
+            for (let i = 0; i <= 100; i++) {
+              const z = -Z_MAX + (2 * Z_MAX) * (i / 100);
+              const gx = cx + z * unitX;
+              const gy = baseY - gauss(z) * ampY;
+              if (i === 0) fxCtx.moveTo(gx, gy); else fxCtx.lineTo(gx, gy);
+            }
+            fxCtx.stroke();
+          }
+
+          const mastHalfW = 3.8;
+          for (let i = 0; i < N_LINES; i++) {
+            const z = -Z_MAX + (2 * Z_MAX) * (i / (N_LINES - 1));
+            const h = gauss(z) * ampY;
+            if (Math.abs(z) <= Z80) {
+              const normDist = Math.abs(z) / Z80;
+              const localT = easeInOutCubic(smooth(0.19 + (1 - normDist) * 0.04, 0.36 + (1 - normDist) * 0.04, mp));
+              const targetX = cx + (z / Z80) * mastHalfW;
+              const lx = (cx + z * unitX) * (1 - localT) + targetX * localT;
+              const curH = h + (ampY - h) * localT * 0.92;
+              const colorT = Math.max(flashAmt, localT);
+              const rC = Math.round(20 + (232 - 20) * colorT);
+              const gC = Math.round(19 + ( 93 - 19) * colorT);
+              const bC = Math.round(17 + (  4 - 17) * colorT);
+              const baseLineA = 0.50 + flashAmt * 0.38;
+              const la = baseLineA * (1 - localT * 0.72) * (1 - mastRiseT);
+              if (la > 0.01) {
+                fxCtx.strokeStyle = `rgba(${rC}, ${gC}, ${bC}, ${la.toFixed(3)})`;
+                fxCtx.lineWidth = 1.05 + flashAmt * 0.35;
+                fxCtx.beginPath(); fxCtx.moveTo(lx, baseY); fxCtx.lineTo(lx, baseY - curH); fxCtx.stroke();
+              }
+            } else {
+              const lx = cx + z * unitX;
+              fxCtx.strokeStyle = `rgba(20, 19, 17, ${(0.44 + mastFormed * 0.26).toFixed(3)})`;
+              fxCtx.lineWidth = 1.1;
+              fxCtx.beginPath(); fxCtx.moveTo(lx, baseY); fxCtx.lineTo(lx, baseY - h); fxCtx.stroke();
+            }
+          }
+
+          fxCtx.font = `500 ${isPhone ? 9.5 : 10.5}px "IBM Plex Mono", monospace`;
+          fxCtx.textAlign = 'center';
+          const preA  = 1 - smooth(0.25, 0.34, mp);
+          const postA = smooth(0.33, 0.41, mp);
+          if (preA > 0.01) {
+            const lr = Math.round(125 + (232 - 125) * flashAmt);
+            const lg = Math.round(119 + ( 93 - 119) * flashAmt);
+            const lb = Math.round(108 + (  4 - 108) * flashAmt);
+            fxCtx.fillStyle = `rgba(${lr}, ${lg}, ${lb}, ${((0.86 + flashAmt * 0.14) * preA).toFixed(3)})`;
+            fxCtx.fillText('ROUTINE · 80%', cx, baseY + 24);
+          }
+          if (postA > 0.01) {
+            fxCtx.fillStyle = `rgba(232, 93, 4, ${postA.toFixed(3)})`;
+            fxCtx.fillText('80% TIME SAVED', cx, baseY + 24);
+          }
+          fxCtx.restore();
+        }
+
+        const shaftAlpha = mastFormed * mastHandoff;
+        if (shaftAlpha > 0.01) {
+          const curX   = cx + (mastBaseSc[0] - cx) * mastRiseT;
+          const curBot = baseY + (mastBaseSc[1] - baseY) * mastRiseT;
+          const curTop = (baseY - ampY) + (mastTopSc[1] - (baseY - ampY)) * mastRiseT;
+          const shaftW = 7.6 + (6.2 - 7.6) * mastRiseT;
+          const shaftH = Math.max(12, curBot - curTop);
+
+          const inkBlend = smooth(0.78, 0.92, mp);
+          const rS = Math.round(232 + (24 - 232) * inkBlend);
+          const gS = Math.round( 93 + (23 -  93) * inkBlend);
+          const bS = Math.round(  4 + (20 -   4) * inkBlend);
+
+          fxCtx.save();
+          fxCtx.globalAlpha = shaftAlpha;
+
+          const colGrad = fxCtx.createLinearGradient(curX - shaftW * 0.5, 0, curX + shaftW * 0.5, 0);
+          colGrad.addColorStop(0.0, `rgba(${rS}, ${gS}, ${bS}, 0.22)`);
+          colGrad.addColorStop(0.45, 'rgba(255, 253, 249, 0.96)');
+          colGrad.addColorStop(1.0, `rgba(${rS}, ${gS}, ${bS}, 0.28)`);
+          fxCtx.fillStyle = colGrad;
+          fxCtx.fillRect(curX - shaftW * 0.5, curTop, shaftW, shaftH);
+
+          fxCtx.strokeStyle = `rgba(${rS}, ${gS}, ${bS}, 0.94)`;
+          fxCtx.lineWidth = 1.35;
+          fxCtx.strokeRect(curX - shaftW * 0.5, curTop, shaftW, shaftH);
+
+          fxCtx.strokeStyle = `rgba(${rS}, ${gS}, ${bS}, 0.42)`;
+          fxCtx.lineWidth = 0.85;
+          fxCtx.beginPath();
+          fxCtx.moveTo(curX, curTop + 4);
+          fxCtx.lineTo(curX, curBot - 4);
+          fxCtx.stroke();
+
+          const capW = shaftW + 5.0;
+          fxCtx.fillStyle = '#fcfaf5';
+          fxCtx.fillRect(curX - capW * 0.5, curTop - 2.5, capW, 4.5);
+          fxCtx.strokeStyle = `rgba(${rS}, ${gS}, ${bS}, 0.94)`;
+          fxCtx.lineWidth = 1.25;
+          fxCtx.strokeRect(curX - capW * 0.5, curTop - 2.5, capW, 4.5);
+
+          fxCtx.restore();
+        }
+      }
+    }
+
+    // Slide 7 (#contact): Pre-rigged Verlet long-line pull -> full off-screen rope exit
+    if (bannerClothCanvas && bannerLogoCanvas && finaleVis > 0.25) {
+      const finVis = smooth(0.25, 0.78, finaleVis);
+      const hookScreen = M4.projectToScreen(M4.mul(vp, heliRoot), pivots.towHook, W, H);
+      const hookX = hookScreen[0], hookY = hookScreen[1];
+
+      const isReleased = departT > 0.001;
+      const releaseLock = smooth(0.0, 0.04, departT);
+      const pendDamp = (1 - smooth(0.82, 1.0, hoistT)) * (1 - settleT);
+      const pendBreeze = Math.sin(now * 0.0024) * 0.018 * pendDamp * (0.25 + hoistT * 0.75);
+      const totalLineAng = dragAng + pendBreeze;
+      const shackleInset = bannerW * (76 / 1040);
+      const halfSpread = bannerW * 0.5 - shackleInset;
+
+      const liveSwivelX = hookX - Math.sin(totalLineAng) * L_stem;
+      const liveSwivelY = hookY + Math.cos(totalLineAng) * L_stem;
+
+      const attachedTopY = liveSwivelY + L_bridleY;
+      const topY = attachedTopY + (targetTopY - attachedTopY) * releaseLock;
+      const curCenterX = liveSwivelX + (targetCenterX - liveSwivelX) * releaseLock;
+      const leftX  = curCenterX - bannerW * 0.5;
+      const rightX = curCenterX + bannerW * 0.5;
+      const botY   = topY + bannerH;
+      const shackleL = leftX + shackleInset;
+      const shackleR = rightX - shackleInset;
+
+      const bannerOnScreen = topY < H + 80;
+
+      const L_leg = Math.hypot(halfSpread, L_bridleY);
+      if (!ropeSim.inited) {
+        ropeSim.init(hookX, hookY, liveSwivelX, liveSwivelY, shackleL, shackleR, topY);
+      }
+      ropeSim.step(dt, tSec, hookX, hookY, L_stem, L_leg, shackleL, shackleR, topY, isReleased, loadTakeup);
+
+      let lowestRopeY = -999;
+      for (let i = 0; i <= ROPE_N_STEM; i++) if (ropeSim.stem[i].y > lowestRopeY) lowestRopeY = ropeSim.stem[i].y;
+      for (let i = 1; i <= ROPE_N_LEG; i++) {
+        if (ropeSim.legL[i].y > lowestRopeY) lowestRopeY = ropeSim.legL[i].y;
+        if (ropeSim.legR[i].y > lowestRopeY) lowestRopeY = ropeSim.legR[i].y;
+      }
+
+      const footerTopY = siteFooterEl ? Math.min(H, Math.max(headerH, siteFooterEl.getBoundingClientRect().top)) : H;
+      const skyClipH = Math.max(1, footerTopY - headerH);
+
+      fxCtx.save();
+      fxCtx.beginPath();
+      fxCtx.rect(0, headerH, W, skyClipH);
+      fxCtx.clip();
+
+      const cableFade = finVis;
+      if (cableFade > 0.01 && lowestRopeY > headerH - 10) {
+        fxCtx.save();
+
+        const depthScale = clamp(13.0 / Math.max(8.0, 13.0 - worldZ), 0.58, 1.0);
+
+        const traceSmoothSpline = (pts) => {
+          fxCtx.beginPath();
+          fxCtx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length - 1; i++) {
+            const mx = (pts[i].x + pts[i + 1].x) * 0.5;
+            const my = (pts[i].y + pts[i + 1].y) * 0.5;
+            fxCtx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+          }
+          const last = pts[pts.length - 1];
+          fxCtx.lineTo(last.x, last.y);
+        };
+
+        const drawBraidedSteelChain = (pts, baseWidth, alpha) => {
+          if (alpha <= 0.01 || pts.length < 2) return;
+          const w = baseWidth * depthScale;
+          fxCtx.lineCap = 'round';
+          fxCtx.lineJoin = 'round';
+          fxCtx.save();
+          fxCtx.translate(1.3, 0.9);
+          fxCtx.strokeStyle = `rgba(32, 36, 42, ${(0.15 * alpha).toFixed(3)})`;
+          fxCtx.lineWidth = w + 1.1;
+          traceSmoothSpline(pts);
+          fxCtx.stroke();
+          fxCtx.restore();
+          fxCtx.strokeStyle = `rgba(38, 36, 32, ${(0.84 * alpha).toFixed(3)})`;
+          fxCtx.lineWidth = w;
+          traceSmoothSpline(pts);
+          fxCtx.stroke();
+          fxCtx.save();
+          fxCtx.translate(-0.38, -0.32);
+          fxCtx.strokeStyle = `rgba(255, 252, 244, ${(0.40 * alpha).toFixed(3)})`;
+          fxCtx.lineWidth = Math.max(0.42, w * 0.36);
+          traceSmoothSpline(pts);
+          fxCtx.stroke();
+          fxCtx.restore();
+        };
+
+        drawBraidedSteelChain(ropeSim.stem, 1.45, cableFade);
+
+        fxCtx.fillStyle = `rgba(232, 93, 4, ${(0.90 * cableFade).toFixed(3)})`;
+        fxCtx.beginPath(); fxCtx.arc(hookX, hookY, 2.6 * depthScale, 0, Math.PI * 2); fxCtx.fill();
+
+        const swNode = ropeSim.stem[ROPE_N_STEM];
+        const swPrev = ropeSim.stem[ROPE_N_STEM - 2];
+
+        if (swNode.y < H + 80) {
+          drawBraidedSteelChain(ropeSim.legL, 1.15, cableFade);
+          drawBraidedSteelChain(ropeSim.legR, 1.15, cableFade);
+
+          const swAng = Math.atan2(swNode.y - swPrev.y, swNode.x - swPrev.x);
+          fxCtx.save();
+          fxCtx.translate(swNode.x, swNode.y);
+          fxCtx.rotate(swAng - Math.PI * 0.5);
+          fxCtx.fillStyle = `rgba(248, 245, 239, ${(0.95 * cableFade).toFixed(3)})`;
+          fxCtx.strokeStyle = `rgba(38, 36, 32, ${(0.88 * cableFade).toFixed(3)})`;
+          fxCtx.lineWidth = 1.25 * depthScale;
+          fxCtx.beginPath();
+          fxCtx.roundRect(-2.1 * depthScale, -3.4 * depthScale, 4.2 * depthScale, 6.8 * depthScale, 2.0 * depthScale);
+          fxCtx.fill(); fxCtx.stroke();
+          fxCtx.fillStyle = `rgba(38, 36, 32, ${(0.65 * cableFade).toFixed(3)})`;
+          fxCtx.beginPath(); fxCtx.arc(0, 0, 0.95 * depthScale, 0, Math.PI * 2); fxCtx.fill();
+          fxCtx.restore();
+
+          if (isReleased) {
+            const drawShackleEye = (chain) => {
+              const tip = chain[ROPE_N_LEG], prev = chain[ROPE_N_LEG - 2];
+              const ang = Math.atan2(tip.y - prev.y, tip.x - prev.x);
+              fxCtx.save();
+              fxCtx.translate(tip.x, tip.y);
+              fxCtx.rotate(ang);
+              fxCtx.strokeStyle = `rgba(42, 39, 34, ${(0.82 * cableFade).toFixed(3)})`;
+              fxCtx.fillStyle = `rgba(252, 250, 245, ${(0.85 * cableFade).toFixed(3)})`;
+              fxCtx.lineWidth = 1.05 * depthScale;
+              fxCtx.beginPath();
+              fxCtx.ellipse(2.0 * depthScale, 0, 2.4 * depthScale, 1.5 * depthScale, 0, 0, Math.PI * 2);
+              fxCtx.fill(); fxCtx.stroke();
+              fxCtx.restore();
+            };
+            drawShackleEye(ropeSim.legL);
+            drawShackleEye(ropeSim.legR);
+          }
+
+          if (releaseGlint > 0.01) {
+            fxCtx.strokeStyle = `rgba(232, 93, 4, ${(releaseGlint * 0.88).toFixed(3)})`;
+            fxCtx.lineWidth = 1.4;
+            fxCtx.beginPath(); fxCtx.arc(swNode.x, swNode.y, 5 + (1 - releaseGlint) * 16, 0, Math.PI * 2); fxCtx.stroke();
+          }
+        }
+        fxCtx.restore();
+      }
+
+      const barAlpha = (bannerOnScreen ? 1 : 0) * (1 - smooth(0.0, 0.55, settleT)) * finVis;
+      if (barAlpha > 0.01) {
+        fxCtx.save();
+        const sparGrad = fxCtx.createLinearGradient(0, topY - 2.5, 0, topY + 2.5);
+        sparGrad.addColorStop(0, `rgba(42, 40, 36, ${(0.84 * barAlpha).toFixed(3)})`);
+        sparGrad.addColorStop(0.5, `rgba(222, 218, 210, ${(0.95 * barAlpha).toFixed(3)})`);
+        sparGrad.addColorStop(1, `rgba(54, 51, 46, ${(0.84 * barAlpha).toFixed(3)})`);
+        fxCtx.fillStyle = sparGrad;
+        fxCtx.fillRect(leftX - 6, topY - 2.2, bannerW + 12, 4.0);
+
+        fxCtx.strokeStyle = `rgba(44, 41, 36, ${(0.80 * barAlpha).toFixed(3)})`;
+        fxCtx.lineWidth = 1.3;
+        fxCtx.beginPath(); fxCtx.arc(shackleL, topY - 2, 2.5, 0, Math.PI * 2); fxCtx.stroke();
+        fxCtx.beginPath(); fxCtx.arc(shackleR, topY - 2, 2.5, 0, Math.PI * 2); fxCtx.stroke();
+
+        fxCtx.fillStyle = `rgba(46, 43, 38, ${(0.58 * barAlpha).toFixed(3)})`;
+        fxCtx.fillRect(leftX - 2, botY - 1.2, bannerW + 4, 2.6);
+
+        const ribA = Math.sin(now * 0.012) * 3.8 * (1 - settleT) - dragAng * 22 * (1 - settleT);
+        const ribB = Math.cos(now * 0.0135) * 3.8 * (1 - settleT) - dragAng * 22 * (1 - settleT);
+        fxCtx.fillStyle = `rgba(232, 93, 4, ${(0.84 * barAlpha).toFixed(3)})`;
+        fxCtx.beginPath();
+        fxCtx.moveTo(leftX + 1, botY + 1);
+        fxCtx.lineTo(leftX - 4 + ribA, botY + 18);
+        fxCtx.lineTo(leftX + 2 + ribA, botY + 16);
+        fxCtx.lineTo(leftX + 5, botY + 1);
+        fxCtx.closePath(); fxCtx.fill();
+
+        fxCtx.beginPath();
+        fxCtx.moveTo(rightX - 1, botY + 1);
+        fxCtx.lineTo(rightX + 4 + ribB, botY + 18);
+        fxCtx.lineTo(rightX - 2 + ribB, botY + 16);
+        fxCtx.lineTo(rightX - 5, botY + 1);
+        fxCtx.closePath(); fxCtx.fill();
+        fxCtx.restore();
+      }
+
+      if (bannerOnScreen) {
+        const slices = isPhone ? 40 : 56;
+        const srcW = bannerClothCanvas.width, srcH = bannerClothCanvas.height;
+        const srcSliceH = srcH / slices, baseDstSliceH = bannerH / slices;
+        const waveAmp = 1 - easeOutCubic(settleT);
+        const clothAlpha = (1 - smooth(0.14, 0.88, settleT)) * 0.96 * finVis;
+        const logoAlpha  = finVis;
+        const settledBreathe = (!prefersReducedMotion && settleT > 0.5) ? Math.sin(now * 0.0018) * 2.2 * (settleT - 0.5) * 2 : 0;
+
+        const downwashWave = (v) => {
+          const env = Math.sin(v * Math.PI * 0.92);
+          return (Math.sin(v * 5.6 - now * 0.0082) * 5.2 * env + Math.sin(v * 11.4 - now * 0.0135) * 1.6 * v) * waveAmp;
+        };
+
+        if (clothAlpha > 0.02) {
+          fxCtx.save(); fxCtx.filter = 'blur(12px)';
+          fxCtx.fillStyle = `rgba(38, 42, 50, ${(0.085 * clothAlpha).toFixed(3)})`;
+          fxCtx.beginPath(); fxCtx.ellipse(curCenterX, botY + 8, bannerW * 0.46, 9, 0, 0, Math.PI * 2); fxCtx.fill();
+          fxCtx.restore();
+        }
+
+        fxCtx.save();
+        let cursorY = topY + settledBreathe;
+        for (let i = 0; i < slices; i++) {
+          const v = i / (slices - 1), vNext = (i + 1) / (slices - 1);
+          const x0 = downwashWave(v), x1 = downwashWave(vNext);
+          const slope = (x1 - x0) / Math.max(0.001, baseDstSliceH);
+          const foreshorten = Math.max(0.90, 1.0 - Math.min(0.10, slope * slope * 0.25) * waveAmp);
+          const dstSliceH = baseDstSliceH * foreshorten;
+          const horizBillow = 1 + Math.sin(v * 4.4 - now * 0.0075) * 0.014 * Math.sin(v * Math.PI) * waveAmp;
+          const sliceW = bannerW * horizBillow;
+          const dx = leftX + x0 + (bannerW - sliceW) * 0.5;
+          const sy = i * srcSliceH;
+          const dy = cursorY;
+          cursorY += dstSliceH;
+
+          if (clothAlpha > 0.01) {
+            fxCtx.globalAlpha = clothAlpha;
+            fxCtx.drawImage(bannerClothCanvas, 0, sy, srcW, srcSliceH + 0.8, dx, dy, sliceW, dstSliceH + 0.85);
+          }
+          fxCtx.globalAlpha = logoAlpha;
+          fxCtx.drawImage(bannerLogoCanvas, 0, sy, srcW, srcSliceH + 0.8, dx, dy, sliceW, dstSliceH + 0.85);
+
+          if (clothAlpha > 0.015 && waveAmp > 0.02) {
+            const light = clamp(slope * 1.45, -1, 1);
+            fxCtx.globalAlpha = 1;
+            if (light > 0.03) {
+              fxCtx.fillStyle = `rgba(255, 251, 240, ${(light * 0.22 * clothAlpha * waveAmp).toFixed(3)})`;
+              fxCtx.fillRect(dx, dy, sliceW, dstSliceH + 0.85);
+            } else if (light < -0.03) {
+              fxCtx.fillStyle = `rgba(34, 42, 56, ${(-light * 0.18 * clothAlpha * waveAmp).toFixed(3)})`;
+              fxCtx.fillRect(dx, dy, sliceW, dstSliceH + 0.85);
+            }
+          }
+        }
+        fxCtx.restore();
+      }
+      fxCtx.restore();
+    }
+  } else if (bannerLogoCanvas && finaleVis > 0.25) {
+    // Graceful non-WebGL2 fallback: still displays the official Sotro radial mark cleanly above "Clear as the sky."
+    const finVis = smooth(0.25, 0.78, finaleVis);
+    const isPhone = W < 640;
+    const bannerW = isPhone ? Math.min(286, W * 0.74) : Math.min(352, W * 0.34);
+    const bannerH = bannerW * (328 / 1040);
+    const finHeadTop = finaleHeadingEl ? finaleHeadingEl.getBoundingClientRect().top : (H - 410);
+    const targetTopY = Math.max(headerH + 22, finHeadTop - 60 - bannerH);
+    fxCtx.save();
+    fxCtx.globalAlpha = finVis;
+    fxCtx.drawImage(bannerLogoCanvas, W * 0.5 - bannerW * 0.5, targetTopY, bannerW, bannerH);
+    fxCtx.restore();
+  }
+
+  rafId = requestAnimationFrame(render);
+}
+rafId = requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sotro — Normal Distribution 80% Pinch · 4 Concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8f6f1;
+    --ink: #141311;
+    --ink-2: #46423b;
+    --ink-3: #7d776c;
+    --line: rgba(20, 19, 17, 0.09);
+    --line-strong: rgba(20, 19, 17, 0.16);
+    --orange: #e85d04;
+    --orange-soft: rgba(232, 93, 4, 0.10);
+    --select: #2563eb;
+    --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --font-sans: "Karla", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background: var(--bg);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  #sky-stage {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none; overflow: hidden;
+  }
+  #sky-stage img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center 45%;
+    opacity: 0.88;
+  }
+  .sky-veil {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(248, 246, 241, 0.72) 0%, rgba(248, 246, 241, 0.56) 52%, rgba(248, 246, 241, 0.78) 100%);
+  }
+
+  .top-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 62px; z-index: 50;
+    background: rgba(248, 246, 241, 0.74);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(20, 19, 17, 0.07);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px; gap: 16px;
+  }
+  .top-left { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+  .brand-back {
+    display: inline-flex; align-items: center; gap: 9px;
+    text-decoration: none; color: var(--ink);
+    font-weight: 600; font-size: 14.5px; letter-spacing: -0.02em;
+  }
+  .brand-back img { width: 24px; height: 24px; border-radius: 5px; border: 1px solid rgba(232, 93, 4, 0.18); }
+  .back-chip {
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); text-decoration: none;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-strong);
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .back-chip:hover { color: var(--orange); border-color: var(--orange); }
+
+  .concept-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .concept-nav::-webkit-scrollbar { display: none; }
+  .concept-nav a {
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.03em;
+    text-decoration: none; color: var(--ink-2);
+    padding: 6px 12px; border-radius: 999px; border: 1px solid transparent;
+    white-space: nowrap; transition: all 0.2s;
+  }
+  .concept-nav a:hover { color: var(--ink); background: rgba(254, 253, 251, 0.72); border-color: var(--line); }
+  .concept-nav a.active { background: var(--ink); color: #f8f6f1; border-color: var(--ink); }
+
+  main { position: relative; z-index: 10; }
+
+  .stage-section {
+    min-height: 100vh;
+    padding: 92px 28px 46px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(20, 19, 17, 0.06);
+  }
+  .stage-head {
+    text-align: center; max-width: 760px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .stage-eyebrow {
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.11em; text-transform: uppercase;
+    color: var(--ink-3); display: inline-flex; align-items: center; gap: 10px; margin-bottom: 12px;
+  }
+  .stage-eyebrow::before { content: ""; width: 16px; height: 1px; background: var(--orange); }
+  .stage-title {
+    font-family: var(--font-serif); font-weight: 400;
+    font-size: clamp(38px, 4.4vw, 62px);
+    line-height: 1.03; letter-spacing: -0.024em; color: var(--ink);
+  }
+  .stage-title em { font-style: italic; color: var(--ink-2); }
+  .stage-sub { margin-top: 10px; font-size: clamp(14.5px, 1.2vw, 18px); color: var(--ink-2); }
+
+  .canvas-frame {
+    width: min(1080px, 94vw);
+    height: min(460px, 52vh);
+    min-height: 360px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    margin: 10px 0;
+  }
+  .canvas-frame canvas { width: 100%; height: 100%; display: block; }
+
+  .stage-controls {
+    display: flex; align-items: center; gap: 16px;
+    padding: 9px 18px; border-radius: 999px;
+    background: rgba(254, 253, 251, 0.80);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(20, 19, 17, 0.10);
+    box-shadow: 0 12px 34px rgba(20, 19, 17, 0.05);
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-2);
+    user-select: none;
+  }
+  .ctrl-btn {
+    background: none; border: 1px solid var(--line-strong);
+    border-radius: 999px; padding: 4px 12px;
+    font-family: inherit; font-size: inherit; color: var(--ink);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .ctrl-btn:hover { border-color: var(--orange); color: var(--orange); }
+  .ctrl-scrub { width: 210px; accent-color: var(--orange); cursor: pointer; }
+  .ctrl-phase { min-width: 175px; text-align: right; color: var(--ink-3); letter-spacing: 0.04em; }
+  .ctrl-note {
+    font-family: var(--font-sans); font-size: 13.5px; color: var(--ink-3);
+    margin-top: 10px; text-align: center; max-width: 660px; line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+
+<div id="sky-stage" aria-hidden="true">
+  <img src="assets/plate-sky.jpg" alt="" />
+  <div class="sky-veil"></div>
+</div>
+
+<header class="top-bar">
+  <div class="top-left">
+    <a class="brand-back" href="mock-12.html">
+      <img src="assets/radial-logo-bundle/radial-logo.svg" alt="Sotro" />
+      <span>sotro</span>
+    </a>
+    <a class="back-chip" href="mock-12.html">← Mock 12</a>
+  </div>
+  <nav class="concept-nav" id="concept-nav">
+    <a href="#b1" data-c="b1" class="active">01 Pure Wordless</a>
+    <a href="#b2" data-c="b2">02 Caliper &amp; 80%</a>
+    <a href="#b3" data-c="b3">03 72-Line Ribbon</a>
+    <a href="#b4" data-c="b4">04 Marquee Pinch</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- 01 · PURE WORDLESS GEOMETRY (CONTINUOUS ACCORDION PINCH + ARCHITECTURAL HATCH) -->
+  <section class="stage-section" id="b1">
+    <div class="stage-head">
+      <div class="stage-eyebrow">01 / 04 · Pure Wordless Geometry</div>
+      <h2 class="stage-title">Days of work <em>took minutes?</em></h2>
+      <div class="stage-sub">The machine prepares. You sign.</div>
+    </div>
+    <div class="canvas-frame"><canvas id="bv1"></canvas></div>
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div class="stage-controls" data-stage="0">
+        <button type="button" class="ctrl-btn" data-toggle>Pause</button>
+        <input type="range" class="ctrl-scrub" min="0" max="1000" value="0" />
+        <span class="ctrl-phase" data-phase>Full normal curve</span>
+      </div>
+      <p class="ctrl-note">Zero labels, pure drafting geometry. Fine 45° architectural hatching marks the middle 80% as the curve folds continuously into one razor-thin orange vertical line, pulling the untouched outer tails gently inward.</p>
+    </div>
+  </section>
+
+  <!-- 02 · ARCHITECTURAL CALIPER & WHISPER 80% (SPLIT-GAP COMPRESSION) -->
+  <section class="stage-section" id="b2">
+    <div class="stage-head">
+      <div class="stage-eyebrow">02 / 04 · Architectural Caliper &amp; Whisper 80%</div>
+      <h2 class="stage-title">Days of work <em>took minutes?</em></h2>
+      <div class="stage-sub">The machine prepares. You sign.</div>
+    </div>
+    <div class="canvas-frame"><canvas id="bv2"></canvas></div>
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div class="stage-controls" data-stage="1">
+        <button type="button" class="ctrl-btn" data-toggle>Pause</button>
+        <input type="range" class="ctrl-scrub" min="0" max="1000" value="0" />
+        <span class="ctrl-phase" data-phase>80% routine span</span>
+      </div>
+      <p class="ctrl-note">Outer 10% edge tails stay anchored where they belong while caliper jaws squeeze ONLY the middle 80% into a single orange vertical hairline — opening wide, quiet empty air on both sides.</p>
+    </div>
+  </section>
+
+  <!-- 03 · 72-LINE ARCHITECTURAL RIBBON (ECHOING SOTRO'S 72-RAY LOGO DNA!) -->
+  <section class="stage-section" id="b3">
+    <div class="stage-head">
+      <div class="stage-eyebrow">03 / 04 · 72-Line Compression Sculpture</div>
+      <h2 class="stage-title">Days of work <em>took minutes?</em></h2>
+      <div class="stage-sub">The machine prepares. You sign.</div>
+    </div>
+    <div class="canvas-frame"><canvas id="bv3"></canvas></div>
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div class="stage-controls" data-stage="2">
+        <button type="button" class="ctrl-btn" data-toggle>Pause</button>
+        <input type="range" class="ctrl-scrub" min="0" max="1000" value="0" />
+        <span class="ctrl-phase" data-phase>72 distributed tasks</span>
+      </div>
+      <p class="ctrl-note">Built from 72 fine vertical hairlines (mirroring the 72 rays of the Sotro mark). The middle 80% of lines sweep magnetically into one crisp orange line while the outer edge lines stay clearly separated for human judgment.</p>
+    </div>
+  </section>
+
+  <!-- 04 · BLUE MARQUEE RESIZE PINCH (DIRECT VISUAL CALLBACK TO SLIDE 2!) -->
+  <section class="stage-section" id="b4">
+    <div class="stage-head">
+      <div class="stage-eyebrow">04 / 04 · Selection Marquee Pinch</div>
+      <h2 class="stage-title">Days of work <em>took minutes?</em></h2>
+      <div class="stage-sub">The machine prepares. You sign.</div>
+    </div>
+    <div class="canvas-frame"><canvas id="bv4"></canvas></div>
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div class="stage-controls" data-stage="3">
+        <button type="button" class="ctrl-btn" data-toggle>Pause</button>
+        <input type="range" class="ctrl-scrub" min="0" max="1000" value="0" />
+        <span class="ctrl-phase" data-phase>Selecting middle 80%</span>
+      </div>
+      <p class="ctrl-note">Uses the exact same graphic-editor blue selection frame from Slide 2: wraps the middle 80%, grabs the horizontal resize handles, and drags the entire middle dome inward into one razor-thin orange line before releasing cleanly.</p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const clamp = (v, lo=0, hi=1) => Math.max(lo, Math.min(hi, v));
+const smooth = (a, b, x) => { const t = clamp((x-a)/(b-a)); return t*t*(3-2*t); };
+const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeInOutCubic = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+
+const INK = '#141311';
+const INK2 = '#46423b';
+const INK3 = '#7d776c';
+const ORANGE = '#e85d04';
+const BLUE = '#2563eb';
+
+// True standard normal PDF and exact middle-80% z-threshold (10th to 90th percentile = +/- 1.28155 sigma!)
+const Z_MAX = 3.25;
+const Z80   = 1.28155;
+const gauss = z => Math.exp(-0.5 * z * z);
+
+// Nav tracking
+const navLinks = Array.from(document.querySelectorAll('#concept-nav a'));
+const sections = Array.from(document.querySelectorAll('.stage-section'));
+const secObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('active', a.dataset.c === e.target.id));
+  });
+}, { threshold: 0.45 });
+sections.forEach(s => secObs.observe(s));
+
+// Stage controllers (4 stages, smooth auto-loop + pause + scrub)
+const stages = [0, 1, 2, 3].map(idx => {
+  const canvas = document.getElementById('bv' + (idx + 1));
+  const ctx = canvas.getContext('2d');
+  const ctrl = document.querySelector(`.stage-controls[data-stage="${idx}"]`);
+  const btn = ctrl.querySelector('[data-toggle]');
+  const scrub = ctrl.querySelector('.ctrl-scrub');
+  const phaseEl = ctrl.querySelector('[data-phase]');
+  const st = { idx, canvas, ctx, btn, scrub, phaseEl, playing: true, p: 0, w: 1040, h: 440, dpr: 2 };
+
+  btn.addEventListener('click', () => {
+    st.playing = !st.playing;
+    btn.textContent = st.playing ? 'Pause' : 'Play';
+  });
+  scrub.addEventListener('input', () => {
+    st.playing = false;
+    btn.textContent = 'Play';
+    st.p = Number(scrub.value) / 1000;
+  });
+  return st;
+});
+
+function resizeCanvases() {
+  const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 2.5);
+  stages.forEach(st => {
+    const r = st.canvas.parentElement.getBoundingClientRect();
+    st.w = Math.max(320, r.width);
+    st.h = Math.max(320, r.height);
+    st.dpr = dpr;
+    st.canvas.width = Math.floor(st.w * dpr);
+    st.canvas.height = Math.floor(st.h * dpr);
+  });
+}
+window.addEventListener('resize', resizeCanvases);
+resizeCanvases();
+
+// Helper: map continuous accordion-pinched z -> x (middle 80% scales by midScale; outer tails stay exact width, gliding inward continuously!)
+function mapAccordionX(z, cx, unitX, midScale) {
+  if (Math.abs(z) <= Z80) {
+    return cx + (z * midScale) * unitX;
+  }
+  const sgn = z < 0 ? -1 : 1;
+  const tailOffset = Math.abs(z) - Z80;
+  return cx + sgn * (Z80 * midScale + tailOffset) * unitX;
+}
+
+// Helper: clean architectural 45-deg drafting hatch clipped to a path
+function drawDraftingHatch(ctx, xMin, xMax, yTop, yBase, spacing, color, lw=0.85) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  const h = yBase - yTop;
+  for (let x = xMin - h; x <= xMax + h; x += spacing) {
+    ctx.moveTo(x, yBase);
+    ctx.lineTo(x + h, yTop);
+  }
+  ctx.stroke();
+}
+
+// ============================================================================
+// OPTION 01 — PURE WORDLESS GEOMETRY (CONTINUOUS ACCORDION PINCH + HATCH)
+// ============================================================================
+function drawBell01(ctx, W, H, p, now) {
+  const cx = W * 0.5;
+  const baseY = H * 0.78;
+  const ampY  = Math.min(245, H * 0.56);
+  const unitX = Math.min(128, (W * 0.42) / Z_MAX);
+
+  const revealCaliper = smooth(0.08, 0.20, p);
+  const pinchT = easeInOutCubic(smooth(0.22, 0.72, p));
+  const midScale = lerp(1.0, 0.004, pinchT);
+  const lineGlow = smooth(0.56, 0.78, p);
+  const pulseT = smooth(0.74, 0.94, p);
+
+  // Subtle reference baseline extending full width
+  ctx.save();
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.16)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx - Z_MAX * unitX - 24, baseY);
+  ctx.lineTo(cx + Z_MAX * unitX + 24, baseY);
+  ctx.stroke();
+
+  // Faint ghost of original uncompressed curve (shows visually how much width vanished!)
+  if (pinchT > 0.01) {
+    ctx.strokeStyle = `rgba(20, 19, 17, ${(0.08 * pinchT).toFixed(3)})`;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath();
+    for (let i = 0; i <= 140; i++) {
+      const z = lerp(-Z_MAX, Z_MAX, i / 140);
+      const x = cx + z * unitX;
+      const y = baseY - gauss(z) * ampY;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Middle 80% region fill + 45-deg drafting hatch (compressing into a hairline!)
+  const midLeftX  = mapAccordionX(-Z80, cx, unitX, midScale);
+  const midRightX = mapAccordionX(+Z80, cx, unitX, midScale);
+  if (midRightX - midLeftX > 1.5) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(midLeftX, baseY);
+    for (let i = 0; i <= 80; i++) {
+      const z = lerp(-Z80, Z80, i / 80);
+      ctx.lineTo(mapAccordionX(z, cx, unitX, midScale), baseY - gauss(z) * ampY);
+    }
+    ctx.lineTo(midRightX, baseY);
+    ctx.closePath();
+
+    // Soft warm tint shifting gently toward Sotro orange as it compresses!
+    const rC = Math.round(lerp(20, 232, pinchT));
+    const gC = Math.round(lerp(19,  93, pinchT));
+    const bC = Math.round(lerp(17,   4, pinchT));
+    ctx.fillStyle = `rgba(${rC}, ${gC}, ${bC}, ${(0.045 + pinchT * 0.09).toFixed(3)})`;
+    ctx.fill();
+
+    ctx.clip();
+    drawDraftingHatch(ctx, midLeftX, midRightX, baseY - ampY, baseY, 9, `rgba(${rC}, ${gC}, ${bC}, ${(0.16 * (1 - pinchT * 0.5)).toFixed(3)})`, 0.85);
+    ctx.restore();
+  }
+
+  // Left & right untouched 10% tails (crisp carbon ink, gliding continuously inward!)
+  const drawTail = (zStart, zEnd) => {
+    ctx.beginPath();
+    ctx.moveTo(mapAccordionX(zStart, cx, unitX, midScale), baseY);
+    for (let i = 0; i <= 50; i++) {
+      const z = lerp(zStart, zEnd, i / 50);
+      ctx.lineTo(mapAccordionX(z, cx, unitX, midScale), baseY - gauss(z) * ampY);
+    }
+    ctx.lineTo(mapAccordionX(zEnd, cx, unitX, midScale), baseY);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(20, 19, 17, 0.035)';
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(20, 19, 17, 0.72)';
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    for (let i = 0; i <= 50; i++) {
+      const z = lerp(zStart, zEnd, i / 50);
+      const x = mapAccordionX(z, cx, unitX, midScale);
+      const y = baseY - gauss(z) * ampY;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  };
+  drawTail(-Z_MAX, -Z80);
+  drawTail(+Z80, +Z_MAX);
+
+  // Middle 80% top curve stroke (transitions smoothly from carbon ink -> Sotro orange!)
+  if (pinchT < 0.96) {
+    const rC = Math.round(lerp(20, 232, pinchT));
+    const gC = Math.round(lerp(19,  93, pinchT));
+    const bC = Math.round(lerp(17,   4, pinchT));
+    ctx.strokeStyle = `rgba(${rC}, ${gC}, ${bC}, 0.88)`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const z = lerp(-Z80, Z80, i / 80);
+      const x = mapAccordionX(z, cx, unitX, midScale);
+      const y = baseY - gauss(z) * ampY;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // Two fine vertical boundary hairlines gliding smoothly inward at +/- Z80 -> fusing into ONE thin vertical orange line!
+  if (revealCaliper > 0.01) {
+    const bYTop = baseY - gauss(Z80) * ampY;
+    const calA = revealCaliper * (1 - lineGlow * 0.85);
+    if (calA > 0.01) {
+      ctx.strokeStyle = `rgba(232, 93, 4, ${(0.55 * calA).toFixed(3)})`;
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(midLeftX, baseY + 6);  ctx.lineTo(midLeftX, bYTop - 16);
+      ctx.moveTo(midRightX, baseY + 6); ctx.lineTo(midRightX, bYTop - 16);
+      ctx.stroke();
+    }
+  }
+
+  // Final fused razor-thin vertical Sotro orange line (entire middle 80% compressed!)
+  if (lineGlow > 0.01) {
+    ctx.save();
+    ctx.strokeStyle = `rgba(232, 93, 4, ${(0.95 * lineGlow).toFixed(3)})`;
+    ctx.lineWidth = 2.0;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx, baseY);
+    ctx.lineTo(cx, baseY - ampY);
+    ctx.stroke();
+
+    // Subtle jewel dot at peak + whisper confirmation halo
+    ctx.fillStyle = `rgba(232, 93, 4, ${lineGlow.toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(cx, baseY - ampY, 3.0, 0, Math.PI * 2); ctx.fill();
+
+    if (pulseT > 0.01 && pulseT < 0.99) {
+      ctx.strokeStyle = `rgba(232, 93, 4, ${(0.55 * (1 - pulseT)).toFixed(3)})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(cx, baseY - ampY, 4 + pulseT * 22, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  ctx.restore();
+  return p < 0.20 ? 'Full normal curve' : p < 0.72 ? 'Pinching middle 80%…' : '80% → one thin line';
+}
+
+// ============================================================================
+// OPTION 02 — ARCHITECTURAL CALIPER & WHISPER 80% (SPLIT-GAP COMPRESSION!)
+// Outer 10% tails stay ANCHORED in place while middle 80% collapses into 1 line!
+// ============================================================================
+function drawBell02(ctx, W, H, p, now) {
+  const cx = W * 0.5;
+  const baseY = H * 0.76;
+  const ampY  = Math.min(238, H * 0.54);
+  const unitX = Math.min(130, (W * 0.42) / Z_MAX);
+
+  const caliperIn = smooth(0.06, 0.18, p);
+  const pinchT = easeInOutCubic(smooth(0.20, 0.70, p));
+  const midScale = lerp(1.0, 0.004, pinchT);
+  const lineGlow = smooth(0.55, 0.76, p);
+
+  const origLeftX  = cx - Z80 * unitX;
+  const origRightX = cx + Z80 * unitX;
+  const curLeftX   = cx - Z80 * midScale * unitX;
+  const curRightX  = cx + Z80 * midScale * unitX;
+
+  ctx.save();
+  // Baseline
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.16)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx - Z_MAX * unitX - 20, baseY);
+  ctx.lineTo(cx + Z_MAX * unitX + 20, baseY);
+  ctx.stroke();
+
+  // Faint ghost dome showing the reclaimed empty space on both sides!
+  if (pinchT > 0.01) {
+    ctx.strokeStyle = `rgba(20, 19, 17, ${(0.08 * pinchT).toFixed(3)})`;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 5]);
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const z = lerp(-Z80, Z80, i / 80);
+      const x = cx + z * unitX;
+      const y = baseY - gauss(z) * ampY;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // ANCHORED Outer 10% Tails (stay calmly in place on far left & right!)
+  const drawAnchoredTail = (zStart, zEnd, label) => {
+    ctx.beginPath();
+    ctx.moveTo(cx + zStart * unitX, baseY);
+    for (let i = 0; i <= 48; i++) {
+      const z = lerp(zStart, zEnd, i / 48);
+      ctx.lineTo(cx + z * unitX, baseY - gauss(z) * ampY);
+    }
+    ctx.lineTo(cx + zEnd * unitX, baseY);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(20, 19, 17, 0.045)';
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(20, 19, 17, 0.72)';
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const z = lerp(zStart, zEnd, i / 48);
+      const x = cx + z * unitX;
+      const y = baseY - gauss(z) * ampY;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Clean vertical cut edge closing the anchored tail once middle pulls away
+    const edgeZ = zStart < 0 ? zEnd : zStart;
+    const edgeX = cx + edgeZ * unitX;
+    const edgeY = baseY - gauss(edgeZ) * ampY;
+    ctx.strokeStyle = `rgba(20, 19, 17, ${(0.22 + pinchT * 0.25).toFixed(3)})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(edgeX, baseY); ctx.lineTo(edgeX, edgeY); ctx.stroke();
+
+    // Whisper tail percentage below baseline
+    ctx.fillStyle = INK3;
+    ctx.font = '400 10px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    const midTailX = cx + ((zStart + zEnd) * 0.44) * unitX;
+    ctx.fillText(label, midTailX, baseY + 24);
+  };
+  drawAnchoredTail(-Z_MAX, -Z80, '10%');
+  drawAnchoredTail(+Z80, +Z_MAX, '10%');
+
+  // Compressing Middle 80% Dome (detaches cleanly from anchored tails & pinches into center!)
+  if (curRightX - curLeftX > 1.5) {
+    ctx.beginPath();
+    ctx.moveTo(curLeftX, baseY);
+    for (let i = 0; i <= 80; i++) {
+      const z = lerp(-Z80, Z80, i / 80);
+      ctx.lineTo(cx + z * midScale * unitX, baseY - gauss(z) * ampY);
+    }
+    ctx.lineTo(curRightX, baseY);
+    ctx.closePath();
+    const rC = Math.round(lerp(20, 232, pinchT));
+    const gC = Math.round(lerp(19,  93, pinchT));
+    const bC = Math.round(lerp(17,   4, pinchT));
+    ctx.fillStyle = `rgba(${rC}, ${gC}, ${bC}, ${(0.06 + pinchT * 0.14).toFixed(3)})`;
+    ctx.fill();
+
+    ctx.strokeStyle = `rgba(${rC}, ${gC}, ${bC}, 0.88)`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(curLeftX, baseY);
+    for (let i = 0; i <= 80; i++) {
+      const z = lerp(-Z80, Z80, i / 80);
+      ctx.lineTo(cx + z * midScale * unitX, baseY - gauss(z) * ampY);
+    }
+    ctx.lineTo(curRightX, baseY);
+    ctx.stroke();
+  }
+
+  // Architectural Caliper Jaws + Whisper "80%" dimension bar below baseline!
+  if (caliperIn > 0.01) {
+    const dimY = baseY + 24;
+    const jawA = caliperIn * (1 - smooth(0.68, 0.80, p) * 0.72);
+    ctx.strokeStyle = `rgba(232, 93, 4, ${(0.72 * jawA).toFixed(3)})`;
+    ctx.lineWidth = 1.1;
+
+    // Left & right caliper ticks
+    ctx.beginPath();
+    ctx.moveTo(curLeftX, baseY + 6);  ctx.lineTo(curLeftX, dimY + 7);
+    ctx.moveTo(curRightX, baseY + 6); ctx.lineTo(curRightX, dimY + 7);
+    ctx.stroke();
+
+    // Dimension line with clean inward arrow chevrons
+    const span = curRightX - curLeftX;
+    if (span > 44) {
+      ctx.beginPath();
+      ctx.moveTo(curLeftX, dimY); ctx.lineTo(cx - 22, dimY);
+      ctx.moveTo(cx + 22, dimY);  ctx.lineTo(curRightX, dimY);
+      ctx.stroke();
+    }
+
+    // Whisper "80%" label centered cleanly under the compressing span (stays crisp orange once compressed!)
+    ctx.fillStyle = pinchT > 0.45 ? ORANGE : INK2;
+    ctx.font = '500 11px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('80%', cx, dimY);
+  }
+
+  // Crisp final thin orange vertical line in the middle of open sky!
+  if (lineGlow > 0.01) {
+    ctx.strokeStyle = `rgba(232, 93, 4, ${(0.96 * lineGlow).toFixed(3)})`;
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, baseY); ctx.lineTo(cx, baseY - ampY); ctx.stroke();
+
+    ctx.fillStyle = `rgba(232, 93, 4, ${lineGlow.toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(cx, baseY - ampY, 3.0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.restore();
+  return p < 0.20 ? '80% routine span' : p < 0.70 ? 'Squeezing center 80%…' : 'Open sky · 80% compressed';
+}
+
+// ============================================================================
+// OPTION 03 — 72-LINE ARCHITECTURAL RIBBON (MIRRORS SOTRO'S 72-RAY LOGO DNA!)
+// ============================================================================
+function drawBell03(ctx, W, H, p, now) {
+  const cx = W * 0.5;
+  const baseY = H * 0.75;
+  const ampY  = Math.min(238, H * 0.54);
+  const unitX = Math.min(130, (W * 0.42) / Z_MAX);
+
+  const N = 72; // 72 vertical lines mirroring the exact 72 rays of the official Sotro logo!
+  const pinchBase = smooth(0.16, 0.72, p);
+  const fusedT = smooth(0.60, 0.80, p);
+  const edgeHighlight = smooth(0.55, 0.78, p);
+
+  ctx.save();
+  // Clean hairline baseline
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.16)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx - Z_MAX * unitX - 20, baseY);
+  ctx.lineTo(cx + Z_MAX * unitX + 20, baseY);
+  ctx.stroke();
+
+  // Faint ghost envelope once lines start compressing
+  if (pinchBase > 0.01) {
+    ctx.strokeStyle = `rgba(20, 19, 17, ${(0.075 * pinchBase).toFixed(3)})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const z = lerp(-Z_MAX, Z_MAX, i / 120);
+      const x = cx + z * unitX;
+      const y = baseY - gauss(z) * ampY;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // Draw all 72 vertical hairlines!
+  for (let i = 0; i < N; i++) {
+    const u = i / (N - 1);
+    const z = lerp(-Z_MAX, Z_MAX, u);
+    const h = gauss(z) * ampY;
+    const isMid80 = Math.abs(z) <= Z80;
+
+    if (isMid80) {
+      // Stagger outer-to-inner slightly so the compression sweeps like a magnetic ripple!
+      const normDist = Math.abs(z) / Z80; // 0 at center, 1 at boundary
+      const localT = easeInOutCubic(smooth(0.14 + (1 - normDist) * 0.08, 0.64 + (1 - normDist) * 0.08, p));
+      const x = cx + z * lerp(1.0, 0.0, localT) * unitX;
+      const curH = lerp(h, ampY, localT * 0.85);
+      const rC = Math.round(lerp(20, 232, localT));
+      const gC = Math.round(lerp(19,  93, localT));
+      const bC = Math.round(lerp(17,   4, localT));
+      const alpha = lerp(0.52, 0.14, localT);
+
+      ctx.strokeStyle = `rgba(${rC}, ${gC}, ${bC}, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(x, baseY);
+      ctx.lineTo(x, baseY - curH);
+      ctx.stroke();
+    } else {
+      // Untouched outer 10% edge lines (human judgment / exceptions!)
+      const x = cx + z * unitX;
+      ctx.strokeStyle = `rgba(20, 19, 17, ${(0.45 + edgeHighlight * 0.35).toFixed(3)})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x, baseY);
+      ctx.lineTo(x, baseY - h);
+      ctx.stroke();
+
+      // Tiny cap dot on edge lines once compressed
+      if (edgeHighlight > 0.02) {
+        ctx.fillStyle = `rgba(20, 19, 17, ${(0.65 * edgeHighlight).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(x, baseY - h, 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+
+  // Crisp single fused orange vertical line at center!
+  if (fusedT > 0.01) {
+    ctx.strokeStyle = `rgba(232, 93, 4, ${(0.98 * fusedT).toFixed(3)})`;
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, baseY); ctx.lineTo(cx, baseY - ampY); ctx.stroke();
+
+    ctx.fillStyle = `rgba(232, 93, 4, ${fusedT.toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(cx, baseY - ampY, 3.2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Quiet whisper editorial annotations below baseline
+  ctx.font = '500 10px "IBM Plex Mono", monospace';
+  ctx.textAlign = 'center';
+  const beforeA = 1 - smooth(0.32, 0.56, p);
+  const afterA  = smooth(0.62, 0.80, p);
+
+  if (beforeA > 0.01) {
+    ctx.fillStyle = `rgba(125, 119, 108, ${(0.88 * beforeA).toFixed(3)})`;
+    ctx.fillText('ROUTINE · 80%', cx, baseY + 28);
+  }
+  if (afterA > 0.01) {
+    ctx.fillStyle = `rgba(232, 93, 4, ${afterA.toFixed(3)})`;
+    ctx.fillText('80% · MINUTES', cx, baseY + 28);
+
+    ctx.fillStyle = `rgba(70, 66, 59, ${(0.80 * afterA).toFixed(3)})`;
+    ctx.fillText('EDGES · YOU', cx - 2.2 * unitX, baseY + 28);
+    ctx.fillText('EDGES · YOU', cx + 2.2 * unitX, baseY + 28);
+  }
+
+  ctx.restore();
+  return p < 0.16 ? '72 distributed lines' : p < 0.72 ? 'Sweeping middle 80% → 1 line…' : '80% fused · Edges for You';
+}
+
+// ============================================================================
+// OPTION 04 — GRAPHIC-EDITOR BLUE MARQUEE PINCH (CALLBACK TO SLIDE 2!)
+// ============================================================================
+function drawBell04(ctx, W, H, p, now) {
+  const cx = W * 0.5;
+  const baseY = H * 0.78;
+  const ampY  = Math.min(230, H * 0.52);
+  const unitX = Math.min(126, (W * 0.42) / Z_MAX);
+
+  const marqueeIn  = smooth(0.06, 0.18, p);
+  const pinchT     = easeInOutCubic(smooth(0.22, 0.70, p));
+  const marqueeOut = smooth(0.78, 0.90, p);
+  const midScale   = lerp(1.0, 0.004, pinchT);
+  const lineGlow   = smooth(0.58, 0.76, p);
+
+  const midLeftX  = mapAccordionX(-Z80, cx, unitX, midScale);
+  const midRightX = mapAccordionX(+Z80, cx, unitX, midScale);
+
+  ctx.save();
+  // Baseline
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.16)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx - Z_MAX * unitX - 24, baseY);
+  ctx.lineTo(cx + Z_MAX * unitX + 24, baseY);
+  ctx.stroke();
+
+  // Ghost uncompressed bell curve
+  if (pinchT > 0.01) {
+    ctx.strokeStyle = `rgba(20, 19, 17, ${(0.08 * pinchT).toFixed(3)})`;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath();
+    for (let i = 0; i <= 140; i++) {
+      const z = lerp(-Z_MAX, Z_MAX, i / 140);
+      const x = cx + z * unitX;
+      const y = baseY - gauss(z) * ampY;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Middle 80% fill
+  if (midRightX - midLeftX > 1.5) {
+    ctx.beginPath();
+    ctx.moveTo(midLeftX, baseY);
+    for (let i = 0; i <= 80; i++) {
+      const z = lerp(-Z80, Z80, i / 80);
+      ctx.lineTo(mapAccordionX(z, cx, unitX, midScale), baseY - gauss(z) * ampY);
+    }
+    ctx.lineTo(midRightX, baseY);
+    ctx.closePath();
+    ctx.fillStyle = pinchT < 0.5
+      ? `rgba(37, 99, 235, ${(0.055 * marqueeIn).toFixed(3)})`
+      : `rgba(232, 93, 4, ${(0.08 + pinchT * 0.08).toFixed(3)})`;
+    ctx.fill();
+  }
+
+  // Untouched outer 10% tails (gliding smoothly inward with the accordion fold!)
+  const drawTail = (zStart, zEnd) => {
+    ctx.beginPath();
+    ctx.moveTo(mapAccordionX(zStart, cx, unitX, midScale), baseY);
+    for (let i = 0; i <= 48; i++) {
+      const z = lerp(zStart, zEnd, i / 48);
+      ctx.lineTo(mapAccordionX(z, cx, unitX, midScale), baseY - gauss(z) * ampY);
+    }
+    ctx.lineTo(mapAccordionX(zEnd, cx, unitX, midScale), baseY);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(20, 19, 17, 0.04)';
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(20, 19, 17, 0.72)';
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const z = lerp(zStart, zEnd, i / 48);
+      const x = mapAccordionX(z, cx, unitX, midScale);
+      const y = baseY - gauss(z) * ampY;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  };
+  drawTail(-Z_MAX, -Z80);
+  drawTail(+Z80, +Z_MAX);
+
+  // Middle 80% top stroke
+  if (pinchT < 0.96) {
+    const rC = Math.round(lerp(20, 232, pinchT));
+    const gC = Math.round(lerp(19,  93, pinchT));
+    const bC = Math.round(lerp(17,   4, pinchT));
+    ctx.strokeStyle = `rgba(${rC}, ${gC}, ${bC}, 0.88)`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const z = lerp(-Z80, Z80, i / 80);
+      const x = mapAccordionX(z, cx, unitX, midScale);
+      const y = baseY - gauss(z) * ampY;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // Final fused orange hairline
+  if (lineGlow > 0.01) {
+    ctx.strokeStyle = `rgba(232, 93, 4, ${(0.96 * lineGlow).toFixed(3)})`;
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, baseY); ctx.lineTo(cx, baseY - ampY); ctx.stroke();
+    ctx.fillStyle = `rgba(232, 93, 4, ${lineGlow.toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(cx, baseY - ampY, 3.0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Graphic-Editor Blue Selection Marquee grabbing & squishing the middle 80%!
+  const marqA = marqueeIn * (1 - marqueeOut);
+  if (marqA > 0.01) {
+    const pad = 6;
+    const mx = midLeftX - pad;
+    const my = baseY - ampY - 8;
+    const mw = Math.max(12, (midRightX - midLeftX) + pad * 2);
+    const mh = ampY + 12;
+
+    ctx.save();
+    ctx.globalAlpha = marqA;
+    ctx.strokeStyle = BLUE;
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(mx, my, mw, mh);
+
+    // Corner & side resize handles (highlighting the left/right pinch handles during drag!)
+    const dragging = pinchT > 0.02 && pinchT < 0.98;
+    const handles = [
+      [mx, my, false], [mx + mw, my, false],
+      [mx, my + mh, false], [mx + mw, my + mh, false],
+      [mx, my + mh * 0.5, true], [mx + mw, my + mh * 0.5, true]
+    ];
+    handles.forEach(([hx, hy, isSide]) => {
+      const sz = isSide && dragging ? 8.5 : 6.5;
+      ctx.fillStyle = isSide && dragging ? BLUE : '#ffffff';
+      ctx.fillRect(hx - sz * 0.5, hy - sz * 0.5, sz, sz);
+      ctx.strokeRect(hx - sz * 0.5, hy - sz * 0.5, sz, sz);
+    });
+
+    // Subtle Pill Tag matching Slide 2's marquee DNA (switches cleanly on completion, disappears on release!)
+    const tag = pinchT > 0.80 ? '80% · MINUTES' : 'MIDDLE 80%';
+    const pillBg = pinchT > 0.80 ? ORANGE : BLUE;
+    ctx.font = '500 10.5px "IBM Plex Mono", monospace';
+    const tw = ctx.measureText(tag).width + 20;
+    const lx = cx - tw * 0.5;
+    const ly = my - 32;
+    ctx.fillStyle = pillBg;
+    ctx.beginPath(); ctx.roundRect(lx, ly, tw, 23, 3); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(tag, cx, ly + 12);
+    ctx.restore();
+  }
+
+  ctx.restore();
+  return p < 0.20 ? 'Selecting middle 80%' : p < 0.72 ? 'Dragging width → 1 line…' : p < 0.90 ? '80% · Minutes' : 'Released · Clean line';
+}
+
+const drawers = [drawBell01, drawBell02, drawBell03, drawBell04];
+let lastT = performance.now();
+
+function tick(now) {
+  const dt = Math.min(0.05, (now - lastT) * 0.001);
+  lastT = now;
+
+  stages.forEach((st, i) => {
+    if (st.playing) {
+      st.p = (st.p + dt / 7.8) % 1.20; // crisp 7.8s loop + smooth 1.5s resting hold!
+    }
+    const evalP = Math.min(1.0, st.p);
+    if (st.playing) st.scrub.value = Math.round(evalP * 1000);
+
+    const ctx = st.ctx;
+    ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+    ctx.clearRect(0, 0, st.w, st.h);
+
+    const status = drawers[i](ctx, st.w, st.h, evalP, now);
+    if (status) st.phaseEl.textContent = status;
+  });
+
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sotro — Clear as the Sky · 3D Bell 412 (Mock 06)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8f6f1;
+    --paper: rgba(254, 253, 251, 0.72);
+    --ink: #141311;
+    --ink-2: #46423b;
+    --ink-3: #7d776c;
+    --line: rgba(20, 19, 17, 0.09);
+    --line-strong: rgba(20, 19, 17, 0.15);
+    --orange: #e85d04;
+    --orange-soft: rgba(232, 93, 4, 0.11);
+    --select: #2563eb;
+    --font-serif: "Instrument Serif", "Iowan Old Style", "Baskerville", Georgia, serif;
+    --font-sans: "Karla", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    --max-w: 1180px;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--bg);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Subtle warm film grain */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0.024;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* =====================================================================
+     CONTINUOUS CINEMATIC ALPINE SKY & MOUNTAIN BACKDROP
+     ===================================================================== */
+  #sky-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: var(--bg);
+    pointer-events: none;
+  }
+  #sky-upper {
+    position: absolute;
+    inset: -6% 0;
+    width: 100%; height: 112%;
+    object-fit: cover; object-position: center 45%;
+    opacity: 0.94;
+    will-change: transform, opacity;
+  }
+  #sky-mountains {
+    position: absolute;
+    inset: -4% 0 0 0;
+    width: 100%; height: 108%;
+    object-fit: cover; object-position: center bottom;
+    opacity: 0.14;
+    will-change: transform, opacity;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 36%, rgba(0,0,0,1) 100%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 36%, rgba(0,0,0,1) 100%);
+  }
+  .sky-sun-veil {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 92% 65% at 50% 24%, rgba(255, 253, 248, 0.56) 0%, rgba(248, 246, 241, 0.14) 68%, rgba(248, 246, 241, 0) 100%);
+  }
+
+  /* =====================================================================
+     LIVE 3D WEBGL2 ARCHITECTURAL OUTLINE CANVAS + 2D OVERLAY CANVAS
+     (3D Bell 412 + 3D Fixed Wings on gl-canvas; bolt guides, blue marquee,
+      taut physics tow rope & rippling Sotro banner on fx-canvas!)
+     ===================================================================== */
+  #gl-canvas, #fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+  }
+  #gl-canvas { z-index: 2; }
+  #fx-canvas { z-index: 3; }
+
+  /* =====================================================================
+     MINIMAL WEBSITE HEADER
+     ===================================================================== */
+  .site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 66px;
+    z-index: 50;
+    background: rgba(248, 246, 241, 0.54);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(20, 19, 17, 0.06);
+  }
+  .header-inner {
+    max-width: var(--max-w);
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--ink);
+    font-weight: 600; font-size: 15.5px; letter-spacing: -0.02em;
+  }
+  .brand svg { width: 22px; height: 22px; display: block; }
+  .nav-right {
+    display: flex; align-items: center; gap: 26px;
+    font-size: 13.5px; color: var(--ink-2);
+  }
+  .nav-right a { text-decoration: none; color: inherit; transition: color 0.2s; }
+  .nav-right a:hover { color: var(--orange); }
+  .nav-pill {
+    padding: 6px 15px; border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    color: var(--ink) !important;
+    background: rgba(254, 253, 251, 0.72);
+  }
+  .nav-pill:hover { border-color: var(--orange); color: var(--orange) !important; }
+
+  #progress-line {
+    position: fixed; top: 65px; left: 0;
+    height: 1.5px; width: 0%;
+    background: var(--orange); z-index: 55; opacity: 0.78;
+  }
+
+  /* Persistent "What if…" editorial anchor (stays calmly at top-left through Beats 1–5 so every section saves words!) */
+  #what-if-anchor {
+    position: fixed;
+    left: max(36px, calc((100vw - var(--max-w)) * 0.5 + 36px));
+    top: 86px;
+    z-index: 45;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #what-if-anchor.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  #what-if-anchor .wia-pre {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  #what-if-anchor .wia-phrase {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 29px;
+    line-height: 1;
+    color: var(--orange);
+    letter-spacing: -0.015em;
+  }
+  #what-if-anchor .wia-dash {
+    width: 18px;
+    height: 1px;
+    background: rgba(232, 93, 4, 0.42);
+    align-self: center;
+  }
+
+  /* Subtle 3D Outline Style Switcher (bottom-left — lets you compare Pure Ink / Soft Drafting / Blueprint live!) */
+  #style-switcher {
+    position: fixed;
+    left: 20px;
+    bottom: 18px;
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(254, 253, 251, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(20, 19, 17, 0.11);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    box-shadow: 0 8px 24px rgba(20, 19, 17, 0.06);
+  }
+  #style-switcher button {
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    font-family: inherit;
+    font-size: inherit;
+    letter-spacing: inherit;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  #style-switcher button.active {
+    background: var(--ink);
+    color: #f8f6f1;
+  }
+  #style-switcher button:not(.active):hover { color: var(--ink); }
+
+  /* =====================================================================
+     PURE QUESTIONING EDITORIAL FLOW
+     ===================================================================== */
+  main { position: relative; z-index: 10; }
+  .wrap { max-width: var(--max-w); margin: 0 auto; padding: 0 36px; }
+
+  .beat {
+    min-height: 96vh;
+    padding: 130px 0 90px;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center; position: relative;
+  }
+  .beat-wing {
+    min-height: 192vh;
+    justify-content: flex-start;
+    padding: 0;
+  }
+  .beat-wing-sticky {
+    position: sticky;
+    top: 66px;
+    height: calc(100vh - 66px);
+    width: 100%;
+    padding: 42px 36px 42px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between;
+  }
+
+  .title-xl {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(46px, 5.5vw, 80px);
+    line-height: 1.04;
+    letter-spacing: -0.024em;
+    color: var(--ink);
+    max-width: 17ch;
+  }
+  .title-xl em { font-style: italic; color: var(--ink-2); }
+
+  .sub-whisper {
+    margin-top: 20px;
+    font-size: clamp(16px, 1.45vw, 20px);
+    color: var(--ink-2);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    min-height: 1.4em;
+  }
+
+  .eyebrow-quiet {
+    font-family: var(--font-mono);
+    font-size: 11px; letter-spacing: 0.11em; text-transform: uppercase;
+    color: var(--ink-3); margin-bottom: 22px;
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  .eyebrow-quiet::before { content: ""; width: 16px; height: 1px; background: var(--orange); }
+
+  .reveal {
+    opacity: 0; transform: translateY(22px);
+    transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  .scroll-cue {
+    margin-top: 52px;
+    display: inline-flex; flex-direction: column; align-items: center; gap: 12px;
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-3);
+  }
+  .scroll-cue .bar {
+    width: 1px; height: 42px; background: var(--line-strong);
+    position: relative; overflow: hidden;
+  }
+  .scroll-cue .bar::after {
+    content: ""; position: absolute; left: 0; top: -14px;
+    width: 1px; height: 14px; background: var(--orange);
+    animation: drop 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  @keyframes drop {
+    0% { top: -14px; opacity: 0; }
+    25% { opacity: 1; }
+    85% { top: 42px; opacity: 1; }
+    100% { top: 42px; opacity: 0; }
+  }
+  .hero-fade { opacity: 0; transform: translateY(14px); animation: hero-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards; }
+  @keyframes hero-rise { to { opacity: 1; transform: translateY(0); } }
+
+  #wing-verdict {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 10px 22px; border-radius: 999px;
+    background: rgba(254, 253, 251, 0.80);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(20, 19, 17, 0.10);
+    font-family: var(--font-serif); font-style: italic; font-size: 22px; color: var(--ink);
+    box-shadow: 0 16px 40px rgba(20, 19, 17, 0.05);
+  }
+  #wing-verdict .wv-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--select); transition: background 0.35s ease; }
+  #wing-verdict.clear .wv-dot { background: var(--orange); }
+
+  /* Connected nodes strip */
+  .unity-strip {
+    margin-top: 48px; width: min(920px, 94vw); position: relative;
+    padding: 36px 28px 46px; border-radius: 12px;
+    background: rgba(254, 253, 251, 0.64);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(20, 19, 17, 0.10);
+    box-shadow: 0 24px 60px rgba(20, 19, 17, 0.045);
+  }
+  .unity-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; position: relative; z-index: 2; }
+  .unity-item { text-align: center; padding: 10px; }
+  .unity-item .u-num { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); margin-bottom: 10px; display: block; }
+  .unity-item h3 { font-family: var(--font-serif); font-size: clamp(24px, 2.5vw, 34px); font-weight: 400; color: var(--ink); }
+  .unity-item .u-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); margin: 22px auto 0; position: relative; z-index: 3; box-shadow: 0 0 0 5px rgba(232, 93, 4, 0.14); }
+  .unity-rail { position: absolute; left: 12.5%; right: 12.5%; bottom: 59px; height: 1.5px; background: rgba(232, 93, 4, 0.22); overflow: hidden; }
+  .unity-rail::after {
+    content: ""; position: absolute; top: 0; left: -32%; width: 32%; height: 100%;
+    background: linear-gradient(90deg, rgba(232,93,4,0), #e85d04, rgba(232,93,4,0));
+    animation: flow-right 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  @keyframes flow-right { 0% { left: -32%; } 100% { left: 100%; } }
+
+  /* Clarity card */
+  .clarity-pill-card {
+    margin-top: 44px; width: min(560px, 92vw);
+    background: rgba(254, 253, 251, 0.72);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(20, 19, 17, 0.11); border-radius: 10px;
+    padding: 28px 34px; box-shadow: 0 24px 60px rgba(20, 19, 17, 0.05);
+  }
+  .cp-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .cp-tail { font-family: var(--font-mono); font-size: 22px; font-weight: 500; letter-spacing: 0.04em; color: var(--ink); }
+  .cp-status { font-family: var(--font-mono); font-size: 11.5px; color: var(--orange); background: var(--orange-soft); padding: 4px 12px; border-radius: 999px; }
+  .cp-grid { margin-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: left; }
+  .cp-cell span { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+  .cp-cell strong { font-family: var(--font-mono); font-size: 16.5px; font-weight: 500; color: var(--ink); }
+
+  /* HITL strip */
+  .hitl-strip {
+    margin-top: 46px; width: min(760px, 92vw);
+    background: rgba(254, 253, 251, 0.72);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(20, 19, 17, 0.11); border-radius: 12px;
+    padding: 30px 36px; box-shadow: 0 24px 60px rgba(20, 19, 17, 0.05);
+  }
+  .hitl-flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1.2fr; align-items: center; gap: 14px; }
+  .hf-step { text-align: left; }
+  .hf-step span { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 5px; }
+  .hf-step strong { font-size: 14.5px; font-weight: 500; color: var(--ink); }
+  .hf-arrow { width: 28px; height: 1px; background: rgba(232, 93, 4, 0.45); position: relative; }
+  .hf-arrow::after { content: ""; position: absolute; right: 0; top: -2.5px; width: 5px; height: 5px; border-top: 1px solid var(--orange); border-right: 1px solid var(--orange); transform: rotate(45deg); }
+  .hf-sign { padding-left: 18px; border-left: 2px solid var(--orange); text-align: left; }
+  .hf-sign .hfs-time { font-family: var(--font-mono); font-size: 20px; font-weight: 500; color: var(--orange); }
+  .hf-sign .hfs-lbl { font-family: var(--font-serif); font-style: italic; font-size: 20px; color: var(--ink); margin-top: 2px; }
+  .pin-dots { display: flex; gap: 6px; margin-top: 10px; }
+  .pin-dots span { width: 7.5px; height: 7.5px; border-radius: 50%; border: 1.5px solid var(--orange); transition: background 0.25s ease; }
+  .pin-dots span.on { background: var(--orange); }
+
+  /* Support pill */
+  .presence-pill {
+    margin-top: 38px; display: inline-flex; align-items: center; gap: 14px;
+    padding: 14px 26px; border-radius: 999px;
+    background: rgba(254, 253, 251, 0.78);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(20, 19, 17, 0.11);
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; color: var(--ink-2);
+    box-shadow: 0 18px 46px rgba(20, 19, 17, 0.05);
+  }
+  .beacon { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); animation: beacon-ring 2.2s ease-out infinite; }
+  @keyframes beacon-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(232, 93, 4, 0.45); }
+    70%  { box-shadow: 0 0 0 12px rgba(232, 93, 4, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(232, 93, 4, 0); }
+  }
+
+  /* Finale */
+  .finale {
+    min-height: 98vh;
+    padding: 340px 32px 58px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end;
+    text-align: center; position: relative;
+  }
+  .rollout-pill {
+    margin-top: 22px; display: inline-flex; align-items: center; gap: 9px;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(254, 253, 251, 0.68);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(232, 93, 4, 0.24);
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-2);
+  }
+  .rollout-pill .r-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+  .doorway {
+    margin-top: 22px; display: inline-flex; align-items: center; gap: 20px;
+    padding: 13px 26px; border-radius: 999px;
+    background: rgba(254, 253, 251, 0.88);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(20, 19, 17, 0.12);
+    box-shadow: 0 20px 50px rgba(20, 19, 17, 0.08);
+  }
+  .doorway a { text-decoration: none; font-size: 14px; font-weight: 500; color: var(--ink-2); transition: color 0.2s; }
+  .doorway a:hover, .doorway a.hot { color: var(--orange); }
+  .doorway .sep { width: 1px; height: 15px; background: var(--line-strong); }
+
+  #replay-flight {
+    margin-top: 20px; background: none; border: none;
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--ink-3); cursor: pointer;
+    opacity: 0; transition: opacity 0.6s ease, color 0.2s ease; pointer-events: none;
+  }
+  #replay-flight.show { opacity: 1; pointer-events: auto; }
+  #replay-flight:hover { color: var(--orange); }
+
+  .site-footer {
+    position: relative; z-index: 10;
+    border-top: 1px solid rgba(20, 19, 17, 0.08);
+    background: rgba(248, 246, 241, 0.62);
+    backdrop-filter: blur(10px); padding: 24px 0;
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.07em; color: var(--ink-3);
+  }
+  .footer-inner { max-width: var(--max-w); margin: 0 auto; padding: 0 36px 0 290px; display: flex; justify-content: space-between; align-items: center; }
+
+  @media (max-width: 900px) {
+    .unity-cols { grid-template-columns: repeat(2, 1fr); }
+    .unity-rail { display: none; }
+    .hitl-flow { grid-template-columns: 1fr; gap: 16px; }
+    .hf-arrow { display: none; }
+    .hf-sign { border-left: none; border-top: 2px solid var(--orange); padding-left: 0; padding-top: 14px; }
+    .footer-inner { padding: 0 36px; flex-direction: column; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="sky-stage" aria-hidden="true">
+  <img id="sky-upper" src="assets/plate-sky.jpg" alt="" />
+  <img id="sky-mountains" src="assets/plate-horizon.jpg" alt="" />
+  <div class="sky-sun-veil"></div>
+</div>
+
+<!-- LIVE 3D WEBGL2 ARCHITECTURAL OUTLINE BELL 412 + 3D FIXED WINGS -->
+<canvas id="gl-canvas" aria-hidden="true"></canvas>
+<!-- 2D OVERLAY: 3D-PROJECTED BOLT GUIDES, BLUE SELECTION MARQUEE, PHYSICS TOW ROPE & RIPPLING BANNER -->
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+<div id="progress-line"></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 40 40" id="nav-mark" aria-hidden="true"></svg>
+      <span>sotro</span>
+    </a>
+    <nav class="nav-right">
+      <a href="#rotorcraft">Rotorcraft</a>
+      <a href="#connected">Connected</a>
+      <a href="#minutes">Minutes</a>
+      <a href="#contact" class="nav-pill">Sign in</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Persistent "What if…" editorial anchor (replaces repeating "What if" in every section!) -->
+<div id="what-if-anchor" aria-hidden="true">
+  <span class="wia-dash"></span>
+  <span class="wia-phrase">What if…</span>
+</div>
+
+<!-- Live 3D Outline Style Comparison Switcher -->
+<div id="style-switcher" role="group" aria-label="3D outline rendering style">
+  <button type="button" data-style="0" class="active">Pure ink</button>
+  <button type="button" data-style="1">Soft drafting</button>
+  <button type="button" data-style="2">Blueprint</button>
+</div>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="beat">
+    <div class="wrap hero-fade" style="display:flex;flex-direction:column;align-items:center;">
+      <div class="eyebrow-quiet">We just thought</div>
+      <h1 class="title-xl">
+        <em style="color:var(--orange);">What if</em> one system<br/>
+        redefined <em>rotorcraft?</em>
+      </h1>
+      <div class="scroll-cue">
+        <span>Scroll</span>
+        <span class="bar"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEAT 1: ROTORCRAFT ONLY — 3D BELL 412 TURNS COUNTERCLOCKWISE & REJECTS 3D FIXED WINGS! -->
+  <section class="beat beat-wing" id="rotorcraft">
+    <div class="beat-wing-sticky">
+      <div class="reveal">
+        <div class="eyebrow-quiet">Rotorcraft first</div>
+        <h2 class="title-xl">
+          Built only<br/>
+          <em>for rotorcraft?</em>
+        </h2>
+      </div>
+      <div id="wing-verdict" class="reveal">
+        <span class="wv-dot"></span>
+        <span id="wing-verdict-text">Fixed-wing logic on a helicopter — that doesn't fly.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEAT 2: CONNECTED NODES -->
+  <section class="beat" id="connected">
+    <div class="wrap" style="display:flex;flex-direction:column;align-items:center;">
+      <div class="reveal">
+        <div class="eyebrow-quiet">Fully connected</div>
+        <h2 class="title-xl">
+          Every node<br/>
+          <em>moved as one?</em>
+        </h2>
+      </div>
+      <div class="unity-strip reveal">
+        <div class="unity-cols">
+          <div class="unity-item"><span class="u-num">01</span><h3>Maintenance</h3><div class="u-dot"></div></div>
+          <div class="unity-item"><span class="u-num">02</span><h3>Inventory</h3><div class="u-dot"></div></div>
+          <div class="unity-item"><span class="u-num">03</span><h3>Procurement</h3><div class="u-dot"></div></div>
+          <div class="unity-item"><span class="u-num">04</span><h3>Operations</h3><div class="u-dot"></div></div>
+        </div>
+        <div class="unity-rail"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEAT 3: MADE FOR HANDS ON THE AIRCRAFT -->
+  <section class="beat" id="floor">
+    <div class="wrap" style="display:flex;flex-direction:column;align-items:center;">
+      <div class="reveal">
+        <div class="eyebrow-quiet">Clarity</div>
+        <h2 class="title-xl">
+          Made for hands<br/>
+          <em>on the aircraft?</em>
+        </h2>
+        <div class="sub-whisper">Nothing on the screen you don't need.</div>
+      </div>
+      <div class="clarity-pill-card reveal">
+        <div class="cp-head">
+          <span class="cp-tail">C-FAHR</span>
+          <span class="cp-status">Airworthy · 41.6 hrs</span>
+        </div>
+        <div class="cp-grid">
+          <div class="cp-cell"><span>Next task</span><strong>100-Hr Insp</strong></div>
+          <div class="cp-cell"><span>Parts</span><strong>Reserved</strong></div>
+          <div class="cp-cell"><span>Status</span><strong>Clear</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEAT 4: DAYS INTO MINUTES -->
+  <section class="beat" id="minutes">
+    <div class="wrap" style="display:flex;flex-direction:column;align-items:center;">
+      <div class="reveal">
+        <div class="eyebrow-quiet">Human in the loop</div>
+        <h2 class="title-xl">
+          Days of work<br/>
+          <em>took minutes?</em>
+        </h2>
+        <div class="sub-whisper">The machine prepares. You sign.</div>
+      </div>
+      <div class="hitl-strip reveal" id="hitl-strip">
+        <div class="hitl-flow">
+          <div class="hf-step"><span>01 · Read</span><strong>Flight log #482</strong></div>
+          <div class="hf-arrow"></div>
+          <div class="hf-step"><span>02 · Check</span><strong>142 AMP rules</strong></div>
+          <div class="hf-arrow"></div>
+          <div class="hf-step"><span>03 · Stage</span><strong>Parts reserved</strong></div>
+          <div class="hf-arrow"></div>
+          <div class="hf-sign">
+            <div class="hfs-time">02:14</div>
+            <div class="hfs-lbl">Ready to sign</div>
+            <div class="pin-dots" id="hitl-pins">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEAT 5: SUPPORT -->
+  <section class="beat" id="support">
+    <div class="wrap" style="display:flex;flex-direction:column;align-items:center;">
+      <div class="reveal">
+        <div class="eyebrow-quiet">Direct support</div>
+        <h2 class="title-xl">
+          Support answered<br/>
+          <em>in minutes?</em>
+        </h2>
+        <div class="sub-whisper">Direct to the people who built it.</div>
+      </div>
+      <div class="presence-pill reveal">
+        <span class="beacon"></span>
+        <span>DIRECT TO THE ENGINEERS · STANDING BESIDE YOUR CREW</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINALE -->
+  <section class="finale" id="contact">
+    <div class="reveal" style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;">
+      <h2 class="title-xl">
+        Clear as<br/>
+        <em>the sky.</em>
+      </h2>
+      <div class="rollout-pill">
+        <span class="r-dot"></span>
+        <span>Now in invite-only rollout</span>
+      </div>
+      <div class="doorway">
+        <strong style="font-size:17px;letter-spacing:-0.02em;">sotro</strong>
+        <span class="sep"></span>
+        <a href="mailto:hello@sotro.com" class="hot">Request an invite</a>
+        <span class="sep"></span>
+        <a href="#top">Sign in</a>
+      </div>
+      <button id="replay-flight" type="button">↻ Replay flight</button>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>SOTRO AVIATION · BUILT FOR ROTORCRAFT</span>
+    <span>NOW IN INVITE-ONLY ROLLOUT</span>
+  </div>
+</footer>
+
+<script>
+/* ============================================================================
+   1. SOTRO BRAND MARK + TWO-LAYER BANNER ASSETS
+   ============================================================================ */
+function drawSotroEmblem(ctx, cx, cy, R) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  const rays = 64;
+  for (let i = 0; i < rays; i++) {
+    const base = (i / rays) * Math.PI * 2;
+    ctx.strokeStyle = 'rgba(232, 93, 4, 0.40)';
+    ctx.lineWidth = Math.max(0.75, R * 0.014);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(base) * R, Math.sin(base) * R); ctx.stroke();
+
+    const deg = ((base * 180 / Math.PI) % 360 + 360) % 360;
+    let wing = 0;
+    if (deg >= 332 || deg <= 26) wing = 0.35 + 0.62 * Math.sin(((deg >= 332 ? deg - 332 : deg + 28) / 56) * Math.PI);
+    else if (deg >= 165 && deg <= 228) wing = 0.28 + 0.56 * Math.sin(((deg - 165) / 63) * Math.PI);
+    else if (deg > 26 && deg < 165) wing = 0.14 + 0.08 * Math.abs(Math.cos(base));
+    else wing = 0.16 + 0.10 * Math.sin(((deg - 228) / 104) * Math.PI);
+    if (wing > 0.12) {
+      ctx.strokeStyle = '#e85d04';
+      ctx.lineWidth = (1.1 + wing * 2.2) * (R / 50);
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(base) * R * wing, Math.sin(base) * R * wing); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+(function initNavMark() {
+  const nav = document.getElementById('nav-mark');
+  let out = '';
+  for (let i = 0; i < 32; i++) {
+    const a = (i / 32) * Math.PI * 2, deg = (i / 32) * 360;
+    const w = (deg >= 330 || deg <= 28) ? 0.92 : (deg >= 168 && deg <= 228) ? 0.86 : 0.25;
+    out += `<line x1="20" y1="20" x2="${(20+Math.cos(a)*17).toFixed(1)}" y2="${(20+Math.sin(a)*17).toFixed(1)}" stroke="#e85d04" stroke-opacity="0.38" stroke-width="0.65"/>`;
+    if (w > 0.5) out += `<line x1="20" y1="20" x2="${(20+Math.cos(a)*17*w).toFixed(1)}" y2="${(20+Math.sin(a)*17*w).toFixed(1)}" stroke="#e85d04" stroke-width="1.6" stroke-linecap="round"/>`;
+  }
+  nav.innerHTML = out;
+})();
+
+let bannerClothCanvas = null, bannerLogoCanvas = null;
+(function buildBannerLayers() {
+  const bw = 520, bh = 164;
+  const c1 = document.createElement('canvas'); c1.width = bw; c1.height = bh;
+  const g1 = c1.getContext('2d');
+  g1.fillStyle = '#fefdfb'; g1.fillRect(2, 2, bw - 4, bh - 4);
+  g1.strokeStyle = 'rgba(22, 21, 19, 0.40)'; g1.lineWidth = 2; g1.strokeRect(3, 3, bw - 6, bh - 6);
+  g1.strokeStyle = 'rgba(232, 93, 4, 0.22)'; g1.lineWidth = 1; g1.strokeRect(10, 10, bw - 20, bh - 20);
+  g1.fillStyle = 'rgba(22, 21, 19, 0.055)'; g1.fillRect(bw - 20, 4, 16, bh - 8);
+  g1.strokeStyle = 'rgba(22, 21, 19, 0.55)'; g1.lineWidth = 1.6;
+  for (const gy of [24, bh - 24]) { g1.beginPath(); g1.arc(bw - 12, gy, 4.5, 0, Math.PI * 2); g1.stroke(); }
+  bannerClothCanvas = c1;
+
+  const c2 = document.createElement('canvas'); c2.width = bw; c2.height = bh;
+  const g2 = c2.getContext('2d');
+  drawSotroEmblem(g2, 168, bh / 2, 54);
+  g2.fillStyle = '#141311';
+  g2.font = '600 62px "Karla", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+  g2.textBaseline = 'middle';
+  g2.fillText('sotro', 244, bh / 2 + 2);
+  bannerLogoCanvas = c2;
+})();
+
+/* ============================================================================
+   2. WEBGL2 2-PASS ARCHITECTURAL OUTLINE RENDERER (REAL 79K-TRI BELL 412!)
+      Pass 1: MRT G-Buffer (View-Space Normals + 16-bit Linear Depth + Part ID + Shade)
+      Pass 2: Multi-Tap Sobel Normal/Depth/Part-Boundary Contour Ink Shader
+      Supports 3 live styles: 0 = Pure Ink, 1 = Soft Drafting, 2 = Blueprint Ghost
+   ============================================================================ */
+const glCanvas = document.getElementById('gl-canvas');
+const gl = glCanvas.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true });
+const fxCanvas = document.getElementById('fx-canvas');
+const fxCtx = fxCanvas.getContext('2d');
+
+let renderStyle = 0; // 0 = Pure Ink, 1 = Soft Drafting, 2 = Blueprint
+document.querySelectorAll('#style-switcher button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    renderStyle = Number(btn.dataset.style);
+    document.querySelectorAll('#style-switcher button').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+// Matrix 4x4 helpers (column-major WebGL)
+const M4 = {
+  ident: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+  mul: (a, b) => {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      for (let r = 0; r < 4; r++) {
+        o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+      }
+    }
+    return o;
+  },
+  persp: (fovY, aspect, near, far) => {
+    const f = 1 / Math.tan(fovY * 0.5), nf = 1 / (near - far);
+    return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+  },
+  lookAt: (eye, target, up) => {
+    const sub = (a,b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+    const norm = v => { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
+    const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const z = norm(sub(eye, target));
+    const x = norm(cross(up, z));
+    const y = cross(z, x);
+    return new Float32Array([
+      x[0], y[0], z[0], 0,
+      x[1], y[1], z[1], 0,
+      x[2], y[2], z[2], 0,
+      -dot(x,eye), -dot(y,eye), -dot(z,eye), 1
+    ]);
+  },
+  translate: (x,y,z) => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]),
+  scale: (x,y,z) => new Float32Array([x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1]),
+  rotX: a => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); },
+  rotY: a => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); },
+  rotZ: a => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); },
+  projectToScreen: (mvp, p, W, H) => {
+    const x=p[0], y=p[1], z=p[2];
+    const cx = mvp[0]*x + mvp[4]*y + mvp[8]*z + mvp[12];
+    const cy = mvp[1]*x + mvp[5]*y + mvp[9]*z + mvp[13];
+    const cw = mvp[3]*x + mvp[7]*y + mvp[11]*z + mvp[15];
+    if (Math.abs(cw) < 1e-6) return [-9999, -9999];
+    return [(cx / cw * 0.5 + 0.5) * W, (-cy / cw * 0.5 + 0.5) * H];
+  }
+};
+
+function compileShader(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error('Shader error:', gl.getShaderInfoLog(s));
+  return s;
+}
+function makeProgram(vs, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error('Link error:', gl.getProgramInfoLog(p));
+  return p;
+}
+
+// PASS 1: G-BUFFER SHADER (View-space normal + 16-bit packed linear depth + soft diffuse + part ID)
+const gbufProg = makeProgram(`#version 300 es
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+uniform mat4 uMV;
+uniform mat4 uProj;
+uniform mat3 uNormMat;
+out vec3 vNormal;
+out float vViewZ;
+void main() {
+  vec4 vp = uMV * vec4(aPos, 1.0);
+  vViewZ = -vp.z;
+  vNormal = normalize(uNormMat * aNorm);
+  gl_Position = uProj * vp;
+}`, `#version 300 es
+precision highp float;
+in vec3 vNormal;
+in float vViewZ;
+uniform float uPartId;
+uniform float uPartAlpha;
+layout(location=0) out vec4 outNorm;
+layout(location=1) out vec4 outDepth;
+void main() {
+  vec3 N = normalize(vNormal);
+  // Flip normal cleanly if back-facing (handles thin rotor blades & wing panels!)
+  if (!gl_FrontFacing) N = -N;
+  outNorm = vec4(N * 0.5 + 0.5, uPartAlpha);
+
+  // Pack linear depth [0.5 .. 22.0] into 16 bits (R high, G low) for razor-sharp silhouette edge detection
+  float d = clamp((vViewZ - 0.5) / 21.5, 0.0, 1.0);
+  float d255 = d * 255.0;
+  float hi = floor(d255) / 255.0;
+  float lo = fract(d255);
+
+  // Soft studio daylight hemisphere shading for Style 1 ("Soft drafting")
+  vec3 L = normalize(vec3(0.45, 0.78, 0.48));
+  float shade = clamp(0.42 + 0.58 * (0.5 + 0.5 * dot(N, L)), 0.0, 1.0);
+  outDepth = vec4(hi, lo, shade, uPartId);
+}`);
+
+// PASS 2: ARCHITECTURAL PEN-AND-INK SOBEL COMPOSITE SHADER
+const outlineProg = makeProgram(`#version 300 es
+const vec2 POS[3] = vec2[](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+out vec2 vUV;
+void main() {
+  vec2 p = POS[gl_VertexID];
+  vUV = p * 0.5 + 0.5;
+  gl_Position = vec4(p, 0.0, 1.0);
+}`, `#version 300 es
+precision highp float;
+in vec2 vUV;
+uniform sampler2D uNormTex;
+uniform sampler2D uDepthTex;
+uniform vec2 uTexel;
+uniform float uGlobalAlpha;
+uniform int uStyle; // 0 = Pure Ink, 1 = Soft Drafting, 2 = Blueprint
+out vec4 fragColor;
+
+float readDepth(vec2 uv) {
+  vec4 t = texture(uDepthTex, uv);
+  return t.r + t.g / 255.0;
+}
+
+void main() {
+  vec4 cN = texture(uNormTex, vUV);
+  vec4 cD = texture(uDepthTex, vUV);
+  float centerMask = cN.a;
+
+  // 3x3 cross & diagonal neighborhood for razor-sharp, smooth anti-aliased architectural pen contours!
+  vec2 o1 = vec2(uTexel.x, 0.0);
+  vec2 o2 = vec2(0.0, uTexel.y);
+  vec2 o3 = vec2(uTexel.x, uTexel.y);
+  vec2 o4 = vec2(uTexel.x, -uTexel.y);
+
+  vec4 nL = texture(uNormTex, vUV - o1), nR = texture(uNormTex, vUV + o1);
+  vec4 nD = texture(uNormTex, vUV - o2), nU = texture(uNormTex, vUV + o2);
+  vec4 nTL = texture(uNormTex, vUV - o3), nBR = texture(uNormTex, vUV + o3);
+  vec4 nTR = texture(uNormTex, vUV + o4), nBL = texture(uNormTex, vUV - o4);
+
+  // Max alpha in 3x3 neighborhood so outer silhouettes draw crisply even 1px outside the mesh!
+  float maxMask = max(centerMask, max(max(nL.a, nR.a), max(nD.a, nU.a)));
+  if (maxMask < 0.01) discard;
+
+  // 1) Normal discontinuity (creases, window frames, turbine cowling, panel seams, rotor blade edges)
+  vec3 gNx = (nR.rgb - nL.rgb) * 2.0 + (nBR.rgb - nTL.rgb) + (nTR.rgb - nBL.rgb);
+  vec3 gNy = (nU.rgb - nD.rgb) * 2.0 + (nTR.rgb - nBL.rgb) - (nBR.rgb - nTL.rgb);
+  float normEdge = sqrt(dot(gNx, gNx) + dot(gNy, gNy)) * 0.42;
+
+  // 2) Linear depth silhouette edge (smooth curved nose, round skids, sweeping tail boom!)
+  float dL = readDepth(vUV - o1), dR = readDepth(vUV + o1);
+  float dD = readDepth(vUV - o2), dU = readDepth(vUV + o2);
+  float dTL = readDepth(vUV - o3), dBR = readDepth(vUV + o3);
+  float dTR = readDepth(vUV + o4), dBL = readDepth(vUV - o4);
+  float gDx = (dR - dL) * 2.0 + (dBR - dTL) + (dTR - dBL);
+  float gDy = (dU - dD) * 2.0 + (dTR - dBL) - (dBR - dTL);
+  float depthEdge = sqrt(gDx * gDx + gDy * gDy) * 32.0;
+
+  // 3) Silhouette edge against empty sky + Part-ID boundary edge (clean crisp seam between skids/fuselage/wing!)
+  float maskEdge = (abs(nR.a - nL.a) + abs(nU.a - nD.a)) * 1.1;
+  float idL = texture(uDepthTex, vUV - o1).a, idR = texture(uDepthTex, vUV + o1).a;
+  float idD = texture(uDepthTex, vUV - o2).a, idU = texture(uDepthTex, vUV + o2).a;
+  float partEdge = step(0.03, max(abs(idR - idL), abs(idU - idD))) * 0.9;
+
+  float rawEdge = max(max(normEdge, depthEdge), max(maskEdge, partEdge));
+  float ink = smoothstep(0.22, 0.72, rawEdge);
+
+  // Subtle smoked tint exclusively on cockpit glass (uPartId == 0.18) so windows read cleanly!
+  float isGlass = 1.0 - step(0.025, abs(cD.a - 0.18));
+
+  // Architectural ink & fill colors
+  vec3 inkCol = vec3(0.095, 0.090, 0.082);
+  vec3 paperCol = mix(vec3(0.972, 0.965, 0.945), vec3(0.885, 0.875, 0.855), isGlass * 0.55);
+
+  float outAlpha = 0.0;
+  vec3 outCol = paperCol;
+
+  if (uStyle == 0) {
+    // 01 PURE INK: clean opaque sunlit-alabaster occlusion + crisp fine graphite outlines!
+    float fillA = centerMask * 0.72 * min(1.0, uGlobalAlpha * 2.2);
+    float inkA  = ink * maxMask * uGlobalAlpha * 1.18;
+    outAlpha = clamp(max(fillA, inkA), 0.0, 1.0);
+    outCol = mix(paperCol, inkCol, clamp(ink * 0.94, 0.0, 1.0));
+  } else if (uStyle == 1) {
+    // 02 SOFT DRAFTING: warm architectural graphite tone shading + crisp ink outlines!
+    float sh = pow(cD.b, 1.35);
+    vec3 shadedPaper = mix(vec3(0.68, 0.65, 0.60), vec3(0.985, 0.978, 0.962), sh);
+    shadedPaper = mix(shadedPaper, vec3(0.55, 0.54, 0.52), isGlass * 0.32);
+    float fillA = centerMask * 0.92 * min(1.0, uGlobalAlpha * 2.5);
+    float inkA  = ink * maxMask * uGlobalAlpha * 1.28;
+    outAlpha = clamp(max(fillA, inkA), 0.0, 1.0);
+    outCol = mix(shadedPaper, inkCol, clamp(ink * 0.96, 0.0, 1.0));
+  } else {
+    // 03 BLUEPRINT: authentic Prussian drafting-blue transparent technical lines over sunlit sky!
+    vec3 bpInk = vec3(0.11, 0.24, 0.46);
+    vec3 bpWash = vec3(0.84, 0.90, 0.97);
+    float fillA = centerMask * 0.24 * min(1.0, uGlobalAlpha * 1.8);
+    float inkA  = ink * maxMask * uGlobalAlpha * 1.32;
+    outAlpha = clamp(max(fillA, inkA), 0.0, 1.0);
+    outCol = mix(bpWash, bpInk, clamp(ink * 0.96, 0.0, 1.0));
+  }
+
+  // Output premultiplied alpha for seamless blending over the sunlit sky!
+  fragColor = vec4(outCol * outAlpha, outAlpha);
+}`);
+
+// FBO Management
+let fbo = null, normTex = null, depthTex = null, depthRb = null;
+let fbW = 1, fbH = 1;
+const quadVAO = gl.createVertexArray();
+
+function setupFBO(w, h) {
+  fbW = Math.max(1, w); fbH = Math.max(1, h);
+  if (fbo) { gl.deleteFramebuffer(fbo); gl.deleteTexture(normTex); gl.deleteTexture(depthTex); gl.deleteRenderbuffer(depthRb); }
+
+  const makeTex = () => {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, fbW, fbH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  };
+  normTex = makeTex();
+  depthTex = makeTex();
+
+  depthRb = gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER, depthRb);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, fbW, fbH);
+
+  fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, normTex, 0);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, depthTex, 0);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depthRb);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+
+function resizeAll() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth, h = window.innerHeight;
+  glCanvas.width = Math.floor(w * dpr);
+  glCanvas.height = Math.floor(h * dpr);
+  setupFBO(glCanvas.width, glCanvas.height);
+
+  fxCanvas.width = Math.floor(w * dpr);
+  fxCanvas.height = Math.floor(h * dpr);
+  fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeAll);
+resizeAll();
+
+/* ============================================================================
+   3. LOAD PACKED REAL BELL 412 3D SUB-ASSEMBLIES + 3D SWEPT FIXED WING
+   ============================================================================ */
+let modelReady = false;
+let pivots = null;
+const meshes = {};
+
+// Assembly sequence for the 7 real Bell 412 sub-assemblies:
+// Fuselage + Skids materialize into Beat 1 so the 3D Bell 412 is unmistakably a helicopter
+// right as it yaws counterclockwise ~35 deg and rejects the 3D swept fixed-wing airplane wings!
+const PART_SCHEDULE = [
+  { key: 'fuselage',  id: 0.12, appear: 0.035, start: 0.055, end: 0.135, fromPos: [ 0.70,  0.18,  0.25], fromRot: [ 0.05, -0.25, -0.06] },
+  { key: 'glass',     id: 0.18, appear: 0.035, start: 0.055, end: 0.135, fromPos: [ 0.70,  0.18,  0.25], fromRot: [ 0.05, -0.25, -0.06] },
+  { key: 'skids',     id: 0.24, appear: 0.055, start: 0.075, end: 0.155, fromPos: [ 0.15, -0.85,  0.10], fromRot: [-0.08,  0.15,  0.08] },
+  { key: 'turbine',   id: 0.36, appear: 0.300, start: 0.330, end: 0.455, fromPos: [-0.25,  0.90, -0.15], fromRot: [ 0.10, -0.20, -0.08] },
+  { key: 'tailboom',  id: 0.48, appear: 0.435, start: 0.465, end: 0.590, fromPos: [-1.35,  0.12, -0.20], fromRot: [-0.05,  0.22,  0.07] },
+  { key: 'tailfin',   id: 0.60, appear: 0.565, start: 0.595, end: 0.715, fromPos: [-1.15,  0.72, -0.18], fromRot: [ 0.08, -0.25, -0.12] },
+  { key: 'tailrotor', id: 0.72, appear: 0.600, start: 0.630, end: 0.740, fromPos: [-1.05,  0.55,  0.55], fromRot: [ 0.12,  0.30,  0.15], isTailRotor: true },
+  { key: 'mainrotor', id: 0.84, appear: 0.710, start: 0.740, end: 0.850, fromPos: [ 0.05,  1.15,  0.00], fromRot: [ 0.06,  0.40, -0.04], isMainRotor: true }
+];
+
+async function loadBell412() {
+  const [meta, buf] = await Promise.all([
+    fetch('assets/bell412.json').then(r => r.json()),
+    fetch('assets/bell412.bin').then(r => r.arrayBuffer())
+  ]);
+  pivots = meta.pivots;
+
+  for (const [name, info] of Object.entries(meta.parts)) {
+    const pos = new Float32Array(buf, info.posOff, info.posLen / 4);
+    const nrm = new Float32Array(buf, info.nrmOff, info.nrmLen / 4);
+    const idx = new Uint32Array(buf, info.idxOff, info.idxLen / 4);
+
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const pb = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, pb);
+    gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+    const nb = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, nb);
+    gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+    const ib = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+
+    meshes[name] = { vao, iCount: info.iCount, bbox: info.bbox };
+  }
+  modelReady = true;
+}
+loadBell412();
+
+// Helper: normal matrix (upper-left 3x3 inverse transpose; for pure rigid+uniform scale, upper-left 3x3 normalized works directly!)
+function mat3FromMat4(m) {
+  return new Float32Array([m[0],m[1],m[2], m[4],m[5],m[6], m[8],m[9],m[10]]);
+}
+
+// Helper: Crisp blue selection marquee (The Last Boring Slide homage) on 2D fx-canvas
+function drawMarquee(ctx, x, y, w, h, alpha, label) {
+  if (alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x, y, w, h);
+
+  ctx.beginPath(); ctx.moveTo(x + w*0.5, y); ctx.lineTo(x + w*0.5, y - 15); ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(x + w*0.5, y - 19, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  const handles = [
+    [x,y],[x+w*0.5,y],[x+w,y],[x,y+h*0.5],[x+w,y+h*0.5],[x,y+h],[x+w*0.5,y+h],[x+w,y+h]
+  ];
+  handles.forEach(([px, py]) => {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(px - 3.5, py - 3.5, 7, 7);
+    ctx.strokeRect(px - 3.5, py - 3.5, 7, 7);
+  });
+
+  if (label) {
+    ctx.font = '500 10.5px "IBM Plex Mono", monospace';
+    const tw = ctx.measureText(label).width + 18;
+    const lx = x + w - tw, ly = y - 34;
+    ctx.fillStyle = '#2563eb';
+    ctx.fillRect(lx, ly, tw, 22);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(label, lx + 9, ly + 14.5);
+  }
+  ctx.restore();
+}
+
+/* ============================================================================
+   4. MASTER CHOREOGRAPHY:
+      - Counterclockwise 3D Yaw + 3D Fixed-Wing Side-Bolting Attempt & Rejection
+      - Continuous 6-Stage Bell 412 Assembly + True 3D Spinning 4-Blade & Tail Rotors
+      - Physics-Driven Banner Tug Takeoff:
+          Phase 1: Slack rope attaches from off-screen left
+          Phase 2: Rope whips taut + Bell 412 visibly STRUGGLES (nose dips +11.5 deg,
+                   slight recoil/altitude dip, airframe torque shudder, taut rope vibration!)
+          Phase 3: Breaks banner loose -> smooth 3D banking/yawing turn away right,
+                   delivering rippling Sotro cloth banner dead-center above "Clear as the sky."
+          Phase 4: Cable unhooks right, cloth ripples calm & dissolve -> Sotro logo stays!
+   ============================================================================ */
+const clamp = (v, lo=0, hi=1) => Math.max(lo, Math.min(hi, v));
+const smooth = (a, b, x) => { const t = clamp((x-a)/(b-a)); return t*t*(3-2*t); };
+const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeInOutCubic = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+const revObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.14 });
+document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+const skyUpper = document.getElementById('sky-upper');
+const skyMountains = document.getElementById('sky-mountains');
+const progressLine = document.getElementById('progress-line');
+const hitlStrip = document.getElementById('hitl-strip');
+const hitlPins = Array.from(document.querySelectorAll('#hitl-pins span'));
+const wingVerdict = document.getElementById('wing-verdict');
+const wingVerdictText = document.getElementById('wing-verdict-text');
+const whatIfAnchor = document.getElementById('what-if-anchor');
+const replayBtn = document.getElementById('replay-flight');
+
+let curP = 0, targetP = 0;
+let takeoffStart = null, takeoffCompleted = false;
+let lastTime = performance.now();
+let mainAngle = 0, tailAngle = 0;
+
+function onScroll() {
+  const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  targetP = clamp(window.scrollY / maxS);
+  if (targetP < 0.84 && takeoffStart !== null) {
+    takeoffStart = null;
+    takeoffCompleted = false;
+    replayBtn.classList.remove('show');
+  }
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+replayBtn.addEventListener('click', () => {
+  takeoffStart = performance.now() + 100;
+  takeoffCompleted = false;
+  replayBtn.classList.remove('show');
+});
+
+function render(now) {
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
+  lastTime = now;
+
+  curP += (targetP - curP) * 0.14;
+  const p = curP;
+  const W = window.innerWidth, H = window.innerHeight;
+  progressLine.style.width = (p * 100).toFixed(2) + '%';
+
+  // 1. Continuous alpine sky & rising mountain peaks
+  skyUpper.style.transform = `translate3d(0, ${(-p * 32).toFixed(1)}px, 0) scale(${(1.04 - p * 0.03).toFixed(4)})`;
+  const mtnAlpha = 0.14 + smooth(0.48, 0.96, p) * 0.80;
+  skyMountains.style.opacity = mtnAlpha.toFixed(3);
+  skyMountains.style.transform = `translate3d(0, ${((1 - p) * 54).toFixed(1)}px, 0) scale(${(1.06 - p * 0.05).toFixed(4)})`;
+
+  // 2. Persistent "What if…" anchor stays calmly visible through Beats 1–5, then fades cleanly into "Clear as the sky."
+  whatIfAnchor.classList.toggle('visible', p > 0.075 && p < 0.875);
+
+  // 2b. Beat 1 dynamic whisper synced to wing bolt-rejection
+  if (p < 0.232) {
+    wingVerdict.classList.remove('clear');
+    wingVerdictText.textContent = "Fixed-wing logic on a helicopter — that doesn't fly.";
+  } else {
+    wingVerdict.classList.add('clear');
+    wingVerdictText.textContent = "Built for rotorcraft. From the first line.";
+  }
+
+  // 3. HITL PIN dots
+  const hr = hitlStrip.getBoundingClientRect();
+  const hProg = clamp((H * 0.82 - hr.top) / (H * 0.52));
+  const pinN = Math.floor(hProg * 6.3);
+  hitlPins.forEach((dot, i) => dot.classList.toggle('on', i < pinN));
+
+  // 4. Trigger crisp physics takeoff almost immediately on reaching Finale!
+  if (targetP > 0.915 && takeoffStart === null) {
+    takeoffStart = now + 180;
+  }
+
+  fxCtx.clearRect(0, 0, W, H);
+
+  if (modelReady) {
+    const finaleT = smooth(0.84, 0.95, p);
+    const wingBeatT = smooth(0.10, 0.16, p) * (1 - smooth(0.28, 0.35, p));
+
+    // =========================================================================
+    // KINEMATICS: 3D COUNTERCLOCKWISE YAW (BEAT 1) + PHYSICS TUG STRUGGLE & 3D BANK (FINALE)
+    // =========================================================================
+    let rpm = smooth(0.83, 0.92, p) * 0.72;
+    let worldX = 0, worldY = 0, worldZ = 0;
+    let yawY = 0;   // +Y rotation = counterclockwise viewed from above!
+    let pitchZ = 0; // -Z rotation = nose-down forward cyclic pitch (since nose is +X!)
+    let bankX = 0;  // +X rotation = banking right/away into a turn!
+    let heliGlobalFade = 1;
+
+    // Beat 1: Smoothly yaw the real 3D Bell 412 COUNTERCLOCKWISE ~36 deg so its flank aligns in exact 3D perspective with the swept fixed wing!
+    yawY += wingBeatT * 0.62;
+    // Slight subtle pitch-up presentation during wing beat so the cabin side + landing skids look crisp and heroic
+    bankX += wingBeatT * 0.08;
+
+    // Finale physics states (slack attach -> sudden rope snap & struggle -> break loose -> 3D banking climb -> banner settles dead-center!)
+    let stringAttachT = 0;
+    let tension = 0;       // 0 = slack heavy droop, 1 = tight guitar-string tension!
+    let struggleAmt = 0;   // peaks during the heavy pull struggle (0.95s..1.85s)!
+    let deliverT = 0;      // 0..1 banner pull from off-screen left -> exact dead-center!
+    let settleT = 0;       // 0..1 cable release & cloth dissolve -> permanent center logo!
+
+    if (takeoffStart !== null && now >= takeoffStart) {
+      const el = (now - takeoffStart) * 0.001; // seconds since takeoff start
+
+      // Phase 1 (0.00s -> 0.50s): Slack tow rope sweeps in from off-screen left & clasps the Bell 412 belly hook
+      stringAttachT = easeOutCubic(clamp(el / 0.48));
+      rpm = Math.min(1.0, 0.72 + easeOutCubic(clamp(el / 0.40)) * 0.28);
+
+      // Phase 2 (0.50s -> 1.05s): Helicopter starts pulling forward -> slack rope whips taut!
+      const initialPull = easeInOutCubic(clamp((el - 0.46) / 0.50));
+      tension = easeOutCubic(clamp((el - 0.52) / 0.42));
+
+      // Phase 3 (0.92s -> 1.92s): THE STRUGGLE!
+      // Rope snaps tight against heavy off-screen banner -> Bell 412 recoils slightly back, dips altitude slightly,
+      // digs nose aggressively forward (-11.5 deg cyclic!) & shudders with rotor torque before breaking the banner loose!
+      const sIn  = smooth(0.88, 1.15, el);
+      const sOut = 1 - smooth(1.62, 2.05, el);
+      struggleAmt = sIn * sOut;
+      const shudderX = struggleAmt * Math.sin(now * 0.036) * 0.022;
+      const shudderY = struggleAmt * Math.cos(now * 0.044) * 0.016;
+      const recoilX  = -struggleAmt * 0.16;
+      const strainDipY = -struggleAmt * 0.095;
+
+      // Phase 4 (1.75s -> 5.05s): BREAKS FREE! Smooth aerodynamic acceleration + graceful 3D banking yaw away right!
+      const rawDeliver = clamp((el - 1.72) / 3.25);
+      // Slight heavy ramp-up at start as banner accelerates out of rest, then effortless smooth arrival at center!
+      deliverT = rawDeliver < 0.5
+        ? 4 * rawDeliver * rawDeliver * rawDeliver
+        : 1 - Math.pow(-2 * rawDeliver + 2, 3) / 2;
+
+      const hoverLift = easeOutCubic(clamp((el - 0.30) / 0.55)) * 0.14;
+      const extraExit = clamp((el - 4.97) / 0.85) * 1.4;
+
+      // World X travel calibrated so when banner reaches dead-center (deliverT = 1), Bell 412 is 100% off-screen right!
+      const heliWorldTravel = 8.4;
+      worldX = initialPull * 0.28 + recoilX + shudderX + deliverT * heliWorldTravel + extraExit;
+      worldY = hoverLift + strainDipY + shudderY + deliverT * 0.72;
+      worldZ = -deliverT * 1.35; // Gently arcs deeper into the sunlit alpine sky as it turns!
+
+      // Forward cyclic nose-down pitch: gentle pull (-4.5 deg) -> hard dig-in struggle (-11.5 deg!) -> proud climb (-6 deg)
+      pitchZ = -(initialPull * 0.08 + struggleAmt * 0.125 + (1 - struggleAmt) * smooth(1.65, 2.35, el) * 0.045);
+
+      // REAL 3D ROTATION ON TAKEOFF: Bell 412 smoothly yaws counterclockwise (+24 deg) & banks slightly (-11 deg) as it flies away!
+      const turnT = smooth(1.85, 4.45, el);
+      yawY   += turnT * 0.42;
+      bankX  += -turnT * 0.19;
+
+      // RPM surges slightly under heavy tug load!
+      rpm = Math.min(1.28, rpm + struggleAmt * 0.28);
+      heliGlobalFade = 1 - smooth(0.84, 1.0, rawDeliver);
+
+      // Phase 5 (4.82s -> 5.95s): Banner arrives dead-center -> cable detaches -> cloth dissolves -> permanent Sotro logo!
+      settleT = easeInOutCubic(clamp((el - 4.82) / 1.10));
+      if (settleT >= 0.95 && !takeoffCompleted) {
+        takeoffCompleted = true;
+        replayBtn.classList.add('show');
+      }
+    }
+
+    // Advance true 3D rotor rotation angles (4-blade Bell 412 main rotor + rapid 2-blade open tail rotor!)
+    if (rpm > 0.005) {
+      mainAngle += dt * (2.6 + rpm * 19.5);
+      tailAngle += dt * (7.5 + rpm * 48.0);
+    }
+
+    // Camera framing (telephoto 30 deg FOV with generous margin above tail rotor in Finale & below heading in Beat 1!)
+    const aspect = W / Math.max(1, H);
+    const proj = M4.persp(30 * Math.PI / 180, aspect, 0.5, 28.0);
+    const camDist = Math.max(10.0, 11.4 / Math.min(1.25, aspect)) + wingBeatT * 1.15;
+    const camY = 0.22 + wingBeatT * 0.55 - finaleT * 0.08;
+    // Lower aircraft cleanly below Beat 1 headline during wing bolt, and keep generous headroom below navbar in Finale!
+    const lookY = -0.05 + wingBeatT * 0.34 - finaleT * 0.66;
+    const lookX = -0.25;
+    const view = M4.lookAt([lookX, camY, camDist], [lookX, lookY, 0], [0, 1, 0]);
+    const vp = M4.mul(proj, view);
+
+    const idleHoverY = Math.sin(now * 0.0018) * (0.025 + finaleT * 0.035);
+    const heliRoot = M4.mul(
+      M4.translate(worldX, worldY + idleHoverY, worldZ),
+      M4.mul(M4.rotY(yawY), M4.mul(M4.rotZ(pitchZ), M4.rotX(bankX)))
+    );
+
+    // =========================================================================
+    // PASS 1: RENDER REAL 3D BELL 412 + 3D FIXED WINGS INTO NORMAL/DEPTH G-BUFFER
+    // =========================================================================
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.viewport(0, 0, fbW, fbH);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+    gl.useProgram(gbufProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(gbufProg, 'uProj'), false, proj);
+
+    const uMV = gl.getUniformLocation(gbufProg, 'uMV');
+    const uNormMat = gl.getUniformLocation(gbufProg, 'uNormMat');
+    const uPartId = gl.getUniformLocation(gbufProg, 'uPartId');
+    const uPartAlpha = gl.getUniformLocation(gbufProg, 'uPartAlpha');
+
+    function drawMesh3D(mesh, modelMat, partId, alphaVal) {
+      if (!mesh || alphaVal <= 0.01) return;
+      const mv = M4.mul(view, modelMat);
+      gl.uniformMatrix4fv(uMV, false, mv);
+      gl.uniformMatrix3fv(uNormMat, false, mat3FromMat4(mv));
+      gl.uniform1f(uPartId, partId);
+      gl.uniform1f(uPartAlpha, alphaVal);
+      gl.bindVertexArray(mesh.vao);
+      gl.drawElements(gl.TRIANGLES, mesh.iCount, gl.UNSIGNED_INT, 0);
+    }
+
+    // Draw all 7 real Bell 412 sub-assemblies!
+    PART_SCHEDULE.forEach((sp) => {
+      const appearA = smooth(sp.appear, sp.appear + 0.055, p);
+      if (appearA <= 0.01) return;
+      const flyT = easeOutCubic(clamp((p - sp.start) / (sp.end - sp.start)));
+
+      const dx = (1 - flyT) * sp.fromPos[0];
+      const dy = (1 - flyT) * sp.fromPos[1];
+      const dz = (1 - flyT) * sp.fromPos[2];
+      const rx = (1 - flyT) * sp.fromRot[0];
+      const ry = (1 - flyT) * sp.fromRot[1];
+      const rz = (1 - flyT) * sp.fromRot[2];
+
+      let localM = M4.ident();
+      if (sp.isMainRotor && rpm > 0.005) {
+        const pv = pivots.mainrotor;
+        localM = M4.mul(M4.translate(pv[0], pv[1], pv[2]), M4.mul(M4.rotY(mainAngle), M4.translate(-pv[0], -pv[1], -pv[2])));
+      } else if (sp.isTailRotor && rpm > 0.005) {
+        const pv = pivots.tailrotor;
+        localM = M4.mul(M4.translate(pv[0], pv[1], pv[2]), M4.mul(M4.rotZ(tailAngle), M4.translate(-pv[0], -pv[1], -pv[2])));
+      }
+
+      const partM = M4.mul(
+        heliRoot,
+        M4.mul(M4.translate(dx, dy, dz), M4.mul(M4.rotY(ry), M4.mul(M4.rotX(rx), M4.mul(M4.rotZ(rz), localM))))
+      );
+      drawMesh3D(meshes[sp.key], partM, sp.id, appearA);
+    });
+
+    // =========================================================================
+    // BEAT 1: REAL 3D SWEPT FIXED-WING AIRPLANE WING BOLTING ONTO COUNTERCLOCKWISE-TURNED BELL 412!
+    // Mounted in the EXACT same 3D coordinate system (heliRoot) so both share 100% identical perspective!
+    // =========================================================================
+    let wingMarqueeScreen = null;
+    let wingBoltPairs = [];
+    let wingShowMismatch = false;
+    let wingSelAlpha = 0;
+
+    if (p > 0.105 && p < 0.325) {
+      const wingIn  = smooth(0.115, 0.180, p);
+      const wingOut = smooth(0.245, 0.312, p);
+      const wingAlpha = wingIn * (1 - wingOut);
+
+      if (wingAlpha > 0.01) {
+        const approach = 1 - easeOutCubic(wingIn);
+        const rejectE  = easeInOutCubic(wingOut);
+        const bouncePhase = clamp((p - 0.188) / 0.048);
+        const recoil = bouncePhase > 0 && bouncePhase < 1 ? Math.abs(Math.sin(bouncePhase * Math.PI * 2)) * 0.22 : 0;
+
+        // Wing mounts onto the PORT / FAR-LEFT (-Z) flank of the counterclockwise-rotated Bell 412!
+        // Because the Bell 412 rotated counterclockwise (+35 deg), its port (-Z) wing sweeps DRAMATICALLY up-and-left
+        // in exact 3/4 alignment with the helicopter body — AND we also bolt the matching starboard (+Z) wing
+        // onto the camera-facing flank so BOTH fixed wings try to clamp onto the sides of the Bell 412!
+        const wm = pivots.wingMount; // [0.45, -0.022, 0.323]
+        const standOff = 0.14 + approach * 1.35 + recoil + rejectE * 1.95;
+        const liftOffY = rejectE * 1.10;
+        const rejectTilt = rejectE * 0.26;
+
+        // 1) PORT (-Z) WING (sweeping boldly backward-left in exact 3D match with counterclockwise yaw!)
+        const portM = M4.mul(
+          heliRoot,
+          M4.mul(
+            M4.translate(wm[0] - 0.05, wm[1] + 0.04 + liftOffY, -(wm[2] + standOff)),
+            M4.mul(M4.rotX(-rejectTilt), M4.scale(0.95, 0.95, -0.95))
+          )
+        );
+        drawMesh3D(meshes.fixedwing, portM, 0.95, wingAlpha);
+
+        // 2) STARBOARD (+Z) WING (bolting onto the viewer-facing flank!)
+        const stbdM = M4.mul(
+          heliRoot,
+          M4.mul(
+            M4.translate(wm[0] - 0.05, wm[1] + 0.04 + liftOffY, +(wm[2] + standOff)),
+            M4.mul(M4.rotX(rejectTilt), M4.scale(0.95, 0.95, 0.95))
+          )
+        );
+        drawMesh3D(meshes.fixedwing, stbdM, 0.99, wingAlpha);
+
+        // Project 3D bolt-alignment guide points on the viewer-facing (+Z) cabin flank to screen space!
+        const boltFade = wingAlpha * (1 - smooth(0.245, 0.278, p));
+        if (boltFade > 0.02) {
+          wingShowMismatch = p > 0.188 && p < 0.275;
+          const boltOffsets = [
+            [ 0.22,  0.04],
+            [ 0.04,  0.06],
+            [-0.14,  0.04],
+            [-0.32,  0.01]
+          ];
+          const rootMVP = M4.mul(vp, heliRoot);
+          boltOffsets.forEach(([ox, oy]) => {
+            const pHull = M4.projectToScreen(rootMVP, [wm[0] + ox, wm[1] + oy, wm[2] + 0.02], W, H);
+            const pWing = M4.projectToScreen(rootMVP, [wm[0] + ox, wm[1] + oy + liftOffY, wm[2] + standOff], W, H);
+            wingBoltPairs.push({ pHull, pWing, alpha: boltFade });
+          });
+        }
+
+        // Compute tight 2D screen bounding box around BOTH 3D fixed wings for the crisp blue selection marquee!
+        wingSelAlpha = smooth(0.180, 0.205, p) * (1 - smooth(0.275, 0.305, p));
+        if (wingSelAlpha > 0.01) {
+          const bb = meshes.fixedwing.bbox;
+          const corners = [
+            [bb[0],bb[2],bb[4]], [bb[1],bb[2],bb[4]], [bb[0],bb[3],bb[4]], [bb[1],bb[3],bb[4]],
+            [bb[0],bb[2],bb[5]], [bb[1],bb[2],bb[5]], [bb[0],bb[3],bb[5]], [bb[1],bb[3],bb[5]]
+          ];
+          let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+          for (const mat of [portM, stbdM]) {
+            const mvp = M4.mul(vp, mat);
+            for (const c of corners) {
+              const s = M4.projectToScreen(mvp, c, W, H);
+              if (s[0] < minX) minX = s[0]; if (s[0] > maxX) maxX = s[0];
+              if (s[1] < minY) minY = s[1]; if (s[1] > maxY) maxY = s[1];
+            }
+          }
+          wingMarqueeScreen = { x: minX - 10, y: minY - 10, w: (maxX - minX) + 20, h: (maxY - minY) + 20 };
+        }
+      }
+    }
+
+    // =========================================================================
+    // PASS 2: FULL-SCREEN SOBEL ARCHITECTURAL INK COMPOSITE TO SCREEN!
+    // =========================================================================
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    gl.useProgram(outlineProg);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, normTex);
+    gl.uniform1i(gl.getUniformLocation(outlineProg, 'uNormTex'), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, depthTex);
+    gl.uniform1i(gl.getUniformLocation(outlineProg, 'uDepthTex'), 1);
+    gl.uniform2f(gl.getUniformLocation(outlineProg, 'uTexel'), 1.0 / fbW, 1.0 / fbH);
+
+    // Whisper-faded behind scrolling copy, noticeably crisper during Beat 1 wing showcase & Finale alpine takeoff!
+    const globalOutlineA = (0.24 + wingBeatT * 0.24 + smooth(0.84, 0.95, p) * 0.48) * heliGlobalFade;
+    gl.uniform1f(gl.getUniformLocation(outlineProg, 'uGlobalAlpha'), globalOutlineA);
+    gl.uniform1i(gl.getUniformLocation(outlineProg, 'uStyle'), renderStyle);
+
+    gl.bindVertexArray(quadVAO);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // =========================================================================
+    // 2D FX OVERLAY: DATUM CROSSHAIR, 3D-PROJECTED BOLT GUIDES, BLUE MARQUEE,
+    //                PHYSICS TENSION TOW ROPE & RIPPLING SOTRO BANNER -> LOGO!
+    // =========================================================================
+
+    // Whisper-faint architectural datum crosshair on Hero before assembly starts
+    const datumA = (1 - smooth(0.22, 0.45, p)) * 0.08;
+    if (datumA > 0.005) {
+      fxCtx.save();
+      fxCtx.strokeStyle = `rgba(20, 19, 17, ${datumA.toFixed(3)})`;
+      fxCtx.lineWidth = 1;
+      const sc = M4.projectToScreen(vp, [0.3, 0, 0], W, H);
+      fxCtx.beginPath();
+      fxCtx.moveTo(sc[0] - 24, sc[1]); fxCtx.lineTo(sc[0] + 24, sc[1]);
+      fxCtx.moveTo(sc[0], sc[1] - 24); fxCtx.lineTo(sc[0], sc[1] + 24);
+      fxCtx.stroke();
+      fxCtx.restore();
+    }
+
+    // Beat 1: 3D-projected bolt guides + orange mismatch "x" marks + blue selection marquee
+    if (wingBoltPairs.length > 0) {
+      fxCtx.save();
+      wingBoltPairs.forEach(({ pHull, pWing, alpha }) => {
+        fxCtx.setLineDash([4, 3.5]);
+        fxCtx.strokeStyle = wingShowMismatch
+          ? `rgba(37, 99, 235, ${(alpha * 0.80).toFixed(3)})`
+          : `rgba(22, 21, 19, ${(alpha * 0.55).toFixed(3)})`;
+        fxCtx.lineWidth = 1.2;
+        fxCtx.beginPath();
+        fxCtx.moveTo(pWing[0], pWing[1]);
+        fxCtx.lineTo(pHull[0], pHull[1]);
+        fxCtx.stroke();
+        fxCtx.setLineDash([]);
+
+        fxCtx.strokeStyle = wingShowMismatch
+          ? `rgba(232, 93, 4, ${(alpha * 0.92).toFixed(3)})`
+          : `rgba(22, 21, 19, ${(alpha * 0.55).toFixed(3)})`;
+        fxCtx.lineWidth = 1.3;
+        const cr = 3.8;
+        fxCtx.beginPath();
+        if (wingShowMismatch) {
+          fxCtx.moveTo(pHull[0]-cr, pHull[1]-cr); fxCtx.lineTo(pHull[0]+cr, pHull[1]+cr);
+          fxCtx.moveTo(pHull[0]+cr, pHull[1]-cr); fxCtx.lineTo(pHull[0]-cr, pHull[1]+cr);
+        } else {
+          fxCtx.arc(pHull[0], pHull[1], 2.4, 0, Math.PI * 2);
+        }
+        fxCtx.stroke();
+
+        // Drawn bolt midway along the 3D bolt guide
+        const bx = (pWing[0] + pHull[0]) * 0.5, by = (pWing[1] + pHull[1]) * 0.5;
+        fxCtx.fillStyle = `rgba(22, 21, 19, ${(alpha * 0.72).toFixed(3)})`;
+        fxCtx.beginPath(); fxCtx.arc(bx, by, 2.2, 0, Math.PI * 2); fxCtx.fill();
+      });
+      fxCtx.restore();
+    }
+    if (wingMarqueeScreen && wingSelAlpha > 0.01) {
+      const tag = p > 0.222 ? 'REMOVE · FIXED-WING' : 'FIXED-WING';
+      drawMarquee(fxCtx, wingMarqueeScreen.x, wingMarqueeScreen.y, wingMarqueeScreen.w, wingMarqueeScreen.h, wingSelAlpha * 0.88, tag);
+    }
+
+    // FINALE: PHYSICS TENSION TOW ROPE + STRUGGLE VIBRATION + RIPPLING SOTRO BANNER -> PERMANENT CENTER LOGO
+    if (bannerClothCanvas && bannerLogoCanvas && stringAttachT > 0.01 && finaleT > 0.3) {
+      const finVis = smooth(0.84, 0.92, p);
+      // Exact 3D-projected screen position of the real Bell 412's belly tow hook!
+      const hookScreen = M4.projectToScreen(M4.mul(vp, heliRoot), pivots.towHook, W, H);
+      const hookX = hookScreen[0], hookY = hookScreen[1];
+
+      const bannerW = Math.min(340, W * 0.27);
+      const bannerH = bannerW * (164 / 520);
+      const targetCenterX = W * 0.50;
+      const targetCenterY = Math.min(H * 0.34, H - 455);
+
+      const bannerTravel = W * 0.94;
+      const startCenterX = targetCenterX - bannerTravel;
+      const curCenterX = startCenterX + deliverT * bannerTravel;
+      const curCenterY = targetCenterY + (1 - deliverT) * 28;
+      const leadEdgeX = curCenterX + bannerW * 0.5;
+      const topY = curCenterY - bannerH * 0.5;
+      const botY = curCenterY + bannerH * 0.5;
+
+      // 1) PHYSICS TOW ROPE (Heavy slack droop -> sudden taut snap -> guitar-string vibration during struggle -> clean release!)
+      const cableReleaseFade = 1 - smooth(0.0, 0.55, settleT);
+      if (cableReleaseFade > 0.01) {
+        const cableAlpha = cableReleaseFade * finVis;
+        const bridleLen = Math.min(44, bannerW * 0.14);
+        const releaseShiftX = settleT * W * 0.36;
+        const bridleApexX = leadEdgeX + bridleLen + releaseShiftX;
+        const bridleApexY = curCenterY;
+
+        fxCtx.save();
+        if (deliverT <= 0.001) {
+          // Slack line enters from off-screen left, clasps the belly hook, then WHIPS TAUT & VIBRATES during the struggle!
+          const startX = -20;
+          const startY = curCenterY + 26;
+          const endX = startX + (hookX - startX) * stringAttachT;
+          const endY = startY + (hookY - startY) * stringAttachT;
+
+          // Deep catenary droop while slack -> snaps flat (sag ~ 2px) under max tension!
+          const sag = (1 - tension) * 76 + 3;
+          // High-frequency tense guitar-string vibration wave along the rope while helicopter struggles!
+          const vibAmp = struggleAmt * 4.5;
+
+          fxCtx.strokeStyle = struggleAmt > 0.15
+            ? `rgba(22, 21, 19, ${(0.76 * cableAlpha).toFixed(3)})`
+            : `rgba(22, 21, 19, ${(0.55 * cableAlpha).toFixed(3)})`;
+          fxCtx.lineWidth = 1.25 + struggleAmt * 0.45;
+          fxCtx.beginPath();
+          const segs = 28;
+          for (let i = 0; i <= segs; i++) {
+            const u = i / segs;
+            const lx = startX + (endX - startX) * u;
+            const ly = startY + (endY - startY) * u + Math.sin(u * Math.PI) * sag
+                     + Math.sin(u * Math.PI * 5 + now * 0.065) * Math.sin(u * Math.PI) * vibAmp;
+            if (i === 0) fxCtx.moveTo(lx, ly); else fxCtx.lineTo(lx, ly);
+          }
+          fxCtx.stroke();
+
+          // Shackle-snap orange pulse on attach + subtle tension glow pulse at hook during max struggle!
+          if (stringAttachT > 0.85 && tension < 0.2) {
+            const snapP = (stringAttachT - 0.85) / 0.15;
+            fxCtx.strokeStyle = `rgba(232, 93, 4, ${((1 - snapP) * 0.9).toFixed(3)})`;
+            fxCtx.lineWidth = 1.5;
+            fxCtx.beginPath(); fxCtx.arc(hookX, hookY, 4 + snapP * 14, 0, Math.PI * 2); fxCtx.stroke();
+          }
+          if (struggleAmt > 0.25) {
+            fxCtx.strokeStyle = `rgba(232, 93, 4, ${(struggleAmt * 0.55).toFixed(3)})`;
+            fxCtx.lineWidth = 1.2;
+            fxCtx.beginPath();
+            fxCtx.arc(hookX, hookY, 5 + (Math.sin(now * 0.025) * 0.5 + 0.5) * 7, 0, Math.PI * 2);
+            fxCtx.stroke();
+          }
+          fxCtx.fillStyle = `rgba(232, 93, 4, ${(0.92 * cableAlpha).toFixed(3)})`;
+          fxCtx.beginPath(); fxCtx.arc(endX, endY, 2.8, 0, Math.PI * 2); fxCtx.fill();
+        } else {
+          // Full taut catenary cable from banner Y-bridle -> climbing, banking 3D Bell 412 hook!
+          const sag = 6 + (1 - deliverT) * 8 + settleT * 24;
+          fxCtx.strokeStyle = `rgba(22, 21, 19, ${(0.54 * cableAlpha).toFixed(3)})`;
+          fxCtx.lineWidth = 1.2;
+          fxCtx.beginPath();
+          fxCtx.moveTo(bridleApexX, bridleApexY);
+          fxCtx.quadraticCurveTo((bridleApexX + hookX) * 0.5, (bridleApexY + hookY) * 0.5 + sag, hookX, hookY);
+          fxCtx.stroke();
+
+          const sparX = leadEdgeX + releaseShiftX;
+          fxCtx.strokeStyle = `rgba(22, 21, 19, ${(0.46 * cableAlpha).toFixed(3)})`;
+          fxCtx.lineWidth = 1.05;
+          fxCtx.beginPath();
+          fxCtx.moveTo(bridleApexX, bridleApexY); fxCtx.lineTo(sparX, topY + 6);
+          fxCtx.moveTo(bridleApexX, bridleApexY); fxCtx.lineTo(sparX, botY - 6);
+          fxCtx.stroke();
+
+          fxCtx.strokeStyle = `rgba(22, 21, 19, ${(0.72 * cableAlpha).toFixed(3)})`;
+          fxCtx.lineWidth = 2.2;
+          fxCtx.beginPath(); fxCtx.moveTo(sparX, topY); fxCtx.lineTo(sparX, botY); fxCtx.stroke();
+
+          fxCtx.fillStyle = `rgba(232, 93, 4, ${(0.90 * cableAlpha).toFixed(3)})`;
+          fxCtx.beginPath(); fxCtx.arc(sparX, botY + 2, 2.8, 0, Math.PI * 2); fxCtx.fill();
+        }
+        fxCtx.restore();
+      }
+
+      // 2) RIPPLING SOTRO CLOTH BANNER -> CALMS & DISSOLVES INTO PERMANENT CENTER LOGO!
+      if (leadEdgeX > -20) {
+        const slices = 44;
+        const srcW = bannerClothCanvas.width, srcH = bannerClothCanvas.height;
+        const srcSliceW = srcW / slices, dstSliceW = bannerW / slices;
+        const waveAmp = 1 - easeOutCubic(settleT);
+        const clothAlpha = (1 - smooth(0.18, 0.92, settleT)) * 0.95 * finVis;
+        const settledBreathe = settleT > 0.5 ? Math.sin(now * 0.0018) * 2.5 * (settleT - 0.5) * 2 : 0;
+
+        fxCtx.save();
+        for (let i = 0; i < slices; i++) {
+          const u = i / (slices - 1);
+          const wave = Math.sin(u * 8.0 - now * 0.0105) * (u * u * 10.5 + u * 2.4) * waveAmp;
+          const crest = Math.cos(u * 8.0 - now * 0.0105) * u * waveAmp;
+
+          const sx = srcW - (i + 1) * srcSliceW;
+          const dx = leadEdgeX - (i + 1) * dstSliceW;
+          const dy = topY + wave + settledBreathe;
+
+          if (clothAlpha > 0.01) {
+            fxCtx.globalAlpha = clothAlpha;
+            fxCtx.drawImage(bannerClothCanvas, sx, 0, srcSliceW + 0.6, srcH, dx, dy, dstSliceW + 0.7, bannerH);
+            if (Math.abs(crest) > 0.04) {
+              fxCtx.fillStyle = crest > 0
+                ? `rgba(255, 253, 248, ${(crest * 0.14 * clothAlpha).toFixed(3)})`
+                : `rgba(20, 19, 17, ${(-crest * 0.08 * clothAlpha).toFixed(3)})`;
+              fxCtx.fillRect(dx, dy, dstSliceW + 0.7, bannerH);
+            }
+          }
+          fxCtx.globalAlpha = finVis;
+          fxCtx.drawImage(bannerLogoCanvas, sx, 0, srcSliceW + 0.6, srcH, dx, dy, dstSliceW + 0.7, bannerH);
+        }
+        fxCtx.restore();
+      }
+    }
+  }
+
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

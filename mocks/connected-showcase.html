@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sotro — 5 Out-of-the-Box Endless-Loop Concepts (Full-Stage Showcase)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f8f6f1;
+    --ink: #141311;
+    --ink-2: #46423b;
+    --ink-3: #7d776c;
+    --line: rgba(20, 19, 17, 0.10);
+    --orange: #e85d04;
+    --orange-soft: rgba(232, 93, 4, 0.11);
+    --select: #2563eb;
+    --font-serif: "Instrument Serif", Georgia, serif;
+    --font-sans: "Karla", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "IBM Plex Mono", Menlo, monospace;
+  }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* Film grain */
+  body::after {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 90; opacity: 0.024;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Continuous sunlit Sotro alpine sky */
+  #sky {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  }
+  #sky img.upper {
+    position: absolute; inset: -4% 0; width: 100%; height: 108%;
+    object-fit: cover; opacity: 0.94;
+  }
+  #sky img.mtns {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: center bottom; opacity: 0.24;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 45%, rgba(0,0,0,1) 100%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 45%, rgba(0,0,0,1) 100%);
+  }
+  #sky .veil {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 90% 62% at 50% 24%, rgba(255,253,248,0.56) 0%, rgba(248,246,241,0.14) 70%, rgba(248,246,241,0) 100%);
+  }
+
+  /* Full-screen WebGL2 3D canvas + 2D vector/UI canvas */
+  #gl-canvas, #stage-canvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none;
+  }
+  #gl-canvas { z-index: 2; }
+  #stage-canvas { z-index: 3; }
+
+  /* Minimal Sotro Header + top-left What if… anchor (real Slide 2 context!) */
+  .site-header {
+    position: fixed; top: 0; left: 0; right: 0; height: 64px; z-index: 40;
+    background: rgba(248, 246, 241, 0.52);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(20, 19, 17, 0.06);
+  }
+  .header-inner {
+    max-width: 1180px; height: 100%; margin: 0 auto; padding: 0 36px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--ink);
+    font-weight: 600; font-size: 15.5px; letter-spacing: -0.02em;
+  }
+  .brand svg { width: 22px; height: 22px; }
+  .header-meta {
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-3);
+  }
+  .what-if-corner {
+    position: fixed; left: max(36px, calc((100vw - 1180px)*0.5 + 36px)); top: 82px; z-index: 35;
+    display: inline-flex; align-items: center; gap: 10px; pointer-events: none;
+  }
+  .what-if-corner .dash { width: 16px; height: 1px; background: rgba(232,93,4,0.45); }
+  .what-if-corner .txt {
+    font-family: var(--font-serif); font-style: italic; font-size: 28px; color: var(--orange);
+    line-height: 1; letter-spacing: -0.015em;
+  }
+
+  /* Slide 2 Editorial Headline (identical context to mock-08!) */
+  .hero-heading {
+    position: fixed; top: 84px; left: 0; right: 0; z-index: 20;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    pointer-events: none;
+  }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.11em;
+    text-transform: uppercase; color: var(--ink-3); margin-bottom: 12px;
+    display: inline-flex; align-items: center; gap: 9px;
+  }
+  .eyebrow::before { content: ""; width: 15px; height: 1px; background: var(--orange); }
+  .hero-heading h1 {
+    font-family: var(--font-serif); font-weight: 400;
+    font-size: clamp(40px, 4.4vw, 66px); line-height: 1.03; letter-spacing: -0.024em;
+    color: var(--ink);
+  }
+  .hero-heading h1 em { font-style: italic; color: var(--ink-2); }
+
+  /* =====================================================================
+     OPTION 03 DOM LAYER: SINGLE-GLASS TACTILE CASCADE (The Last Boring Slide / Braun UI)
+     ===================================================================== */
+  #opt3-glass-layer {
+    position: fixed;
+    left: 50%; top: 58%;
+    transform: translate(-50%, -50%);
+    width: min(960px, 92vw);
+    z-index: 15;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #opt3-glass-layer.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .glass-slab {
+    position: relative;
+    border-radius: 16px;
+    background: rgba(254, 253, 251, 0.68);
+    backdrop-filter: blur(22px) saturate(1.15);
+    -webkit-backdrop-filter: blur(22px) saturate(1.15);
+    border: 1px solid rgba(20, 19, 17, 0.11);
+    box-shadow:
+      0 32px 72px rgba(20, 19, 17, 0.075),
+      0 2px 6px rgba(20, 19, 17, 0.03),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    overflow: hidden;
+  }
+  .glass-cols-head {
+    display: grid;
+    grid-template-columns: 118px repeat(4, 1fr);
+    border-bottom: 1px solid rgba(20, 19, 17, 0.08);
+    background: rgba(255, 254, 252, 0.48);
+  }
+  .gch-cell {
+    padding: 15px 18px;
+    border-right: 1px solid rgba(20, 19, 17, 0.06);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .gch-cell:last-child { border-right: none; }
+  .gch-cell .g-name {
+    font-family: var(--font-serif); font-size: 21px; font-weight: 400; color: var(--ink);
+  }
+  .gch-cell .g-code {
+    font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.08em; color: var(--ink-3);
+  }
+  .gch-cell.tail-h .g-code { color: var(--orange); }
+
+  .glass-viewport {
+    position: relative;
+    height: 248px;
+    overflow: hidden;
+  }
+  /* Soft vertical fade mask on top & bottom edges of the endlessly rolling flight board */
+  .glass-viewport::before, .glass-viewport::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 34px; z-index: 6; pointer-events: none;
+  }
+  .glass-viewport::before { top: 0; background: linear-gradient(180deg, rgba(253,252,249,0.92), rgba(253,252,249,0)); }
+  .glass-viewport::after  { bottom: 0; background: linear-gradient(0deg, rgba(253,252,249,0.92), rgba(253,252,249,0)); }
+
+  /* Active focal row band across the single pane of glass */
+  .glass-focal-band {
+    position: absolute; left: 0; right: 0; top: 82px; height: 82px; z-index: 1;
+    background: linear-gradient(90deg, rgba(232,93,4,0.03), rgba(255,253,248,0.68) 18%, rgba(255,253,248,0.68) 82%, rgba(232,93,4,0.03));
+    border-top: 1px solid rgba(232, 93, 4, 0.18);
+    border-bottom: 1px solid rgba(232, 93, 4, 0.18);
+    pointer-events: none;
+  }
+  /* Keynote sweeping sheen gliding effortlessly left -> right across the active row */
+  #glass-sweep {
+    position: absolute; top: 82px; height: 82px; width: 220px; z-index: 2; pointer-events: none;
+    background: linear-gradient(90deg, rgba(232,93,4,0), rgba(232,93,4,0.11) 50%, rgba(232,93,4,0));
+    transform: translateX(-240px);
+  }
+  #glass-rows {
+    position: relative; z-index: 3; will-change: transform;
+  }
+  .g-row {
+    display: grid;
+    grid-template-columns: 118px repeat(4, 1fr);
+    height: 82px;
+    border-bottom: 1px solid rgba(20, 19, 17, 0.055);
+  }
+  .g-cell {
+    padding: 0 18px;
+    border-right: 1px solid rgba(20, 19, 17, 0.05);
+    display: flex; flex-direction: column; justify-content: center; gap: 4px;
+    transition: opacity 0.25s ease;
+  }
+  .g-cell:last-child { border-right: none; }
+  .g-tail {
+    font-family: var(--font-mono); font-size: 15px; font-weight: 500; letter-spacing: 0.04em; color: var(--ink);
+  }
+  .g-type {
+    font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.06em; color: var(--ink-3);
+  }
+  .g-val {
+    font-size: 14.5px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .g-sub {
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); letter-spacing: 0.02em;
+  }
+  .g-pip {
+    width: 6px; height: 6px; border-radius: 50%; background: rgba(20,19,17,0.22);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+  .g-cell.lit .g-pip {
+    background: var(--orange);
+    box-shadow: 0 0 0 4px rgba(232,93,4,0.16);
+  }
+  .g-cell.lit .g-sub { color: var(--orange); }
+
+  /* =====================================================================
+     OPTION 05 PLANETARY GEARBOX INTERACTIVE SCROLL-ASSEMBLY SCRUBBER
+     (Lets you test scrolling apart -> meshing into one unified gearbox live!)
+     ===================================================================== */
+  #gear-scrubber {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%);
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(254, 253, 251, 0.84);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(20, 19, 17, 0.11);
+    box-shadow: 0 12px 30px rgba(20, 19, 17, 0.06);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  #gear-scrubber.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #gear-scrubber input[type="range"] {
+    width: 170px;
+    accent-color: var(--orange);
+    cursor: pointer;
+  }
+  #gear-replay {
+    border: none;
+    background: rgba(20,19,17,0.06);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 9.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  #gear-replay:hover { background: var(--orange); color: #fff; }
+
+  /* =====================================================================
+     BOTTOM FLOATING 5-CONCEPT SWITCHER
+     ===================================================================== */
+  #concept-dock {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(254, 253, 251, 0.86);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(20, 19, 17, 0.12);
+    box-shadow: 0 18px 46px rgba(20, 19, 17, 0.09);
+    max-width: 96vw;
+    overflow-x: auto;
+  }
+  #concept-dock button {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    padding: 8px 15px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s, color 0.2s;
+  }
+  #concept-dock button .num {
+    color: var(--orange);
+    margin-right: 6px;
+  }
+  #concept-dock button.active {
+    background: var(--ink);
+    color: #f8f6f1;
+  }
+  #concept-dock button.active .num { color: #ff8a3d; }
+  #concept-dock button:not(.active):hover { color: var(--ink); background: rgba(20,19,17,0.045); }
+</style>
+</head>
+<body>
+
+<div id="sky" aria-hidden="true">
+  <img class="upper" src="assets/plate-sky.jpg" alt="" />
+  <img class="mtns" src="assets/plate-horizon.jpg" alt="" />
+  <div class="veil"></div>
+</div>
+
+<!-- LIVE WEBGL2 (Option 01: Real 3D Bell 412 X-Ray; Option 04: Real 3D Möbius Ribbon) -->
+<canvas id="gl-canvas" aria-hidden="true"></canvas>
+<!-- 2D VECTOR / INSTRUMENT STAGE (Callouts, Option 02 Swiss Avionics, Option 04 3D Labels, Option 05 Planetary Gearbox) -->
+<canvas id="stage-canvas" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 40 40" id="nav-mark" aria-hidden="true"></svg>
+      <span>sotro</span>
+    </a>
+    <div class="header-meta">Slide 2 · Full-Stage Concept Comparison (Keys 1–5)</div>
+  </div>
+</header>
+
+<div class="what-if-corner" aria-hidden="true">
+  <span class="dash"></span>
+  <span class="txt">What if…</span>
+</div>
+
+<div class="hero-heading">
+  <div class="eyebrow">One operating system</div>
+  <h1>One system connected <em>everything?</em></h1>
+</div>
+
+<!-- OPTION 03: SINGLE-GLASS TACTILE CASCADE -->
+<div id="opt3-glass-layer" aria-hidden="true">
+  <div class="glass-slab">
+    <div class="glass-cols-head">
+      <div class="gch-cell tail-h"><span class="g-name">Aircraft</span><span class="g-code">LIVE</span></div>
+      <div class="gch-cell"><span class="g-name">Operations</span><span class="g-code">01</span></div>
+      <div class="gch-cell"><span class="g-name">Maintenance</span><span class="g-code">02</span></div>
+      <div class="gch-cell"><span class="g-name">Inventory</span><span class="g-code">03</span></div>
+      <div class="gch-cell"><span class="g-name">Procurement</span><span class="g-code">04</span></div>
+    </div>
+    <div class="glass-viewport">
+      <div class="glass-focal-band"></div>
+      <div id="glass-sweep"></div>
+      <div id="glass-rows"></div>
+    </div>
+  </div>
+</div>
+
+<!-- OPTION 05: INTERACTIVE SCROLL-ASSEMBLY CONTROL (scroll wheel OR drag slider!) -->
+<div id="gear-scrubber">
+  <span>Scattered</span>
+  <input id="gear-slider" type="range" min="0" max="100" value="100" aria-label="Scroll assembly progress" />
+  <span>Meshed</span>
+  <button id="gear-replay" type="button">Play assembly</button>
+</div>
+
+<!-- 5-OPTION FULL-STAGE SWITCHER -->
+<nav id="concept-dock" role="tablist" aria-label="Connected system concepts">
+  <button type="button" class="active" data-opt="0"><span class="num">01</span>Living 3D Bell 412</button>
+  <button type="button" data-opt="1"><span class="num">02</span>Swiss Avionics</button>
+  <button type="button" data-opt="2"><span class="num">03</span>Single-Glass Cascade</button>
+  <button type="button" data-opt="3"><span class="num">04</span>3D Möbius Surface</button>
+  <button type="button" data-opt="4"><span class="num">05</span>Planetary Gearbox</button>
+</nav>
+
+<script>
+/* ============================================================================
+   NAV MARK
+   ============================================================================ */
+(function initNavMark() {
+  const nav = document.getElementById('nav-mark');
+  let out = '';
+  for (let i = 0; i < 32; i++) {
+    const a = (i / 32) * Math.PI * 2, deg = (i / 32) * 360;
+    const w = (deg >= 330 || deg <= 28) ? 0.92 : (deg >= 168 && deg <= 228) ? 0.86 : 0.25;
+    out += `<line x1="20" y1="20" x2="${(20+Math.cos(a)*17).toFixed(1)}" y2="${(20+Math.sin(a)*17).toFixed(1)}" stroke="#e85d04" stroke-opacity="0.38" stroke-width="0.65"/>`;
+    if (w > 0.5) out += `<line x1="20" y1="20" x2="${(20+Math.cos(a)*17*w).toFixed(1)}" y2="${(20+Math.sin(a)*17*w).toFixed(1)}" stroke="#e85d04" stroke-width="1.6" stroke-linecap="round"/>`;
+  }
+  nav.innerHTML = out;
+})();
+
+/* ============================================================================
+   CONCEPT SWITCHER + OPTION 05 SCROLL-ASSEMBLY INTERACTION
+   ============================================================================ */
+let activeOpt = 0;
+const dockBtns = Array.from(document.querySelectorAll('#concept-dock button'));
+const opt3Layer = document.getElementById('opt3-glass-layer');
+const gearScrubber = document.getElementById('gear-scrubber');
+const gearSlider = document.getElementById('gear-slider');
+const gearReplay = document.getElementById('gear-replay');
+
+// Option 05 scroll-assembly state (0 = scattered independent gears -> 1 = meshed planetary gearbox driving outer ring!)
+let gearTargetAsm = 1.0;
+let gearCurAsm = 1.0;
+let gearAutoPlayStart = null;
+
+function triggerGearAssemblyPlay() {
+  gearTargetAsm = 0.0;
+  gearCurAsm = 0.0;
+  gearSlider.value = '0';
+  gearAutoPlayStart = performance.now() + 260;
+}
+
+function selectOption(idx) {
+  activeOpt = idx;
+  dockBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+  opt3Layer.classList.toggle('show', idx === 2);
+  gearScrubber.classList.toggle('show', idx === 4);
+  if (idx === 4) {
+    // Auto-play the scroll-assembly sequence cleanly once when switching to Option 05!
+    triggerGearAssemblyPlay();
+  }
+}
+
+dockBtns.forEach((b, i) => b.addEventListener('click', () => selectOption(i)));
+window.addEventListener('keydown', (e) => {
+  if (e.key >= '1' && e.key <= '5') selectOption(Number(e.key) - 1);
+});
+
+gearSlider.addEventListener('input', () => {
+  gearAutoPlayStart = null;
+  gearTargetAsm = Number(gearSlider.value) / 100;
+});
+gearReplay.addEventListener('click', triggerGearAssemblyPlay);
+
+// Allow natural mouse-wheel scrolling on Option 05 to assemble / separate the planetary gearbox!
+window.addEventListener('wheel', (e) => {
+  if (activeOpt !== 4) return;
+  gearAutoPlayStart = null;
+  gearTargetAsm = Math.max(0, Math.min(1, gearTargetAsm + e.deltaY * 0.0014));
+  gearSlider.value = String(Math.round(gearTargetAsm * 100));
+}, { passive: true });
+
+/* ============================================================================
+   OPTION 03: SINGLE-GLASS TACTILE CASCADE BUILDER
+   ============================================================================ */
+const FLIGHT_RECORDS = [
+  { tail: 'C-FAHR', type: 'BELL 412',  ops: ['Landed · +1.4h', '41.6 → 43.0 hrs'],   mnt: ['100-Hr Insp', 'Work order opened'],     inv: ['Filter Kit', 'Qty 2 → 1 · Reserved'], prc: ['PO #1042', 'Min-stock restock'] },
+  { tail: 'N412ST', type: 'BELL 412',  ops: ['Flight #489', 'Alpine charter'],        mnt: ['TR Gearbox Check', 'Due in 4.2 hrs'],  inv: ['Seal Ring', 'Allocated · Hangar B'],  prc: ['Vendor Alert', 'Confirmed · 2 days'] },
+  { tail: 'HB-ZTR', type: 'H125 B3e',  ops: ['SAR Sortie', '+2.1 hrs logged'],        mnt: ['Main Rotor Track', 'Signed · Clear'],  inv: ['Blade Bolts', 'Stock 6 · Verified'],  prc: ['No Order', 'Lead time healthy'] },
+  { tail: 'G-SOTO', type: 'H145 D3',   ops: ['Offshore Leg', '+1.8 hrs logged'],      mnt: ['50-Hr Engine Wash', 'Scheduled'],      inv: ['Wash Fluid', 'Reserved · Bay 2'],     prc: ['PO #1048', 'Auto-drafted · Ready'] },
+  { tail: 'C-GMLR', type: 'BELL 407',  ops: ['Heli-Ski Ops', '+3.2 hrs logged'],      mnt: ['Starter Gen Check', 'AMP matched'],    inv: ['Brush Set', 'Qty 1 → 0 · Pulled'],    prc: ['PO #1051', 'Priority dispatch'] }
+];
+
+const glassRowsEl = document.getElementById('glass-rows');
+const glassSweepEl = document.getElementById('glass-sweep');
+// Duplicate records so vertical rolling conveyor is 100% seamless infinite loop!
+const doubledRecords = [...FLIGHT_RECORDS, ...FLIGHT_RECORDS];
+const glassRowNodes = doubledRecords.map((rec) => {
+  const row = document.createElement('div');
+  row.className = 'g-row';
+  row.innerHTML = `
+    <div class="g-cell"><span class="g-tail">${rec.tail}</span><span class="g-type">${rec.type}</span></div>
+    <div class="g-cell" data-col="0"><span class="g-val"><span class="g-pip"></span>${rec.ops[0]}</span><span class="g-sub">${rec.ops[1]}</span></div>
+    <div class="g-cell" data-col="1"><span class="g-val"><span class="g-pip"></span>${rec.mnt[0]}</span><span class="g-sub">${rec.mnt[1]}</span></div>
+    <div class="g-cell" data-col="2"><span class="g-val"><span class="g-pip"></span>${rec.inv[0]}</span><span class="g-sub">${rec.inv[1]}</span></div>
+    <div class="g-cell" data-col="3"><span class="g-val"><span class="g-pip"></span>${rec.prc[0]}</span><span class="g-sub">${rec.prc[1]}</span></div>
+  `;
+  glassRowsEl.appendChild(row);
+  return { row, cells: Array.from(row.querySelectorAll('.g-cell[data-col]')) };
+});
+
+function updateOpt3Glass(t) {
+  // Continuous 3.4s per flight cycle:
+  // 0.00 -> 0.22: silky vertical roll up by 1 row (82px)
+  // 0.20 -> 0.96: Keynote luminous sheen sweeps cleanly left -> right across Operations -> Maintenance -> Inventory -> Procurement!
+  const cycle = 3.4;
+  const totalStep = t / cycle;
+  const baseIdx = Math.floor(totalStep) % FLIGHT_RECORDS.length;
+  const phase = totalStep - Math.floor(totalStep);
+
+  // Smooth cubic step for mechanical split-flap roll (never resets!)
+  const rollT = phase < 0.24 ? (phase / 0.24) : 1.0;
+  const rollEase = rollT < 0.5 ? 4*rollT*rollT*rollT : 1 - Math.pow(-2*rollT + 2, 3) / 2;
+  const yShift = (baseIdx + rollEase) * 82;
+  glassRowsEl.style.transform = `translate3d(0, ${(-yShift).toFixed(2)}px, 0)`;
+
+  // Focal row sits at visual slot index = 1 (top: 82px) -> corresponds to record index (baseIdx + 2) once rolled!
+  const focalRowIdx = (baseIdx + (phase < 0.14 ? 1 : 2)) % doubledRecords.length;
+  const sweepProg = Math.max(0, Math.min(1, (phase - 0.18) / 0.72));
+  const slabW = opt3Layer.getBoundingClientRect().width || 960;
+  const sweepX = -220 + sweepProg * (slabW + 240);
+  glassSweepEl.style.transform = `translate3d(${sweepX.toFixed(1)}px, 0, 0)`;
+  glassSweepEl.style.opacity = (phase > 0.18 && phase < 0.92) ? '1' : '0';
+
+  glassRowNodes.forEach((rn, rIdx) => {
+    const isFocal = (rIdx === focalRowIdx) || (rIdx === focalRowIdx - FLIGHT_RECORDS.length) || (rIdx === focalRowIdx + FLIGHT_RECORDS.length);
+    rn.row.style.opacity = isFocal ? '1' : '0.46';
+    rn.cells.forEach((cell, cIdx) => {
+      const colThresh = 0.06 + cIdx * 0.21;
+      cell.classList.toggle('lit', isFocal && sweepProg >= colThresh);
+    });
+  });
+}
+
+/* ============================================================================
+   WEBGL2 ARCHITECTURAL OUTLINE RENDERER (SHARED BY OPTION 01 & OPTION 04!)
+   Supports live 3D scanning golden shimmer plane (uScanX, uScanAmt) for Option 01!
+   ============================================================================ */
+const glCanvas = document.getElementById('gl-canvas');
+const gl = glCanvas.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true });
+const stCanvas = document.getElementById('stage-canvas');
+const ctx = stCanvas.getContext('2d');
+
+const M4 = {
+  ident: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+  mul: (a, b) => {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++)
+      for (let r = 0; r < 4; r++)
+        o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+    return o;
+  },
+  persp: (fovY, aspect, near, far) => {
+    const f = 1 / Math.tan(fovY * 0.5), nf = 1 / (near - far);
+    return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+  },
+  lookAt: (eye, target, up) => {
+    const sub = (a,b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+    const norm = v => { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
+    const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const z = norm(sub(eye, target)), x = norm(cross(up, z)), y = cross(z, x);
+    return new Float32Array([x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dot(x,eye),-dot(y,eye),-dot(z,eye),1]);
+  },
+  translate: (x,y,z) => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]),
+  rotX: a => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); },
+  rotY: a => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); },
+  rotZ: a => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); },
+  projectToScreen: (mvp, p, W, H) => {
+    const x=p[0], y=p[1], z=p[2];
+    const cx = mvp[0]*x + mvp[4]*y + mvp[8]*z + mvp[12];
+    const cy = mvp[1]*x + mvp[5]*y + mvp[9]*z + mvp[13];
+    const cw = mvp[3]*x + mvp[7]*y + mvp[11]*z + mvp[15];
+    if (Math.abs(cw) < 1e-6) return [-9999, -9999, 0];
+    return [(cx / cw * 0.5 + 0.5) * W, (-cy / cw * 0.5 + 0.5) * H, cw];
+  }
+};
+function mat3FromMat4(m) { return new Float32Array([m[0],m[1],m[2], m[4],m[5],m[6], m[8],m[9],m[10]]); }
+
+function compileShader(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error('Shader:', gl.getShaderInfoLog(s));
+  return s;
+}
+function makeProgram(vs, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error('Link:', gl.getProgramInfoLog(p));
+  return p;
+}
+
+const gbufProg = makeProgram(`#version 300 es
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+uniform mat4 uMV;
+uniform mat4 uProj;
+uniform mat3 uNormMat;
+out vec3 vNormal;
+out float vViewZ;
+out float vLocalX;
+void main() {
+  vec4 vp = uMV * vec4(aPos, 1.0);
+  vViewZ = -vp.z;
+  vLocalX = aPos.x;
+  vNormal = normalize(uNormMat * aNorm);
+  gl_Position = uProj * vp;
+}`, `#version 300 es
+precision highp float;
+in vec3 vNormal;
+in float vViewZ;
+in float vLocalX;
+uniform float uPartId;
+uniform float uScanX;
+uniform float uScanOn;
+layout(location=0) out vec4 outNorm;
+layout(location=1) out vec4 outDepth;
+void main() {
+  vec3 N = normalize(vNormal);
+  if (!gl_FrontFacing) N = -N;
+  // Encode smooth scanning shimmer band inside outNorm.a (0.5..1.0) when uScanOn > 0
+  float scanBand = uScanOn * exp(-pow((vLocalX - uScanX) / 0.52, 2.0));
+  outNorm = vec4(N * 0.5 + 0.5, 0.5 + scanBand * 0.5);
+
+  float d = clamp((vViewZ - 0.5) / 21.5, 0.0, 1.0);
+  float d255 = d * 255.0;
+  float hi = floor(d255) / 255.0;
+  float lo = fract(d255);
+
+  vec3 L = normalize(vec3(0.45, 0.78, 0.48));
+  float shade = clamp(0.42 + 0.58 * (0.5 + 0.5 * dot(N, L)), 0.0, 1.0);
+  outDepth = vec4(hi, lo, shade, uPartId);
+}`);
+
+const outlineProg = makeProgram(`#version 300 es
+const vec2 POS[3] = vec2[](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+out vec2 vUV;
+void main() { vec2 p = POS[gl_VertexID]; vUV = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`,
+`#version 300 es
+precision highp float;
+in vec2 vUV;
+uniform sampler2D uNormTex;
+uniform sampler2D uDepthTex;
+uniform vec2 uTexel;
+uniform float uGlobalAlpha;
+uniform int uMode; // 0 = Bell 412 Architectural X-Ray, 1 = Soft Drafting 3D Möbius
+out vec4 fragColor;
+
+float readDepth(vec2 uv) { vec4 t = texture(uDepthTex, uv); return t.r + t.g / 255.0; }
+float isMesh(vec4 n) { return step(0.1, n.a); }
+
+void main() {
+  vec4 cN = texture(uNormTex, vUV);
+  vec4 cD = texture(uDepthTex, vUV);
+  float centerMask = isMesh(cN);
+
+  vec2 o1 = vec2(uTexel.x, 0.0), o2 = vec2(0.0, uTexel.y);
+  vec2 o3 = vec2(uTexel.x, uTexel.y), o4 = vec2(uTexel.x, -uTexel.y);
+  vec4 nL = texture(uNormTex, vUV - o1), nR = texture(uNormTex, vUV + o1);
+  vec4 nD = texture(uNormTex, vUV - o2), nU = texture(uNormTex, vUV + o2);
+  vec4 nTL = texture(uNormTex, vUV - o3), nBR = texture(uNormTex, vUV + o3);
+  vec4 nTR = texture(uNormTex, vUV + o4), nBL = texture(uNormTex, vUV - o4);
+
+  float maxMask = max(centerMask, max(max(isMesh(nL), isMesh(nR)), max(isMesh(nD), isMesh(nU))));
+  if (maxMask < 0.01) discard;
+
+  vec3 gNx = (nR.rgb - nL.rgb) * 2.0 + (nBR.rgb - nTL.rgb) + (nTR.rgb - nBL.rgb);
+  vec3 gNy = (nU.rgb - nD.rgb) * 2.0 + (nTR.rgb - nBL.rgb) - (nBR.rgb - nTL.rgb);
+  float normEdge = sqrt(dot(gNx, gNx) + dot(gNy, gNy)) * 0.42;
+
+  float dL = readDepth(vUV - o1), dR = readDepth(vUV + o1);
+  float dD = readDepth(vUV - o2), dU = readDepth(vUV + o2);
+  float dTL = readDepth(vUV - o3), dBR = readDepth(vUV + o3);
+  float dTR = readDepth(vUV + o4), dBL = readDepth(vUV - o4);
+  float gDx = (dR - dL) * 2.0 + (dBR - dTL) + (dTR - dBL);
+  float gDy = (dU - dD) * 2.0 + (dTR - dBL) - (dBR - dTL);
+  float depthEdge = sqrt(gDx * gDx + gDy * gDy) * 32.0;
+
+  float maskEdge = (abs(isMesh(nR) - isMesh(nL)) + abs(isMesh(nU) - isMesh(nD))) * 1.1;
+  float idL = texture(uDepthTex, vUV - o1).a, idR = texture(uDepthTex, vUV + o1).a;
+  float idD = texture(uDepthTex, vUV - o2).a, idU = texture(uDepthTex, vUV + o2).a;
+  float partEdge = step(0.03, max(abs(idR - idL), abs(idU - idD))) * 0.9;
+
+  float rawEdge = max(max(normEdge, depthEdge), max(maskEdge, partEdge));
+  float ink = smoothstep(0.22, 0.72, rawEdge);
+  float isGlass = 1.0 - step(0.025, abs(cD.a - 0.18));
+
+  // Unpack golden scan-wave energy (0..1)
+  float scanE = clamp((cN.a - 0.5) * 2.0, 0.0, 1.0);
+
+  vec3 inkCol = mix(vec3(0.095, 0.090, 0.082), vec3(0.88, 0.36, 0.03), scanE * 0.72);
+  vec3 paperCol = mix(vec3(0.975, 0.968, 0.950), vec3(0.885, 0.875, 0.855), isGlass * 0.52);
+
+  if (uMode == 0) {
+    // Bell 412 Living X-Ray: sunlit alabaster fill + warm golden volumetric scan shimmer + ink turning orange inside the scan band!
+    paperCol = mix(paperCol, vec3(0.99, 0.90, 0.80), scanE * 0.42);
+    float fillA = centerMask * (0.76 + scanE * 0.16) * min(1.0, uGlobalAlpha * 2.0);
+    float inkA  = ink * maxMask * (uGlobalAlpha * 1.15 + scanE * 0.35);
+    float outA = clamp(max(fillA, inkA), 0.0, 1.0);
+    vec3 outC = mix(paperCol, inkCol, clamp(ink * 0.95, 0.0, 1.0));
+    fragColor = vec4(outC * outA, outA);
+  } else {
+    // Option 04: Sculptural 3D Architectural Möbius Ribbon (warm sunlit paper tonal shading + razor-crisp graphite/orange edges!)
+    float sh = pow(cD.b, 1.35);
+    vec3 mobPaper = mix(vec3(0.79, 0.76, 0.71), vec3(0.992, 0.986, 0.972), sh);
+    // Subtle sunlit signal-orange sheen along the grazing crease
+    vec3 mobInk = mix(vec3(0.11, 0.10, 0.095), vec3(0.82, 0.34, 0.04), step(0.75, cD.a) * 0.65);
+    float fillA = centerMask * 0.88 * uGlobalAlpha;
+    float inkA  = ink * maxMask * uGlobalAlpha * 1.18;
+    float outA = clamp(max(fillA, inkA), 0.0, 1.0);
+    vec3 outC = mix(mobPaper, mobInk, clamp(ink * 0.94, 0.0, 1.0));
+    fragColor = vec4(outC * outA, outA);
+  }
+}`);
+
+let fbo = null, normTex = null, depthTex = null, depthRb = null, fbW = 1, fbH = 1;
+const quadVAO = gl.createVertexArray();
+function setupFBO(w, h) {
+  fbW = Math.max(1, w); fbH = Math.max(1, h);
+  if (fbo) { gl.deleteFramebuffer(fbo); gl.deleteTexture(normTex); gl.deleteTexture(depthTex); gl.deleteRenderbuffer(depthRb); }
+  const makeTex = () => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, fbW, fbH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  };
+  normTex = makeTex(); depthTex = makeTex();
+  depthRb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, depthRb);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, fbW, fbH);
+  fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, normTex, 0);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, depthTex, 0);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depthRb);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+
+let W = window.innerWidth, H = window.innerHeight;
+function resizeAll() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  glCanvas.width = Math.floor(W * dpr); glCanvas.height = Math.floor(H * dpr);
+  setupFBO(glCanvas.width, glCanvas.height);
+  stCanvas.width = Math.floor(W * dpr); stCanvas.height = Math.floor(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeAll);
+resizeAll();
+
+/* ============================================================================
+   LOAD BELL 412 MESH (OPTION 01) + BUILD REAL 3D THICKENED MÖBIUS RIBBON (OPTION 04)
+   ============================================================================ */
+let bellReady = false, pivots = null;
+const bellMeshes = {};
+async function loadBell412() {
+  const [meta, buf] = await Promise.all([
+    fetch('assets/bell412.json').then(r => r.json()),
+    fetch('assets/bell412.bin').then(r => r.arrayBuffer())
+  ]);
+  pivots = meta.pivots;
+  for (const [name, info] of Object.entries(meta.parts)) {
+    if (name === 'fixedwing') continue;
+    const pos = new Float32Array(buf, info.posOff, info.posLen / 4);
+    const nrm = new Float32Array(buf, info.nrmOff, info.nrmLen / 4);
+    const idx = new Uint32Array(buf, info.idxOff, info.idxLen / 4);
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    bellMeshes[name] = { vao, iCount: info.iCount };
+  }
+  bellReady = true;
+}
+loadBell412();
+
+// Procedural 3D Architectural Thickened Möbius Strip (R = 2.05, width = 0.72, thickness = 0.055)
+function evalMobius(u, v) {
+  const R = 2.08;
+  const halfU = u * 0.5;
+  const cu = Math.cos(u), su = Math.sin(u);
+  const ch = Math.cos(halfU), sh = Math.sin(halfU);
+  const r = R + v * ch;
+  return [r * cu, v * sh, r * su];
+}
+function evalMobiusNormal(u, v) {
+  const e = 0.002;
+  const p = evalMobius(u, v);
+  const pu = evalMobius(u + e, v);
+  const pv = evalMobius(u, v + e);
+  const tu = [pu[0]-p[0], pu[1]-p[1], pu[2]-p[2]];
+  const tv = [pv[0]-p[0], pv[1]-p[1], pv[2]-p[2]];
+  const nx = tu[1]*tv[2] - tu[2]*tv[1];
+  const ny = tu[2]*tv[0] - tu[0]*tv[2];
+  const nz = tu[0]*tv[1] - tu[1]*tv[0];
+  const l = Math.hypot(nx, ny, nz) || 1;
+  return [nx/l, ny/l, nz/l];
+}
+
+const mobiusMesh = (function buildMobius3D() {
+  const NU = 200; // Full 0..4*PI traversal covers BOTH faces smoothly of a thickened Möbius!
+  const NV = 12;
+  const halfW = 0.44;
+  const thick = 0.028;
+  const pos = [], nrm = [], idx = [];
+
+  // Build front & back offset surfaces over u in [0, 4*PI] (a single closed seamless thickened architectural ribbon!)
+  for (let i = 0; i <= NU; i++) {
+    const u = (i / NU) * Math.PI * 4;
+    for (let j = 0; j <= NV; j++) {
+      const v = ((j / NV) * 2 - 1) * halfW;
+      const p = evalMobius(u, v);
+      const n = evalMobiusNormal(u, v);
+      pos.push(p[0] + n[0]*thick, p[1] + n[1]*thick, p[2] + n[2]*thick);
+      nrm.push(n[0], n[1], n[2]);
+    }
+  }
+  const stride = NV + 1;
+  for (let i = 0; i < NU; i++) {
+    for (let j = 0; j < NV; j++) {
+      const a = i * stride + j;
+      const b = (i + 1) * stride + j;
+      const c = (i + 1) * stride + (j + 1);
+      const d = i * stride + (j + 1);
+      idx.push(a, b, c, a, c, d);
+    }
+  }
+  // Stitch crisp architectural beveled rim along outer edge
+  const rimBase = pos.length / 3;
+  for (let i = 0; i <= NU; i++) {
+    const u = (i / NU) * Math.PI * 4;
+    const p = evalMobius(u, halfW);
+    const n = evalMobiusNormal(u, halfW);
+    const pIn = evalMobius(u, halfW - 0.05);
+    let ex = p[0]-pIn[0], ey = p[1]-pIn[1], ez = p[2]-pIn[2];
+    const el = Math.hypot(ex, ey, ez) || 1; ex /= el; ey /= el; ez /= el;
+    pos.push(p[0]+n[0]*thick, p[1]+n[1]*thick, p[2]+n[2]*thick); nrm.push(ex, ey, ez);
+    pos.push(p[0]-n[0]*thick, p[1]-n[1]*thick, p[2]-n[2]*thick); nrm.push(ex, ey, ez);
+  }
+  for (let i = 0; i < NU; i++) {
+    const a = rimBase + i*2, b = rimBase + (i+1)*2;
+    idx.push(a, b, b+1, a, b+1, a+1);
+  }
+
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(nrm), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, iCount: idx.length };
+})();
+
+/* ============================================================================
+   OPTION 01: LIVING 3D BELL 412 X-RAY CALLOUTS
+   ============================================================================ */
+function renderOpt01Bell(t) {
+  if (!bellReady) return;
+  const aspect = W / Math.max(1, H);
+  const proj = M4.persp(29 * Math.PI / 180, aspect, 0.5, 30.0);
+  const camDist = Math.max(9.6, 10.6 / Math.min(1.28, aspect));
+  const view = M4.lookAt([-0.25, 0.28, camDist], [-0.25, 0.34, 0], [0, 1, 0]);
+  const vp = M4.mul(proj, view);
+
+  // Subtle living hover + gentle cinematic 3D presentation yaw breathing
+  const hoverY = Math.sin(t * 1.45) * 0.032;
+  const gentleYaw = Math.sin(t * 0.42) * 0.11;
+  const heliRoot = M4.mul(M4.translate(0, hoverY, 0), M4.rotY(gentleYaw));
+
+  // Smooth continuous sinusoidal golden scan-wave sweeping endlessly nose (+1.75) <-> tail (-2.45)!
+  const scanX = -0.35 + Math.cos(t * 0.85) * 2.15;
+
+  // PASS 1: G-Buffer
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.viewport(0, 0, fbW, fbH);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  gl.useProgram(gbufProg);
+  gl.uniformMatrix4fv(gl.getUniformLocation(gbufProg, 'uProj'), false, proj);
+  gl.uniform1f(gl.getUniformLocation(gbufProg, 'uScanX'), scanX);
+  gl.uniform1f(gl.getUniformLocation(gbufProg, 'uScanOn'), 1.0);
+
+  const uMV = gl.getUniformLocation(gbufProg, 'uMV');
+  const uNormMat = gl.getUniformLocation(gbufProg, 'uNormMat');
+  const uPartId = gl.getUniformLocation(gbufProg, 'uPartId');
+
+  const partIds = { fuselage: 0.12, glass: 0.18, skids: 0.24, turbine: 0.36, tailboom: 0.48, tailfin: 0.60, tailrotor: 0.72, mainrotor: 0.84 };
+  for (const [k, m] of Object.entries(bellMeshes)) {
+    let localM = M4.ident();
+    if (k === 'mainrotor') {
+      const pv = pivots.mainrotor;
+      localM = M4.mul(M4.translate(pv[0], pv[1], pv[2]), M4.mul(M4.rotY(t * 2.8), M4.translate(-pv[0], -pv[1], -pv[2])));
+    } else if (k === 'tailrotor') {
+      const pv = pivots.tailrotor;
+      localM = M4.mul(M4.translate(pv[0], pv[1], pv[2]), M4.mul(M4.rotZ(t * 7.2), M4.translate(-pv[0], -pv[1], -pv[2])));
+    }
+    const mv = M4.mul(view, M4.mul(heliRoot, localM));
+    gl.uniformMatrix4fv(uMV, false, mv);
+    gl.uniformMatrix3fv(uNormMat, false, mat3FromMat4(mv));
+    gl.uniform1f(uPartId, partIds[k] || 0.5);
+    gl.bindVertexArray(m.vao);
+    gl.drawElements(gl.TRIANGLES, m.iCount, gl.UNSIGNED_INT, 0);
+  }
+
+  // PASS 2: Outline + Golden Scan Composite
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(outlineProg);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, normTex);
+  gl.uniform1i(gl.getUniformLocation(outlineProg, 'uNormTex'), 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, depthTex);
+  gl.uniform1i(gl.getUniformLocation(outlineProg, 'uDepthTex'), 1);
+  gl.uniform2f(gl.getUniformLocation(outlineProg, 'uTexel'), 1.0 / fbW, 1.0 / fbH);
+  gl.uniform1f(gl.getUniformLocation(outlineProg, 'uGlobalAlpha'), 0.82);
+  gl.uniform1i(gl.getUniformLocation(outlineProg, 'uMode'), 0);
+  gl.bindVertexArray(quadVAO);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // 2D PRECISION AEROSPACE TECHNICAL CALLOUTS ANCHORED TO REAL 3D BELL 412 ANATOMY!
+  const rootMVP = M4.mul(vp, heliRoot);
+  const zones = [
+    { name: 'Operations',  stat: 'FLT #482 · +1.4 HRS', pt: [ 1.38,  0.02, 0.28], dx:  125, dy: -74, align: 'left' },
+    { name: 'Maintenance', stat: '100-HR INSP · LIVE',  pt: [ 0.35,  0.44, 0.16], dx:  130, dy: -92, align: 'left', primary: true },
+    { name: 'Inventory',   stat: 'KIT RESERVED · BAY 2',pt: [ 0.45, -0.28, 0.32], dx:  120, dy:  96, align: 'left' },
+    { name: 'Procurement', stat: 'PO #1042 · SYNCED',   pt: [-1.52, -0.04, 0.14], dx: -115, dy:  92, align: 'right' }
+  ];
+
+  // Draw crisp continuous golden telemetry spine linking the 4 anchor points inside the aircraft!
+  const projPts = zones.map(z => M4.projectToScreen(rootMVP, z.pt, W, H));
+  ctx.save();
+  ctx.strokeStyle = 'rgba(232, 93, 4, 0.24)';
+  ctx.lineWidth = 1.0;
+  ctx.setLineDash([3, 4]);
+  ctx.beginPath();
+  ctx.moveTo(projPts[0][0], projPts[0][1]);
+  ctx.lineTo(projPts[1][0], projPts[1][1]);
+  ctx.lineTo(projPts[2][0], projPts[2][1]);
+  ctx.lineTo(projPts[3][0], projPts[3][1]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  zones.forEach((z, i) => {
+    const [ax, ay] = projPts[i];
+    const energy = Math.exp(-Math.pow((z.pt[0] - scanX) / 0.72, 2));
+    const ex = ax + z.dx;
+    const ey = ay + z.dy;
+    const elbowX = ax + z.dx * 0.42;
+
+    // Precision aerospace elbow leader line
+    ctx.strokeStyle = energy > 0.22
+      ? `rgba(232, 93, 4, ${(0.35 + energy * 0.55).toFixed(3)})`
+      : 'rgba(20, 19, 17, 0.24)';
+    ctx.lineWidth = 0.95 + energy * 0.45;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(elbowX, ey);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+
+    // Anchor node directly on 3D Bell 412 surface
+    if (energy > 0.15) {
+      ctx.strokeStyle = `rgba(232, 93, 4, ${(energy * 0.45).toFixed(3)})`;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(ax, ay, 5 + energy * 10, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = energy > 0.2 ? '#e85d04' : '#141311';
+    ctx.beginPath(); ctx.arc(ax, ay, 2.8 + energy * 1.4, 0, Math.PI * 2); ctx.fill();
+
+    // Editorial serif label + whisper telemetry readout (floating cleanly in open sky!)
+    const tx = ex + (z.align === 'left' ? 12 : -12);
+    ctx.textAlign = z.align;
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(248, 246, 241, 0.96)';
+    ctx.shadowBlur = 12;
+    ctx.font = `400 ${z.primary ? 32 : 28}px "Instrument Serif", Georgia, serif`;
+    ctx.fillStyle = energy > 0.28 ? '#141311' : '#46423b';
+    ctx.fillText(z.name, tx, ey - 7);
+
+    ctx.font = '500 10px "IBM Plex Mono", monospace';
+    ctx.fillStyle = energy > 0.28 ? '#e85d04' : '#7d776c';
+    ctx.fillText(z.stat, tx, ey + 15);
+    ctx.shadowBlur = 0;
+  });
+  ctx.restore();
+}
+
+/* ============================================================================
+   OPTION 02: EXPOSED SWISS AVIONICS MOVEMENT (INTERLOCKING HOROLOGICAL DIALS)
+   True engraved degree bezels, vernier calipers, counterweighted needles,
+   and mathematically meshed gear ratios centered on Maintenance!
+   ============================================================================ */
+function drawAvionicsDial(cx, cy, R, rot, teethCount, label, isMaster) {
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  // Soft frosted sapphire watch crystal backdrop
+  const bg = ctx.createRadialGradient(-R*0.25, -R*0.25, R*0.1, 0, 0, R);
+  bg.addColorStop(0, 'rgba(255, 254, 250, 0.78)');
+  bg.addColorStop(1, 'rgba(244, 240, 232, 0.44)');
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+
+  // Outer machined escapement rim rotating with exact gear ratio!
+  ctx.save();
+  ctx.rotate(rot);
+
+  // Fine gear serrations around perimeter
+  ctx.strokeStyle = isMaster ? 'rgba(20, 19, 17, 0.44)' : 'rgba(20, 19, 17, 0.30)';
+  ctx.lineWidth = isMaster ? 1.15 : 0.95;
+  ctx.beginPath();
+  const rOut = R + 4.5, rIn = R - 2.5;
+  for (let i = 0; i < teethCount; i++) {
+    const a0 = (i / teethCount) * Math.PI * 2;
+    const step = (Math.PI * 2) / teethCount;
+    const a1 = a0 + step * 0.22;
+    const a2 = a0 + step * 0.48;
+    const a3 = a0 + step * 0.70;
+    if (i === 0) ctx.moveTo(Math.cos(a0)*rIn, Math.sin(a0)*rIn);
+    else ctx.lineTo(Math.cos(a0)*rIn, Math.sin(a0)*rIn);
+    ctx.lineTo(Math.cos(a1)*rOut, Math.sin(a1)*rOut);
+    ctx.lineTo(Math.cos(a2)*rOut, Math.sin(a2)*rOut);
+    ctx.lineTo(Math.cos(a3)*rIn, Math.sin(a3)*rIn);
+  }
+  ctx.closePath();
+  ctx.stroke();
+
+  // Engraved vernier degree tick marks
+  const ticks = isMaster ? 72 : 48;
+  for (let i = 0; i < ticks; i++) {
+    const a = (i / ticks) * Math.PI * 2;
+    const major = i % 6 === 0;
+    const r0 = R - (major ? 14 : 8);
+    const r1 = R - 3.5;
+    ctx.strokeStyle = major ? 'rgba(20, 19, 17, 0.45)' : 'rgba(20, 19, 17, 0.18)';
+    ctx.lineWidth = major ? 1.05 : 0.7;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a)*r0, Math.sin(a)*r0);
+    ctx.lineTo(Math.cos(a)*r1, Math.sin(a)*r1);
+    ctx.stroke();
+  }
+
+  // Exposed Swiss bridge spokes (3 sculpted spokes rotating smoothly!)
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.13)';
+  ctx.lineWidth = 1.1;
+  for (let s = 0; s < 3; s++) {
+    const a = (s / 3) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * (R * 0.34), Math.sin(a) * (R * 0.34));
+    ctx.lineTo(Math.cos(a) * (R - 17), Math.sin(a) * (R - 17));
+    ctx.stroke();
+  }
+
+  // Delicate signal-orange counterweighted avionics indicator needle!
+  ctx.strokeStyle = isMaster ? '#e85d04' : 'rgba(232, 93, 4, 0.78)';
+  ctx.lineWidth = isMaster ? 1.65 : 1.3;
+  ctx.beginPath();
+  ctx.moveTo(-R * 0.18, 0);
+  ctx.lineTo(R - 12, 0);
+  ctx.stroke();
+  ctx.fillStyle = '#e85d04';
+  ctx.beginPath(); ctx.arc(R - 14, 0, 2.3, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Inner concentric engraved hairline ring
+  ctx.strokeStyle = isMaster ? 'rgba(232, 93, 4, 0.32)' : 'rgba(20, 19, 17, 0.14)';
+  ctx.lineWidth = 0.95;
+  ctx.beginPath(); ctx.arc(0, 0, R - 18, 0, Math.PI * 2); ctx.stroke();
+
+  // Crisp stationary central jewel plate carrying upright editorial serif title!
+  const capR = isMaster ? R * 0.50 : R * 0.58;
+  ctx.fillStyle = 'rgba(253, 251, 247, 0.92)';
+  ctx.beginPath(); ctx.arc(0, 0, capR, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = isMaster ? 'rgba(232, 93, 4, 0.42)' : 'rgba(20, 19, 17, 0.14)';
+  ctx.lineWidth = 1.0;
+  ctx.stroke();
+
+  ctx.font = `400 ${isMaster ? 30 : 24}px "Instrument Serif", Georgia, serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#141311';
+  ctx.fillText(label, 0, 1);
+
+  ctx.restore();
+}
+
+function renderOpt02Avionics(t) {
+  const cx = W * 0.5, cy = H * 0.57;
+  const scale = Math.min(W / 1280, H / 820);
+  const Rm = 122 * scale; // Master Maintenance escapement (48 teeth)
+  const Rs = 82 * scale;  // 3 meshed satellite dials (32 teeth each -> exact 48:32 = 1.5x ratio!)
+  const dist = Rm + Rs + 2.5;
+
+  // Delicate architectural movement baseplate arcs tying the entire chronograph together
+  ctx.save();
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.08)';
+  ctx.setLineDash([4, 6]);
+  ctx.lineWidth = 1.0;
+  ctx.beginPath(); ctx.arc(cx, cy, dist, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  const wMaster = 0.24;
+  const rotM = t * wMaster;
+  const ratio = 48 / 32; // Exact tooth mesh ratio!
+
+  const sats = [
+    { name: 'Operations',  ang: -Math.PI * 0.86, phase: 0.08 },
+    { name: 'Inventory',   ang: -Math.PI * 0.14, phase: 0.08 },
+    { name: 'Procurement', ang:  Math.PI * 0.50, phase: 0.04 }
+  ];
+
+  // Draw meshed contact gleams where teeth kiss!
+  sats.forEach(s => {
+    const sx = cx + Math.cos(s.ang) * dist;
+    const sy = cy + Math.sin(s.ang) * dist;
+    const rotS = -rotM * ratio + s.phase;
+    drawAvionicsDial(sx, sy, Rs, rotS, 32, s.name, false);
+
+    // Subtle orange ruby-jewel bearing point at the exact tooth-mesh tangent
+    const mx = cx + Math.cos(s.ang) * (Rm + 1.5);
+    const my = cy + Math.sin(s.ang) * (Rm + 1.5);
+    ctx.fillStyle = 'rgba(232, 93, 4, 0.65)';
+    ctx.beginPath(); ctx.arc(mx, my, 2.5, 0, Math.PI * 2); ctx.fill();
+  });
+
+  drawAvionicsDial(cx, cy, Rm, rotM, 48, 'Maintenance', true);
+}
+
+/* ============================================================================
+   OPTION 04: REAL WEBGL2 3D ARCHITECTURAL MÖBIUS RIBBON
+   ============================================================================ */
+function renderOpt04Mobius(t) {
+  const aspect = W / Math.max(1, H);
+  const proj = M4.persp(30 * Math.PI / 180, aspect, 0.5, 30.0);
+  const camDist = Math.max(8.2, 9.2 / Math.min(1.28, aspect));
+  const view = M4.lookAt([0, 0.55, camDist], [0, 0.28, 0], [0, 1, 0]);
+  const vp = M4.mul(proj, view);
+
+  // Graceful continuous 3D tumble so the Möbius twist is unmistakably sculptural!
+  const model = M4.mul(
+    M4.translate(0, -0.18 + Math.sin(t * 1.1) * 0.05, 0),
+    M4.mul(M4.rotX(0.42 + Math.sin(t * 0.35) * 0.08), M4.mul(M4.rotY(t * 0.32), M4.rotZ(0.14)))
+  );
+
+  // PASS 1
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.viewport(0, 0, fbW, fbH);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  gl.useProgram(gbufProg);
+  gl.uniformMatrix4fv(gl.getUniformLocation(gbufProg, 'uProj'), false, proj);
+  gl.uniform1f(gl.getUniformLocation(gbufProg, 'uScanX'), 0);
+  gl.uniform1f(gl.getUniformLocation(gbufProg, 'uScanOn'), 0);
+  const mv = M4.mul(view, model);
+  gl.uniformMatrix4fv(gl.getUniformLocation(gbufProg, 'uMV'), false, mv);
+  gl.uniformMatrix3fv(gl.getUniformLocation(gbufProg, 'uNormMat'), false, mat3FromMat4(mv));
+  gl.uniform1f(gl.getUniformLocation(gbufProg, 'uPartId'), 0.45);
+  gl.bindVertexArray(mobiusMesh.vao);
+  gl.drawElements(gl.TRIANGLES, mobiusMesh.iCount, gl.UNSIGNED_INT, 0);
+
+  // PASS 2
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(outlineProg);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, normTex);
+  gl.uniform1i(gl.getUniformLocation(outlineProg, 'uNormTex'), 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, depthTex);
+  gl.uniform1i(gl.getUniformLocation(outlineProg, 'uDepthTex'), 1);
+  gl.uniform2f(gl.getUniformLocation(outlineProg, 'uTexel'), 1.0 / fbW, 1.0 / fbH);
+  gl.uniform1f(gl.getUniformLocation(outlineProg, 'uGlobalAlpha'), 0.88);
+  gl.uniform1i(gl.getUniformLocation(outlineProg, 'uMode'), 1);
+  gl.bindVertexArray(quadVAO);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // Project the 4 disciplines evenly spaced 90 deg apart around the 3D Möbius loop (wrapping seamlessly across 0..4*PI!)
+  const mvp = M4.mul(vp, model);
+  const labels = ['Maintenance', 'Inventory', 'Procurement', 'Operations'];
+  const items = labels.map((name, i) => {
+    const u = ((t * 0.36) + i * Math.PI * 0.5) % (Math.PI * 4);
+    const p3 = evalMobius(u, 0);
+    const n3 = evalMobiusNormal(u, 0);
+    const lifted = [p3[0] + n3[0]*0.34, p3[1] + n3[1]*0.34, p3[2] + n3[2]*0.34];
+    const sc = M4.projectToScreen(mvp, lifted, W, H);
+    const anchor = M4.projectToScreen(mvp, p3, W, H);
+    return { name, sc, anchor, depth: sc[2], isPrimary: i === 0 };
+  });
+
+  // Sort back-to-front so nearer words naturally sit sharper & crisper in depth!
+  items.sort((a, b) => b.depth - a.depth);
+  items.forEach(it => {
+    const nearness = Math.max(0, Math.min(1, (10.6 - it.depth) / 4.2));
+    const alpha = 0.28 + nearness * 0.72;
+    const size = Math.round(22 + nearness * 13);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // Delicate pinpoint tick onto the 3D surface
+    ctx.strokeStyle = `rgba(232, 93, 4, ${(0.35 + nearness * 0.55).toFixed(2)})`;
+    ctx.lineWidth = 1.0;
+    ctx.beginPath(); ctx.moveTo(it.anchor[0], it.anchor[1]); ctx.lineTo(it.sc[0], it.sc[1]); ctx.stroke();
+    ctx.fillStyle = '#e85d04';
+    ctx.beginPath(); ctx.arc(it.anchor[0], it.anchor[1], 2.5 + nearness * 1.4, 0, Math.PI * 2); ctx.fill();
+
+    ctx.font = `400 ${size}px "Instrument Serif", Georgia, serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(248, 246, 241, 0.96)';
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = it.isPrimary && nearness > 0.4 ? '#141311' : '#2a2824';
+    ctx.fillText(it.name, it.sc[0], it.sc[1] - 12);
+    ctx.restore();
+  });
+}
+
+/* ============================================================================
+   OPTION 05: HELICOPTER PLANETARY GEARBOX (USER'S IDEA!!)
+   Exact mathematically meshed epicyclic transmission:
+     - Central Sun Gear: Zs = 24 teeth (Sotro radial emblem hub!)
+     - 4 Internal Planet Gears: Zp = 18 teeth each (Maintenance, Inventory, Procurement, Operations)
+     - Large Outer Internal Ring Gear: Zr = 60 teeth ("ONE OPERATING SYSTEM · SOTRO")
+   Starts with 4 disconnected gears scattered apart spinning out-of-sync -> as you
+   scroll/scrub (0% -> 100%), they converge into exact tooth-to-tooth mesh, lock
+   into the outer Ring Gear, and endlessly drive the entire company as one machine!
+   ============================================================================ */
+function drawMachinedExternalGear(cx, cy, Z, m, angle, opts) {
+  const Rp = (m * Z) * 0.5;
+  const Ra = Rp + m * 0.88; // addendum (tip)
+  const Rf = Rp - m * 1.12; // dedendum (root)
+  const step = (Math.PI * 2) / Z;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+
+  // Subtle sunlit metallic body fill
+  ctx.fillStyle = opts.fill || 'rgba(252, 250, 245, 0.86)';
+  ctx.strokeStyle = opts.stroke || 'rgba(22, 21, 19, 0.72)';
+  ctx.lineWidth = opts.lineWidth || 1.25;
+  ctx.beginPath();
+  for (let i = 0; i < Z; i++) {
+    const a = i * step;
+    // Involute-style trapezoidal tooth centered precisely at angle `a`!
+    const aRootL = a - step * 0.34;
+    const aTipL  = a - step * 0.16;
+    const aTipR  = a + step * 0.16;
+    const aRootR = a + step * 0.34;
+    if (i === 0) ctx.moveTo(Math.cos(aRootL)*Rf, Math.sin(aRootL)*Rf);
+    else ctx.lineTo(Math.cos(aRootL)*Rf, Math.sin(aRootL)*Rf);
+    ctx.lineTo(Math.cos(aTipL)*Ra, Math.sin(aTipL)*Ra);
+    ctx.lineTo(Math.cos(aTipR)*Ra, Math.sin(aTipR)*Ra);
+    ctx.lineTo(Math.cos(aRootR)*Rf, Math.sin(aRootR)*Rf);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Technical pitch circle hairline (authentic aerospace gear drawing!)
+  ctx.strokeStyle = 'rgba(232, 93, 4, 0.20)';
+  ctx.setLineDash([2.5, 4]);
+  ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.arc(0, 0, Rp, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Precision rim step + aerospace lightening holes (so rotation is unmistakably visceral!)
+  const rimR = Rf - m * 1.1;
+  if (rimR > 16) {
+    ctx.strokeStyle = 'rgba(20, 19, 17, 0.18)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.arc(0, 0, rimR, 0, Math.PI * 2); ctx.stroke();
+
+    const holes = opts.holes || 6;
+    const holeOrbit = rimR * 0.72;
+    const holeR = Math.max(3, rimR * 0.14);
+    for (let h = 0; h < holes; h++) {
+      const ha = (h / holes) * Math.PI * 2;
+      const hx = Math.cos(ha) * holeOrbit, hy = Math.sin(ha) * holeOrbit;
+      ctx.fillStyle = 'rgba(245, 242, 236, 0.88)';
+      ctx.strokeStyle = h === 0 ? 'rgba(232, 93, 4, 0.55)' : 'rgba(20, 19, 17, 0.18)';
+      ctx.lineWidth = h === 0 ? 1.1 : 0.85;
+      ctx.beginPath(); ctx.arc(hx, hy, holeR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawMachinedInternalRingGear(cx, cy, Z, m, angle, alpha) {
+  if (alpha <= 0.01) return;
+  const Rp = (m * Z) * 0.5;
+  const rToothTip  = Rp - m * 0.86; // internal tooth points INWARD toward center!
+  const rToothRoot = Rp + m * 1.12;
+  const rOuterRim  = Rp + m * 4.4;
+  const step = (Math.PI * 2) / Z;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+
+  // Outer housing ring with internal teeth cut out cleanly via evenodd rule!
+  ctx.fillStyle = 'rgba(252, 250, 245, 0.76)';
+  ctx.strokeStyle = 'rgba(22, 21, 19, 0.70)';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.arc(0, 0, rOuterRim, 0, Math.PI * 2);
+  // Inner toothed cutout path (tooth #0 points inward right at angle 0!)
+  for (let i = 0; i < Z; i++) {
+    const a = i * step;
+    const aRootL = a - step * 0.34;
+    const aTipL  = a - step * 0.16;
+    const aTipR  = a + step * 0.16;
+    const aRootR = a + step * 0.34;
+    if (i === 0) ctx.moveTo(Math.cos(aRootL)*rToothRoot, Math.sin(aRootL)*rToothRoot);
+    else ctx.lineTo(Math.cos(aRootL)*rToothRoot, Math.sin(aRootL)*rToothRoot);
+    ctx.lineTo(Math.cos(aTipL)*rToothTip, Math.sin(aTipL)*rToothTip);
+    ctx.lineTo(Math.cos(aTipR)*rToothTip, Math.sin(aTipR)*rToothTip);
+    ctx.lineTo(Math.cos(aRootR)*rToothRoot, Math.sin(aRootR)*rToothRoot);
+  }
+  ctx.closePath();
+  ctx.fill('evenodd');
+  ctx.stroke();
+
+  // Outer machined bezel hairline + 12 crisp orange aerospace indexing bolts around outer ring!
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.22)';
+  ctx.lineWidth = 0.9;
+  ctx.beginPath(); ctx.arc(0, 0, rOuterRim - m * 1.4, 0, Math.PI * 2); ctx.stroke();
+
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    const bx = Math.cos(a) * (rOuterRim - m * 0.72);
+    const by = Math.sin(a) * (rOuterRim - m * 0.72);
+    ctx.fillStyle = k % 3 === 0 ? '#e85d04' : 'rgba(20, 19, 17, 0.34)';
+    ctx.beginPath(); ctx.arc(bx, by, k % 3 === 0 ? 2.6 : 1.7, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Engraved curved typography rotating majestically around the outer ring housing!
+  const textR = rOuterRim - m * 2.15;
+  const ringPhrase = 'SOTRO OPERATING SYSTEM  ·  ONE ROTORCRAFT FLEET  ·  ';
+  ctx.font = '500 9.5px "IBM Plex Mono", monospace';
+  ctx.fillStyle = 'rgba(70, 66, 59, 0.76)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let rep = 0; rep < 2; rep++) {
+    const startA = rep * Math.PI - Math.PI * 0.42;
+    for (let i = 0; i < ringPhrase.length; i++) {
+      const ca = startA + i * 0.048;
+      ctx.save();
+      ctx.rotate(ca + Math.PI * 0.5);
+      ctx.fillText(ringPhrase[i], 0, -textR);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+function drawSotroMiniHub(cx, cy, R, rot) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  const rays = 36;
+  for (let i = 0; i < rays; i++) {
+    const base = (i / rays) * Math.PI * 2;
+    ctx.strokeStyle = 'rgba(232, 93, 4, 0.35)';
+    ctx.lineWidth = 0.75;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(base) * R, Math.sin(base) * R); ctx.stroke();
+    const deg = ((base * 180 / Math.PI) % 360 + 360) % 360;
+    const isWing = (deg >= 332 || deg <= 26) || (deg >= 166 && deg <= 228);
+    if (isWing) {
+      ctx.strokeStyle = '#e85d04';
+      ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(base) * R * 0.88, Math.sin(base) * R * 0.88); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function renderOpt05Planetary(t, now) {
+  // Handle automatic entrance showcase playback (0% scattered -> 100% meshed over 2.4s)
+  if (gearAutoPlayStart !== null && now >= gearAutoPlayStart) {
+    const p = Math.min(1, (now - gearAutoPlayStart) / 2400);
+    const e = p < 0.5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3) / 2;
+    gearTargetAsm = e;
+    gearSlider.value = String(Math.round(e * 100));
+    if (p >= 1) gearAutoPlayStart = null;
+  }
+  gearCurAsm += (gearTargetAsm - gearCurAsm) * 0.12;
+  const asm = gearCurAsm; // 0 = 4 scattered disconnected gears -> 1 = meshed planetary gearbox!
+  const meshLock = Math.max(0, Math.min(1, (asm - 0.65) / 0.35));
+
+  const cx = W * 0.5, cy = H * 0.57;
+  // Exact module `m` scaled cleanly to viewport height so entire Zr=60 outer ring fits with generous margin!
+  const m = Math.min(W * 0.0062, H * 0.0080, 6.9);
+  const Zs = 24, Zp = 18, Zr = 60;
+  const Rs = 12 * m;
+  const Rp = 9 * m;
+  const D  = Rs + Rp; // Exact center-to-center distance (21 * m)
+
+  // Exact locked angular kinematics!
+  const wSun = 0.34;
+  const thetaSun  = t * wSun;
+  const thetaRing = -(Zs / Zr) * thetaSun * (0.15 + meshLock * 0.85);
+
+  // 1) Outer internally-toothed Ring Gear materializes & engages smoothly as gears assemble!
+  const ringScale = 1 + (1 - asm) * 0.14;
+  ctx.save();
+  ctx.translate(cx, cy); ctx.scale(ringScale, ringScale); ctx.translate(-cx, -cy);
+  drawMachinedInternalRingGear(cx, cy, Zr, m, thetaRing, 0.10 + asm * 0.90);
+  ctx.restore();
+
+  // 2) Central Sun Gear (Sotro core pinion)
+  drawMachinedExternalGear(cx, cy, Zs, m, thetaSun, {
+    fill: 'rgba(255, 253, 249, 0.94)',
+    stroke: 'rgba(232, 93, 4, 0.82)',
+    lineWidth: 1.35,
+    holes: 6
+  });
+  ctx.fillStyle = 'rgba(255, 253, 249, 0.96)';
+  ctx.beginPath(); ctx.arc(cx, cy, Rs * 0.54, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(232, 93, 4, 0.34)'; ctx.lineWidth = 1.0; ctx.stroke();
+  drawSotroMiniHub(cx, cy, Rs * 0.42, thetaSun * 0.5);
+
+  // 3) FOUR INTERNAL PLANET GEARS (start scattered wide in open sky — zero overlap on top heading or bottom scrubber!)
+  const planets = [
+    { name: 'Maintenance', ang: -Math.PI * 0.5, phi: 0,           scatter: [-230, -48], freeW:  0.48, primary: true },
+    { name: 'Inventory',   ang:  0,             phi: Math.PI/Zp,  scatter: [ 275, -52], freeW: -0.22 },
+    { name: 'Procurement', ang:  Math.PI * 0.5, phi: 0,           scatter: [ 235,  14], freeW:  0.72 },
+    { name: 'Operations',  ang:  Math.PI,       phi: Math.PI/Zp,  scatter: [-275,  38], freeW: -0.64 }
+  ];
+
+  planets.forEach((pl) => {
+    const targetX = cx + Math.cos(pl.ang) * D;
+    const targetY = cy + Math.sin(pl.ang) * D;
+    const scatterFrac = Math.pow(1 - asm, 1.35);
+    const px = targetX + pl.scatter[0] * scatterFrac;
+    const py = targetY + pl.scatter[1] * scatterFrac;
+
+    // Subtle drafting alignment guide line while gears are still converging!
+    if (scatterFrac > 0.015) {
+      ctx.save();
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = `rgba(232, 93, 4, ${(scatterFrac * 0.45).toFixed(3)})`;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(targetX, targetY); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // Smoothly blend from independent mismatched speed (disconnected apps!) -> exact locked planetary mesh!
+    const lockedTheta = pl.phi - (Zs / Zp) * thetaSun;
+    const freeTheta = t * pl.freeW;
+    const theta = lockedTheta + (freeTheta - lockedTheta) * (1 - meshLock);
+
+    drawMachinedExternalGear(px, py, Zp, m, theta, {
+      fill: 'rgba(253, 251, 246, 0.90)',
+      stroke: pl.primary ? 'rgba(20, 19, 17, 0.85)' : 'rgba(34, 32, 29, 0.68)',
+      lineWidth: pl.primary ? 1.35 : 1.15,
+      holes: 6
+    });
+
+    // Crisp stationary brushed-alabaster bearing cap carrying upright Instrument Serif title!
+    const capR = Rp * 0.68;
+    ctx.save();
+    ctx.fillStyle = 'rgba(253, 252, 248, 0.94)';
+    ctx.beginPath(); ctx.arc(px, py, capR, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = pl.primary
+      ? `rgba(232, 93, 4, ${(0.32 + meshLock * 0.45).toFixed(3)})`
+      : `rgba(20, 19, 17, ${(0.12 + meshLock * 0.14).toFixed(3)})`;
+    ctx.lineWidth = 1.05;
+    ctx.stroke();
+
+    ctx.font = `400 ${Math.round(Math.max(17, Rp * 0.35))}px "Instrument Serif", Georgia, serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#141311';
+    ctx.fillText(pl.name, px, py + 1);
+    ctx.restore();
+  });
+}
+
+/* ============================================================================
+   MASTER 60FPS ANIMATION LOOP
+   ============================================================================ */
+function frame(now) {
+  const t = now * 0.001;
+  ctx.clearRect(0, 0, W, H);
+
+  if (activeOpt === 0) {
+    renderOpt01Bell(t);
+  } else if (activeOpt === 3) {
+    renderOpt04Mobius(t);
+  } else {
+    // Clear WebGL2 canvas cleanly when viewing 2D/DOM options (02, 03, 05)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  }
+
+  if (activeOpt === 1) renderOpt02Avionics(t);
+  if (activeOpt === 2) updateOpt3Glass(t);
+  if (activeOpt === 4) renderOpt05Planetary(t, now);
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sotro — On Flight, Time & Certainty (Mock 02)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8f6f1;
+    --bg-stone: #f1ede4;
+    --paper: #fefdfb;
+    --ink: #141311;
+    --ink-2: #48443d;
+    --ink-3: #7d776d;
+    --line: rgba(20, 19, 17, 0.09);
+    --line-strong: rgba(20, 19, 17, 0.16);
+    --orange: #e85d04;
+    --orange-soft: rgba(232, 93, 4, 0.10);
+    --select: #2563eb;
+    --excel-green: #217346;
+    --font-serif: "Instrument Serif", "Iowan Old Style", "Baskerville", Georgia, serif;
+    --font-sans: "Karla", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    --max-w: 1240px;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--bg);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Subtle warm architectural paper / film grain overlay */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* =====================================================================
+     REAL WEBSITE NAVIGATION
+     ===================================================================== */
+  .site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 68px;
+    z-index: 50;
+    background: rgba(248, 246, 241, 0.80);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header-inner {
+    max-width: var(--max-w);
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+  }
+  .brand-mark {
+    width: 24px; height: 24px;
+    display: block;
+  }
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .site-nav a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .site-nav a:hover { color: var(--orange); }
+  .site-nav .nav-signin {
+    padding: 7px 15px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    background: rgba(254, 253, 251, 0.7);
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .site-nav .nav-signin:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+    background: var(--paper);
+  }
+
+  /* Hairline top scroll progress */
+  #scroll-line {
+    position: fixed;
+    top: 67px; left: 0;
+    height: 1.5px;
+    width: 0%;
+    background: var(--orange);
+    z-index: 55;
+    opacity: 0.85;
+  }
+
+  /* =====================================================================
+     SIGNATURE SELECTION-BOX MOTIF (from The Last Boring Slide)
+     ===================================================================== */
+  .sel-frame {
+    position: absolute;
+    inset: -2px;
+    border: 1.5px solid var(--select);
+    pointer-events: none;
+  }
+  .sel-h {
+    position: absolute;
+    width: 7px; height: 7px;
+    background: #fff;
+    border: 1.5px solid var(--select);
+    border-radius: 1px;
+    transform: translate(-50%, -50%);
+  }
+  .sel-h.tl { top: 0; left: 0; }
+  .sel-h.tc { top: 0; left: 50%; }
+  .sel-h.tr { top: 0; left: 100%; }
+  .sel-h.ml { top: 50%; left: 0; }
+  .sel-h.mr { top: 50%; left: 100%; }
+  .sel-h.bl { top: 100%; left: 0; }
+  .sel-h.bc { top: 100%; left: 50%; }
+  .sel-h.br { top: 100%; left: 100%; }
+  .sel-stem {
+    position: absolute;
+    top: -16px; left: 50%;
+    width: 1.5px; height: 16px;
+    background: var(--select);
+    transform: translateX(-50%);
+  }
+  .sel-knob {
+    position: absolute;
+    top: -20px; left: 50%;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1.5px solid var(--select);
+    transform: translate(-50%, -50%);
+  }
+
+  /* =====================================================================
+     SHARED EDITORIAL LAYOUT PRIMITIVES
+     ===================================================================== */
+  .container {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 0 36px;
+    position: relative;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 20px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 18px;
+    height: 1px;
+    background: var(--orange);
+  }
+
+  .display-h1 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(46px, 5.4vw, 76px);
+    line-height: 1.03;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .display-h1 em {
+    font-style: italic;
+    color: var(--ink-2);
+  }
+
+  .display-h2 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(36px, 4.1vw, 58px);
+    line-height: 1.07;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .display-h2 em { font-style: italic; color: var(--ink-2); }
+
+  .lead {
+    font-size: clamp(16px, 1.35vw, 19px);
+    line-height: 1.62;
+    color: var(--ink-2);
+    max-width: 46ch;
+    margin-top: 22px;
+  }
+
+  .section-band {
+    padding: 132px 0;
+    position: relative;
+    border-top: 1px solid var(--line);
+  }
+  .section-band.stone {
+    background: var(--bg-stone);
+  }
+
+  /* Subtle reveal animation for editorial blocks */
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* =====================================================================
+     STRAY HELICOPTER PART SPECIMEN ANCHORS (Resting subtly in sections)
+     ===================================================================== */
+  .part-anchor {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px dashed rgba(20, 19, 17, 0.14);
+    background: rgba(254, 253, 251, 0.55);
+    transition: opacity 0.35s ease, border-color 0.35s ease;
+    user-select: none;
+  }
+  .part-anchor.departed {
+    border-color: rgba(232, 93, 4, 0.20);
+    background: transparent;
+  }
+  .part-anchor .part-svg-slot {
+    width: 92px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .part-anchor .part-svg-slot svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transition: opacity 0.25s ease;
+  }
+  .part-anchor.departed .part-svg-slot svg {
+    opacity: 0.12;
+  }
+  .part-anchor .part-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.45;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .part-anchor .part-meta strong {
+    display: block;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+  .part-anchor.departed .part-meta strong::after {
+    content: " · IN PLACE";
+    color: var(--orange);
+  }
+
+  /* =====================================================================
+     SECTION 1: HERO (REAL EDITORIAL WEBSITE + FRAMED LIVING SPREADSHEET)
+     ===================================================================== */
+  .hero {
+    min-height: 100vh;
+    padding: 138px 0 96px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  /* Soft sunlit sky atmosphere bleeding gently from upper right */
+  .hero-sky-wash {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .hero-sky-wash img {
+    position: absolute;
+    right: 0; top: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center 75%;
+    opacity: 0.28;
+    filter: saturate(0.85) brightness(1.06);
+    transform: scale(1.04);
+    mask-image: linear-gradient(180deg, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.25) 65%, rgba(0,0,0,0) 100%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.25) 65%, rgba(0,0,0,0) 100%);
+  }
+
+  .hero-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 56px;
+    align-items: center;
+  }
+
+  .hero-scroll-cue {
+    margin-top: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .hero-scroll-cue .rail {
+    width: 1px;
+    height: 36px;
+    background: var(--line-strong);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-scroll-cue .rail::after {
+    content: "";
+    position: absolute;
+    left: 0; top: -14px;
+    width: 1px; height: 14px;
+    background: var(--orange);
+    animation: drop-line 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  @keyframes drop-line {
+    0% { top: -14px; opacity: 0; }
+    25% { opacity: 1; }
+    85% { top: 36px; opacity: 1; }
+    100% { top: 36px; opacity: 0; }
+  }
+
+  /* Framed Embedded Spreadsheet Artifact (NOT full-page!) */
+  .sheet-artifact-wrap {
+    position: relative;
+  }
+  .sheet-window {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid rgba(20, 19, 17, 0.14);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow:
+      0 1px 2px rgba(20,19,17,0.04),
+      0 26px 64px rgba(20,19,17,0.09);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sheet-bar {
+    height: 28px;
+    background: var(--excel-green);
+    color: rgba(255,255,255,0.92);
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .sheet-fx-row {
+    height: 30px;
+    background: #fafaf9;
+    border-bottom: 1px solid #e2e2e0;
+    display: flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .sheet-fx-cell {
+    width: 54px;
+    height: 100%;
+    border-right: 1px solid #e2e2e0;
+    display: flex; align-items: center; justify-content: center;
+    color: #555;
+  }
+  .sheet-fx-val {
+    flex: 1;
+    padding: 0 10px;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sheet-fx-val.questioning {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  .caret {
+    display: inline-block;
+    width: 1.5px; height: 13px;
+    background: var(--select);
+    vertical-align: -2px;
+    margin-left: 2px;
+    animation: blink 0.9s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .sheet-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    table-layout: fixed;
+  }
+  .sheet-table th {
+    background: #f3f2ef;
+    border-bottom: 1px solid #dcdad4;
+    border-right: 1px solid #e6e4de;
+    color: #666;
+    font-weight: 500;
+    height: 22px;
+    font-size: 10px;
+    text-align: left;
+    padding: 0 7px;
+  }
+  .sheet-table td {
+    border-bottom: 1px solid #eceae4;
+    border-right: 1px solid #efede7;
+    height: 27px;
+    padding: 0 7px;
+    color: #2f2d29;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .td-err { background: #fdecec; color: #b42318 !important; font-weight: 500; }
+  .td-warn { background: #fef5d8; color: #8a5600 !important; }
+  .td-ok { background: #e8f6ea; color: #196b24 !important; }
+  .td-focus { outline: 2px solid var(--excel-green); outline-offset: -2px; }
+
+  .sheet-tabs {
+    height: 24px;
+    background: #f3f2ef;
+    border-top: 1px solid #dcdad4;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    color: #666;
+  }
+  .sheet-tabs span.cur {
+    background: #fff;
+    color: var(--excel-green);
+    font-weight: 600;
+    padding: 3px 9px;
+    border-top: 2px solid var(--excel-green);
+  }
+
+  /* Live floating selection callout that animates right over the spreadsheet */
+  #hero-sel-note {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 42px;
+    background: rgba(254, 253, 251, 0.96);
+    backdrop-filter: blur(8px);
+    padding: 16px 20px;
+    box-shadow: 0 18px 42px rgba(20, 19, 17, 0.11);
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #hero-sel-note.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  #hero-sel-note .note-q {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  #hero-sel-note .note-sub {
+    margin-top: 5px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+  }
+
+  .hero-part-row {
+    margin-top: 18px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* =====================================================================
+     SECTION 2: CINEMATIC FULL-FRAME HANGAR INTERLUDE (PARALLAX)
+     ===================================================================== */
+  .cinema-band {
+    padding: 56px 0 88px;
+  }
+  .cinema-frame {
+    position: relative;
+    border-radius: 6px;
+    overflow: hidden;
+    aspect-ratio: 21 / 9;
+    background: var(--bg-stone);
+    box-shadow: 0 28px 70px rgba(20, 19, 17, 0.08);
+  }
+  .cinema-frame img {
+    width: 100%;
+    height: 118%;
+    object-fit: cover;
+    object-position: center 62%;
+    position: relative;
+    top: -9%;
+    will-change: transform;
+  }
+  .cinema-caption {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 24px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .cinema-quote {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(20px, 2vw, 27px);
+    color: var(--ink);
+  }
+
+  /* =====================================================================
+     SECTION 3: BUILT FOR THE FLOOR, NOT THE ANALYST (STRIP NOISE)
+     ===================================================================== */
+  .split-2col {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: 64px;
+    align-items: center;
+  }
+
+  .clarity-stage {
+    position: relative;
+    min-height: 410px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    padding: 32px;
+    overflow: hidden;
+    box-shadow: 0 20px 52px rgba(20, 19, 17, 0.045);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Clean Sotro truth card resting peacefully underneath the legacy clutter */
+  .clean-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 24px 26px;
+    box-shadow: 0 12px 30px rgba(20,19,17,0.04);
+  }
+  .clean-card .cc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .clean-card .cc-tail {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+  .clean-card .cc-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--orange-soft);
+    color: var(--orange);
+    font-weight: 500;
+  }
+  .clean-card .cc-rows {
+    margin-top: 16px;
+    display: grid;
+    gap: 12px;
+  }
+  .clean-card .cc-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .clean-card .cc-row span:last-child {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .clean-card .cc-foot {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  /* Legacy clutter layers stacked on top, peeled away smoothly on scroll */
+  .noise-layer {
+    position: absolute;
+    background: #eceae3;
+    border: 1px solid #ccc8bd;
+    border-radius: 4px;
+    box-shadow: 0 14px 32px rgba(20,19,17,0.10);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #4f4c45;
+    width: 310px;
+    will-change: transform, opacity;
+  }
+  .noise-layer .nh {
+    background: #dcd8ce;
+    padding: 6px 10px;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 11px;
+    color: #262421;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #c9c4b8;
+  }
+  .noise-layer .nb { padding: 10px 12px; line-height: 1.55; }
+  .noise-layer .ntag {
+    display: inline-block; padding: 1px 6px;
+    background: #d8d4ca; border-radius: 2px; margin: 2px 4px 2px 0; font-size: 9.5px;
+  }
+
+  /* =====================================================================
+     SECTION 4: DIGITALIZATION != AUTOMATION (4 SILOS PULL INTO 1 SHEET)
+     ===================================================================== */
+  .silo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 40px;
+    margin-bottom: 56px;
+    flex-wrap: wrap;
+  }
+
+  .silo-canvas {
+    position: relative;
+    padding: 36px 24px 44px;
+    border-radius: 10px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .silo-cards-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+    position: relative;
+    z-index: 2;
+    transition: gap 0.15s linear;
+  }
+  .silo-card {
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 22px 20px;
+    min-height: 215px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    will-change: transform, border-color, background-color, border-radius;
+    position: relative;
+  }
+  .silo-card .sc-num {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .silo-card .sc-state {
+    font-size: 9.5px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgba(180, 35, 24, 0.08);
+    color: #b42318;
+    transition: all 0.35s ease;
+  }
+  .silo-card.unified .sc-state {
+    background: var(--orange-soft);
+    color: var(--orange);
+  }
+  .silo-card h3 {
+    font-family: var(--font-serif);
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .silo-card p {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .silo-card .sc-meta {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+  }
+  /* Continuous orange truth thread that illuminates once the 4 silos merge */
+  .silo-thread {
+    position: absolute;
+    left: 24px; right: 24px;
+    bottom: 18px;
+    height: 1.5px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .silo-thread-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--orange);
+  }
+  #silo-marquee {
+    position: absolute;
+    inset: 24px 12px 32px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .silo-parts-row {
+    margin-top: 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  /* =====================================================================
+     SECTION 5: DAYS INTO MINUTES — QUIET AI, HUMAN IN THE LOOP
+     ===================================================================== */
+  .logbook-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: 64px;
+    align-items: center;
+  }
+  .photo-plate {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg-stone);
+    box-shadow: 0 24px 60px rgba(20, 19, 17, 0.08);
+  }
+  .photo-plate img {
+    display: block;
+    width: 100%;
+    height: auto;
+    will-change: transform;
+  }
+
+  .time-fold-widget {
+    margin-top: 34px;
+    position: relative;
+  }
+  .days-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .day-tile {
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    padding: 12px 10px;
+    transform-origin: left center;
+    will-change: transform, opacity;
+  }
+  .day-tile .dt-lbl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-3);
+  }
+  .day-tile .dt-task {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+
+  .hitl-panel {
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--orange);
+    border-radius: 6px;
+    padding: 20px 22px;
+    box-shadow: 0 14px 36px rgba(20,19,17,0.05);
+  }
+  .hitl-head {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--orange);
+    margin-bottom: 12px;
+  }
+  .hitl-line {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-2);
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .hitl-sign-row {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .pin-row {
+    display: flex;
+    gap: 6px;
+  }
+  .pin-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid var(--orange);
+    transition: background 0.25s ease;
+  }
+  .pin-dot.on { background: var(--orange); }
+
+  /* =====================================================================
+     SECTION 6: SUPPORT — INTERACTIVE SPLIT-SCREEN WIPE (100% LIGHT MODE)
+     ===================================================================== */
+  .wipe-stage {
+    margin-top: 48px;
+    position: relative;
+    height: 360px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 22px 58px rgba(20, 19, 17, 0.06);
+    cursor: ew-resize;
+    user-select: none;
+  }
+  .wipe-side {
+    position: absolute;
+    inset: 0;
+    padding: 38px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  /* Left: Cold faded legacy ticket queue (still light mode!) */
+  .wipe-left {
+    background: #ecebe7;
+    color: #5b5954;
+  }
+  .wipe-tickets {
+    display: grid;
+    gap: 9px;
+    max-width: 560px;
+  }
+  .wt-item {
+    background: #f5f4f1;
+    border: 1px solid #d6d4ce;
+    border-radius: 4px;
+    padding: 11px 14px;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: #5e5c57;
+  }
+  .wt-item .wt-wait {
+    color: #8a867e;
+    font-size: 10.5px;
+  }
+
+  /* Right: Warm sunlit human presence (revealed by clip-path wipe!) */
+  .wipe-right {
+    background: linear-gradient(135deg, #fefdfb 0%, #f9f2e7 100%);
+    color: var(--ink);
+    clip-path: inset(0 0 0 50%);
+  }
+  .wipe-right-inner {
+    max-width: 560px;
+    margin-left: auto;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: right;
+  }
+  .wipe-right-quote {
+    font-family: var(--font-serif);
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .wipe-right-meta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+  .live-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 0 0 4px rgba(232, 93, 4, 0.16);
+  }
+
+  /* Draggable blue selection divider (direct homage to the video's split screen!) */
+  #wipe-handle {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 50%;
+    width: 2px;
+    background: var(--select);
+    z-index: 5;
+    pointer-events: none;
+  }
+  #wipe-handle::before, #wipe-handle::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: 9px; height: 9px;
+    background: #fff;
+    border: 1.5px solid var(--select);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+  #wipe-handle::before { top: 28%; }
+  #wipe-handle::after { top: 72%; }
+  .wipe-knob {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1.5px solid var(--select);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--select);
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.15);
+  }
+
+  /* =====================================================================
+     SECTION 7: CLOSING HORIZON & FRONT-PAGE FOOTER
+     ===================================================================== */
+  .closing-horizon {
+    position: relative;
+    padding: 150px 0 110px;
+    overflow: hidden;
+    border-top: 1px solid var(--line);
+    text-align: center;
+  }
+  .closing-horizon-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .closing-horizon-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center bottom;
+    opacity: 0.78;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 36%, rgba(0,0,0,0.95) 100%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 36%, rgba(0,0,0,0.95) 100%);
+  }
+  .closing-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  #radial-mark-canvas {
+    width: 124px;
+    height: 124px;
+    margin: 0 auto 28px;
+    display: block;
+  }
+  .closing-box {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 40px;
+    padding: 14px 26px;
+    background: rgba(254, 253, 251, 0.90);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 20px 50px rgba(20, 19, 17, 0.09);
+    transform: rotate(-0.6deg);
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .closing-box:hover { transform: rotate(0deg); }
+  .closing-box a {
+    text-decoration: none;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: color 0.2s;
+  }
+  .closing-box a:hover, .closing-box a.primary { color: var(--orange); }
+  .closing-box .sep { width: 1px; height: 16px; background: var(--line-strong); }
+
+  .site-footer {
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    padding: 32px 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .site-footer-inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 0 228px 0 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  /* =====================================================================
+     SUBTLE BOTTOM-RIGHT CORNER HELICOPTER MINIATURE (THE DELIGHTFUL DISCOVERY)
+     ===================================================================== */
+  #corner-heli {
+    position: fixed;
+    right: 22px;
+    bottom: 20px;
+    width: 184px;
+    padding: 12px 14px 10px;
+    border-radius: 10px;
+    background: rgba(254, 253, 251, 0.84);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(20, 19, 17, 0.11);
+    box-shadow: 0 12px 34px rgba(20, 19, 17, 0.07);
+    z-index: 60;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+  }
+  #corner-heli:hover {
+    border-color: rgba(232, 93, 4, 0.35);
+    transform: translateY(-2px);
+  }
+  #corner-heli.complete {
+    border-color: rgba(232, 93, 4, 0.42);
+    box-shadow: 0 14px 36px rgba(232, 93, 4, 0.12);
+  }
+  #corner-heli-svg {
+    width: 100%;
+    height: 70px;
+    display: block;
+    overflow: visible;
+  }
+  /* Faint dotted blueprint ghost always gently present */
+  .heli-ghost {
+    opacity: 0.18;
+    stroke: #141311;
+    stroke-dasharray: 2 2.5;
+    fill: none;
+  }
+  /* Solid assembled parts appear cleanly as each stray piece lands! */
+  .heli-piece {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .heli-piece.locked {
+    opacity: 1;
+  }
+  .heli-piece.flash {
+    filter: drop-shadow(0 0 6px rgba(232, 93, 4, 0.65));
+  }
+  /* Gentle rotor spin once all 6 parts lock */
+  #corner-heli.complete .rotor-spin-blur {
+    opacity: 1;
+    animation: rotor-hum 0.42s linear infinite;
+    transform-origin: 126px 26px;
+  }
+  .rotor-spin-blur { opacity: 0; transition: opacity 0.6s ease; }
+  @keyframes rotor-hum {
+    0%   { transform: scaleX(1); opacity: 0.85; }
+    50%  { transform: scaleX(0.72); opacity: 0.45; }
+    100% { transform: scaleX(1); opacity: 0.85; }
+  }
+
+  .corner-meta {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+  }
+  .corner-pips {
+    display: flex;
+    gap: 3.5px;
+  }
+  .corner-pip {
+    width: 4.5px; height: 4.5px;
+    border-radius: 50%;
+    background: rgba(20, 19, 17, 0.18);
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+  .corner-pip.on {
+    background: var(--orange);
+    transform: scale(1.2);
+  }
+
+  /* Flying SVG layer for smooth Bezier transit from page section -> corner helicopter */
+  #flight-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 65;
+    overflow: hidden;
+  }
+  .flying-piece {
+    position: fixed;
+    left: 0; top: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+    opacity: 0;
+    filter: drop-shadow(0 10px 18px rgba(20, 19, 17, 0.12));
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid, .split-2col, .logbook-spread {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .silo-cards-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .cinema-frame { aspect-ratio: 16 / 10; }
+    #corner-heli { width: 148px; right: 14px; bottom: 14px; padding: 9px 10px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="scroll-line"></div>
+
+<!-- REAL WEBSITE HEADER -->
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand-link" href="#top">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" id="nav-brand-svg"></svg>
+      <span>sotro</span>
+    </a>
+    <nav class="site-nav">
+      <a href="#clarity">Clarity</a>
+      <a href="#system">One system</a>
+      <a href="#intelligence">Human in the loop</a>
+      <a href="#contact" class="nav-signin">Sign in</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ===================================================================
+       SECTION 1: HERO — EDITORIAL OPENING + EMBEDDED LIVING SPREADSHEET
+       =================================================================== -->
+  <section class="hero">
+    <div class="hero-sky-wash">
+      <img src="assets/plate-horizon.jpg" alt="" />
+    </div>
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">On flight, time &amp; certainty</div>
+          <h1 class="display-h1">
+            A machine of four thousand parts.<br/>
+            <em>Why does its memory live in a spreadsheet?</em>
+          </h1>
+          <p class="lead">
+            Every blade, bearing, and logbook line is counting down at once. What actually holds a helicopter in the air—metal, or knowing?
+          </p>
+          <div class="hero-scroll-cue">
+            <span class="rail"></span>
+            <span>Scroll slowly to look closer</span>
+          </div>
+        </div>
+
+        <div class="sheet-artifact-wrap">
+          <div class="sheet-window" id="hero-sheet">
+            <div class="sheet-bar">
+              <span>FLEET_STATUS_MASTER_FINAL_v14.xlsx</span>
+              <span style="opacity:0.75;">Read-Only</span>
+            </div>
+            <div class="sheet-fx-row">
+              <div class="sheet-fx-cell" id="fx-ref">E4</div>
+              <div class="sheet-fx-val" id="fx-val">=IFERROR(VLOOKUP(A4,'AMP_2023'!$A$2:$K$890,6,0)-D4,"CHECK")</div>
+            </div>
+            <table class="sheet-table">
+              <thead>
+                <tr>
+                  <th style="width:16%;">Tail</th>
+                  <th style="width:31%;">Component</th>
+                  <th style="width:17%;">TSN</th>
+                  <th style="width:18%;">Next Due</th>
+                  <th style="width:18%;">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>C-FAHR</td><td>Main Rotor Hub</td><td>4,812.4</td><td>4,850.0</td><td class="td-ok">OK</td></tr>
+                <tr><td>C-FAHR</td><td>Main Gearbox</td><td>2,491.0</td><td>2,500.0</td><td class="td-warn">DUE SOON</td></tr>
+                <tr><td>C-FAHR</td><td>Tail Drive Shaft</td><td>1,920.5</td><td class="td-err td-focus">#REF!</td><td class="td-err">ERROR</td></tr>
+                <tr><td>C-GSTR</td><td>AD CF-2023-63</td><td>4,812.4</td><td>4,800.0</td><td class="td-err">OVERDUE?</td></tr>
+                <tr><td>C-GSTR</td><td>Fuel Control Unit</td><td>1,744.8</td><td>1,750.0</td><td class="td-err">AOG RISK</td></tr>
+                <tr><td>C-FALP</td><td>Rotor Blade #1–4</td><td>4,110.0</td><td>5,000.0</td><td class="td-warn">MISMATCH</td></tr>
+                <tr><td>C-GMNT</td><td>Freewheeling Unit</td><td>2,994.0</td><td>3,000.0</td><td class="td-warn">CHECK PO</td></tr>
+                <tr><td>C-HVRX</td><td>100-Hr Airframe</td><td>4,812.4</td><td>4,820.0</td><td class="td-warn">7.6 HRS</td></tr>
+              </tbody>
+            </table>
+            <div class="sheet-tabs">
+              <span class="cur">Fleet_All</span>
+              <span>AMP_2023_OLD</span>
+              <span>PO_Dave</span>
+              <span>Inv_Oct</span>
+              <span style="margin-left:auto;font-family:var(--font-mono);">Circular ref: 3</span>
+            </div>
+
+            <!-- Live takeover card (activates 0.7s on load so the page breathes immediately!) -->
+            <div id="hero-sel-note">
+              <div class="sel-frame">
+                <span class="sel-stem"></span><span class="sel-knob"></span>
+                <span class="sel-h tl"></span><span class="sel-h tc"></span><span class="sel-h tr"></span>
+                <span class="sel-h ml"></span><span class="sel-h mr"></span>
+                <span class="sel-h bl"></span><span class="sel-h bc"></span><span class="sel-h br"></span>
+              </div>
+              <div class="note-q" id="hero-typed"></div>
+              <div class="note-sub">19 tabs. 3 broken links. One aircraft waiting on the ramp.</div>
+            </div>
+          </div>
+
+          <!-- Stray Part 1: Landing Skid Gear -->
+          <div class="hero-part-row">
+            <div class="part-anchor" data-part="skids" id="anchor-skids">
+              <div class="part-svg-slot" data-slot="skids"></div>
+              <div class="part-meta">
+                <strong>Landing gear</strong>
+                <span>Found loose · 01 / 06</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       SECTION 2: CINEMATIC SUNLIT HANGAR PLATE (PURE ATMOSPHERE)
+       =================================================================== -->
+  <section class="cinema-band">
+    <div class="container">
+      <div class="cinema-frame reveal">
+        <img src="assets/plate-hangar.jpg" alt="Morning light streaming across a quiet hangar floor with a rotor shadow" id="parallax-hangar" />
+      </div>
+      <div class="cinema-caption reveal">
+        <div class="cinema-quote">Before a tool can help, it has to get out of the way.</div>
+        <div>06:14 LOCAL · HANGAR FLOOR</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       SECTION 3: PAIN 1 — BUILT FOR ANALYSTS, NOT THE FLOOR
+       =================================================================== -->
+  <section class="section-band" id="clarity">
+    <div class="container">
+      <div class="split-2col">
+        <div class="reveal">
+          <div class="eyebrow">01 · Built for the hands that use it</div>
+          <h2 class="display-h2">
+            Made for the analyst.<br/>
+            <em>Never for the floor.</em>
+          </h2>
+          <p class="lead">
+            Eleven clicks for one answer. Black-box calculations nobody in the hangar trusts. Most aviation software is built for someone reading a quarterly spreadsheet—not the engineer standing beside an aircraft.
+          </p>
+          <p class="lead" style="margin-top:14px;">
+            What if nothing was on the screen that you didn't need?
+          </p>
+
+          <!-- Stray Part 2: Fuselage Airframe -->
+          <div style="margin-top:36px;">
+            <div class="part-anchor" data-part="fuselage" id="anchor-fuselage">
+              <div class="part-svg-slot" data-slot="fuselage"></div>
+              <div class="part-meta">
+                <strong>Airframe shell</strong>
+                <span>Found under the noise · 02 / 06</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Scroll-Driven "Strip the Noise" Stage -->
+        <div class="clarity-stage reveal" id="clarity-stage">
+          <!-- Calm Sotro clarity card underneath -->
+          <div class="clean-card">
+            <div class="cc-top">
+              <span class="cc-tail">C-FAHR</span>
+              <span class="cc-pill">Airworthy · Next due in 41.6h</span>
+            </div>
+            <div class="cc-rows">
+              <div class="cc-row"><span>100-Hr Airframe Inspection</span><span>41.6 hrs</span></div>
+              <div class="cc-row"><span>AD CF-2023-63 · Main Mast</span><span>187.6 hrs</span></div>
+              <div class="cc-row"><span>Open defects</span><span>None</span></div>
+              <div class="cc-row"><span>Reserved parts on shelf</span><span>Ready · Bin A-02</span></div>
+            </div>
+            <div class="cc-foot">
+              <span>Every calculation traceable to source</span>
+              <span style="color:var(--orange);">0 hidden rules</span>
+            </div>
+          </div>
+
+          <!-- Legacy clutter dialogs peeled away smoothly as you scroll -->
+          <div class="noise-layer" id="noise-0" style="left:28px; top:30px;">
+            <div class="nh"><span>ERP_Aviation v8.4 · Module 12B</span><span>✕</span></div>
+            <div class="nb">
+              <span class="ntag">Cost Ctr 44A</span><span class="ntag">GL-901</span><span class="ntag">Batch</span>
+              <div style="margin-top:6px;">17 of 29 required fields empty. Validate batch before viewing aircraft status.</div>
+            </div>
+          </div>
+          <div class="noise-layer" id="noise-1" style="right:26px; top:112px;">
+            <div class="nh"><span>Compliance Filter Wizard (Step 4 of 9)</span><span>✕</span></div>
+            <div class="nb">
+              <div>[x] Include deprecated ATA-62 overrides</div>
+              <div>[ ] Suppress counter rollback warnings</div>
+              <div>[x] Stage nightly CSV export</div>
+            </div>
+          </div>
+          <div class="noise-layer" id="noise-2" style="left:64px; bottom:32px;">
+            <div class="nh"><span>Black-Box Due Recalculation</span><span>✕</span></div>
+            <div class="nb">
+              <div>Computed by Rule #418 (locked).</div>
+              <div style="color:#b42318;margin-top:4px;">Contact IT administrator to inspect formula.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       SECTION 4: PAIN 2 — DIGITALIZATION IS NOT AUTOMATION
+       =================================================================== -->
+  <section class="section-band stone" id="system">
+    <div class="container">
+      <div class="silo-header reveal">
+        <div>
+          <div class="eyebrow">02 · One connected machine</div>
+          <h2 class="display-h2">
+            Four tools. One aircraft.<br/>
+            <em>None of them speaking.</em>
+          </h2>
+        </div>
+        <p class="lead" style="margin-top:0;">
+          Separate apps for maintenance, inventory, procurement, and operations don't automate anything—they just move paper onto glass. That isn't automation. It's digitalization.
+        </p>
+      </div>
+
+      <div class="silo-canvas reveal" id="silo-canvas">
+        <div id="silo-marquee">
+          <div class="sel-frame">
+            <span class="sel-stem"></span><span class="sel-knob"></span>
+            <span class="sel-h tl"></span><span class="sel-h tc"></span><span class="sel-h tr"></span>
+            <span class="sel-h ml"></span><span class="sel-h mr"></span>
+            <span class="sel-h bl"></span><span class="sel-h bc"></span><span class="sel-h br"></span>
+          </div>
+        </div>
+
+        <div class="silo-cards-row" id="silo-row">
+          <div class="silo-card" data-silo="0">
+            <div>
+              <div class="sc-num"><span>01</span><span class="sc-state">Isolated</span></div>
+              <h3>Maintenance</h3>
+              <p>Work order calls for a bearing. Nobody in stores sees it until someone walks over.</p>
+            </div>
+            <div class="sc-meta">P/N 407-040-001 · Logged</div>
+          </div>
+          <div class="silo-card" data-silo="1">
+            <div>
+              <div class="sc-num"><span>02</span><span class="sc-state">Isolated</span></div>
+              <h3>Inventory</h3>
+              <p>Shelf count lives in a separate binder. Zero visibility into what's already spoken for.</p>
+            </div>
+            <div class="sc-meta">Bin B-04 · Unlinked</div>
+          </div>
+          <div class="silo-card" data-silo="2">
+            <div>
+              <div class="sc-num"><span>03</span><span class="sc-state">Isolated</span></div>
+              <h3>Procurement</h3>
+              <p>Part number re-typed into an email thread. Revision checked twice, still uncertain.</p>
+            </div>
+            <div class="sc-meta">PO-8812 · Re-typed 3×</div>
+          </div>
+          <div class="silo-card" data-silo="3">
+            <div>
+              <div class="sc-num"><span>04</span><span class="sc-state">Isolated</span></div>
+              <h3>Operations</h3>
+              <p>Flight scheduled at dawn. Paper journey log still sitting on the clipboard.</p>
+            </div>
+            <div class="sc-meta">C-FAHR · Status unknown</div>
+          </div>
+        </div>
+
+        <div class="silo-thread"><div class="silo-thread-fill" id="silo-thread-fill"></div></div>
+      </div>
+
+      <!-- Two Stray Parts uniting from the disconnected silos: Turbine & Tail Boom -->
+      <div class="silo-parts-row">
+        <div class="part-anchor" data-part="turbine" id="anchor-turbine">
+          <div class="part-svg-slot" data-slot="turbine"></div>
+          <div class="part-meta">
+            <strong>Turbine cowling</strong>
+            <span>Separated · 03 / 06</span>
+          </div>
+        </div>
+        <div class="part-anchor" data-part="tailboom" id="anchor-tailboom">
+          <div class="part-svg-slot" data-slot="tailboom"></div>
+          <div class="part-meta">
+            <strong>Tail boom &amp; fin</strong>
+            <span>Separated · 04 / 06</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       SECTION 5: QUIET AI, HUMAN IN THE LOOP — DAYS FOLDED INTO MINUTES
+       =================================================================== -->
+  <section class="section-band" id="intelligence">
+    <div class="container">
+      <div class="logbook-spread">
+        <div class="photo-plate reveal">
+          <img src="assets/plate-logbook.jpg" alt="Sunlit open flight logbook and graphite-and-orange pen on warm limestone" id="parallax-logbook" />
+        </div>
+
+        <div class="reveal">
+          <div class="eyebrow">03 · Quiet intelligence · Human in the loop</div>
+          <h2 class="display-h2">
+            Days of work.<br/>
+            <em>Folded into minutes.</em>
+          </h2>
+          <p class="lead">
+            AI that never forces itself on you and never acts behind your back. It reads the handwritten logbook, checks every directive, and prepares the package—then stops, and hands you the pen.
+          </p>
+
+          <!-- Scroll-driven folding days -> calm human sign-off -->
+          <div class="time-fold-widget" id="time-fold-widget">
+            <div class="days-row" id="days-row">
+              <div class="day-tile"><div class="dt-lbl">MON</div><div class="dt-task">Transcribe paper flight logs</div></div>
+              <div class="day-tile"><div class="dt-lbl">TUE</div><div class="dt-task">Cross-check AD / SB limits</div></div>
+              <div class="day-tile"><div class="dt-lbl">WED</div><div class="dt-task">Verify shelf &amp; lead times</div></div>
+              <div class="day-tile"><div class="dt-lbl">THU</div><div class="dt-task">Assemble work package</div></div>
+            </div>
+
+            <div class="hitl-panel">
+              <div class="hitl-head">
+                <span>Prepared in 2 min 14 sec</span>
+                <span>Human in the loop</span>
+              </div>
+              <div class="hitl-line"><span>Journey log #482 · C-FAHR</span><span>+3.4 FH · 6 cycles</span></div>
+              <div class="hitl-line"><span>AMP rule check · 142 items</span><span>Verified · 0 conflicts</span></div>
+              <div class="hitl-line"><span>Required parts · Bin A-02</span><span>Reserved</span></div>
+              <div class="hitl-sign-row">
+                <span>The machine prepares. You sign.</span>
+                <div class="pin-row" id="hitl-pins">
+                  <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+                  <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stray Part 5: Panoramic Canopy -->
+          <div style="margin-top:26px; display:flex; justify-content:flex-end;">
+            <div class="part-anchor" data-part="canopy" id="anchor-canopy">
+              <div class="part-svg-slot" data-slot="canopy"></div>
+              <div class="part-meta">
+                <strong>Glass canopy</strong>
+                <span>Clarity of view · 05 / 06</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       SECTION 6: PAIN 3 — SUPPORT (INTERACTIVE LIGHT-MODE SPLIT WIPE)
+       =================================================================== -->
+  <section class="section-band stone" id="support">
+    <div class="container">
+      <div class="silo-header reveal" style="margin-bottom:28px;">
+        <div>
+          <div class="eyebrow">04 · When it matters</div>
+          <h2 class="display-h2">
+            An aircraft on the ramp<br/>
+            <em>doesn't wait three business days.</em>
+          </h2>
+        </div>
+        <!-- Stray Part 6: Main Rotor System -->
+        <div class="part-anchor" data-part="rotor" id="anchor-rotor">
+          <div class="part-svg-slot" data-slot="rotor"></div>
+          <div class="part-meta">
+            <strong>Main rotor</strong>
+            <span>Final piece · 06 / 06</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Homage to "Same power. Different aim." — drag or scroll to wipe! -->
+      <div class="wipe-stage reveal" id="wipe-stage" title="Drag or scroll to compare">
+        <div class="wipe-side wipe-left">
+          <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#7a7770;">
+            The usual answer
+          </div>
+          <div class="wipe-tickets">
+            <div class="wt-item"><span>Ticket #48,291 · C-FAHR AOG — Need immediate sign unlock</span><span class="wt-wait">Est. 3–5 days</span></div>
+            <div class="wt-item"><span>Ticket #48,292 · Re: Urgent — Still waiting on Tier 2</span><span class="wt-wait">In queue</span></div>
+            <div class="wt-item"><span>No-Reply · "How would you rate our support portal?"</span><span class="wt-wait">Auto-closed</span></div>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:11px;color:#8a867e;">
+            Support as a firewall.
+          </div>
+        </div>
+
+        <div class="wipe-side wipe-right" id="wipe-right">
+          <div class="wipe-right-inner">
+            <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--orange);">
+              How it should feel
+            </div>
+            <div class="wipe-right-quote">
+              When something stops turning, you shouldn't have to file a ticket.<br/>
+              <em>You should reach the people who built it.</em>
+            </div>
+            <div class="wipe-right-meta">
+              <span class="live-dot"></span>
+              <span>Direct human support · No tiers · Standing beside your crew</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="wipe-handle"><span class="wipe-knob">drag ↔</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       SECTION 7: CLOSING HORIZON & FRONT-PAGE DOORWAY
+       =================================================================== -->
+  <section class="closing-horizon" id="contact">
+    <div class="closing-horizon-bg">
+      <img src="assets/plate-horizon.jpg" alt="" />
+    </div>
+    <div class="closing-inner reveal">
+      <canvas id="radial-mark-canvas" width="248" height="248"></canvas>
+      <h2 class="display-h1" style="font-size:clamp(40px, 4.8vw, 66px);">
+        What if the system finally felt<br/>
+        <em>as clear as the sky?</em>
+      </h2>
+      <p class="lead" style="margin:20px auto 0; text-align:center;">
+        One complete operating system for helicopter operators—maintenance, inventory, procurement, and operations—crafted for the people on the floor.
+      </p>
+
+      <div class="closing-box">
+        <div class="sel-frame">
+          <span class="sel-stem"></span><span class="sel-knob"></span>
+          <span class="sel-h tl"></span><span class="sel-h tc"></span><span class="sel-h tr"></span>
+          <span class="sel-h ml"></span><span class="sel-h mr"></span>
+          <span class="sel-h bl"></span><span class="sel-h bc"></span><span class="sel-h br"></span>
+        </div>
+        <strong style="font-size:18px;letter-spacing:-0.02em;">sotro</strong>
+        <span class="sep"></span>
+        <a href="mailto:hello@sotro.com" class="primary">hello@sotro.com</a>
+        <span class="sep"></span>
+        <a href="#top">Sign in</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>SOTRO AVIATION</span>
+    <span>BUILT FOR THE PEOPLE WHO KEEP MACHINES IN THE AIR</span>
+  </div>
+</footer>
+
+<!-- ===================================================================
+     SUBTLE BOTTOM-RIGHT CORNER HELICOPTER MINIATURE
+     Quietly assembles piece-by-piece as stray parts glide down from sections
+     =================================================================== -->
+<aside id="corner-heli" aria-label="Miniature helicopter assembling as you read">
+  <svg id="corner-heli-svg" viewBox="0 0 240 104" xmlns="http://www.w3.org/2000/svg">
+    <!-- Faint architectural blueprint silhouette -->
+    <g class="heli-ghost" stroke-width="0.9">
+      <!-- Skids ghost -->
+      <path d="M84 91 L176 91 Q186 91 190 83 M108 91 L113 73 M156 91 L152 73" />
+      <!-- Fuselage ghost -->
+      <path d="M90 55 C94 42, 118 37, 148 39 C174 41, 198 54, 203 67 C205 74, 193 78, 174 78 L112 78 C96 78, 86 68, 90 55 Z" />
+      <!-- Turbine ghost -->
+      <path d="M96 42 C104 33, 134 31, 152 38 L148 44 L96 46 Z" />
+      <!-- Tail boom & fin ghost -->
+      <path d="M22 48 L92 50 L92 61 L22 53 Z M16 28 L29 28 L25 53 L15 53 Z M18 53 L26 53 L23 64 L17 64 Z" />
+      <!-- Canopy ghost -->
+      <path d="M148 40 C172 42, 194 53, 199 64 L160 64 L148 40 Z" />
+      <!-- Rotor ghost -->
+      <path d="M126 33 L126 19 M46 19 L206 19" />
+    </g>
+
+    <!-- 1. LANDING SKIDS -->
+    <g class="heli-piece" id="mini-skids">
+      <line x1="108" y1="90" x2="113" y2="73" stroke="#141311" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="156" y1="90" x2="152" y2="73" stroke="#141311" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="111" y1="83" x2="154" y2="83" stroke="#7d776d" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M84 91 L176 91 Q186 91 190 83" fill="none" stroke="#48443d" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M182 90 Q187 89 190 83" fill="none" stroke="#e85d04" stroke-width="2.8" stroke-linecap="round"/>
+    </g>
+
+    <!-- 2. MAIN FUSELAGE AIRFRAME -->
+    <g class="heli-piece" id="mini-fuselage">
+      <path d="M90 55 C94 42, 118 37, 148 39 C174 41, 198 54, 203 67 C205 74, 193 78, 174 78 L112 78 C96 78, 86 68, 90 55 Z"
+            fill="#f1ede4" stroke="#141311" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M96 71 L188 71" stroke="#e85d04" stroke-width="2.1" stroke-linecap="round"/>
+      <rect x="118" y="47" width="22" height="16" rx="3" fill="#252320" opacity="0.88"/>
+    </g>
+
+    <!-- 3. TURBINE ENGINE & COWLING -->
+    <g class="heli-piece" id="mini-turbine">
+      <path d="M96 42 C104 32, 134 30, 153 38 L148 43 L96 46 Z"
+            fill="#e5dfd3" stroke="#141311" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M88 39 L97 39 L97 45 L88 45 Z" fill="#48443d" stroke="#141311" stroke-width="1"/>
+      <line x1="147" y1="36" x2="152" y2="39" stroke="#e85d04" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <!-- 4. TAIL BOOM, STABILIZER & TAIL ROTOR -->
+    <g class="heli-piece" id="mini-tailboom">
+      <path d="M22 48 L92 49 L92 61 L22 53 Z" fill="#f1ede4" stroke="#141311" stroke-width="1.3" stroke-linejoin="round"/>
+      <!-- Vertical swept fin & ventral fin -->
+      <path d="M16 28 L29 28 L25 53 L15 53 Z" fill="#f1ede4" stroke="#141311" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M18 53 L26 53 L23 64 L17 64 Z" fill="#252320" stroke="#141311" stroke-width="1.1"/>
+      <!-- Horizontal stabilizer orange tip -->
+      <rect x="44" y="45" width="9" height="8" rx="1" fill="#e85d04"/>
+      <!-- Tail rotor blades -->
+      <circle cx="20" cy="49" r="3" fill="#141311"/>
+      <line x1="13" y1="39" x2="27" y2="59" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="13" y1="39" x2="15" y2="42" stroke="#e85d04" stroke-width="2" stroke-linecap="round"/>
+      <line x1="25" y1="56" x2="27" y2="59" stroke="#e85d04" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <!-- 5. SMOKED PANORAMIC CANOPY -->
+    <g class="heli-piece" id="mini-canopy">
+      <path d="M148 40 C172 42, 194 53, 200 65 L154 65 C150 65, 146 61, 146 56 L146 42 Z"
+            fill="#1e1d1b" stroke="#141311" stroke-width="1.3" stroke-linejoin="round"/>
+      <!-- Subtle glass sunlight sheen -->
+      <path d="M156 44 C172 46, 185 52, 192 60" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+
+    <!-- 6. MAIN ROTOR MAST & BLADES -->
+    <g class="heli-piece" id="mini-rotor">
+      <line x1="126" y1="33" x2="126" y2="19" stroke="#141311" stroke-width="2.8" stroke-linecap="round"/>
+      <rect x="121" y="25" width="10" height="3.2" rx="1" fill="#e85d04"/>
+      <rect x="120" y="17" width="12" height="4" rx="1.5" fill="#141311"/>
+      <line x1="42" y1="19" x2="210" y2="19" stroke="#141311" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="42" y1="19" x2="52" y2="19" stroke="#e85d04" stroke-width="2.8" stroke-linecap="round"/>
+      <line x1="200" y1="19" x2="210" y2="19" stroke="#e85d04" stroke-width="2.8" stroke-linecap="round"/>
+      <!-- Subtle spin shimmer once complete -->
+      <ellipse class="rotor-spin-blur" cx="126" cy="19" rx="84" ry="2.2" fill="rgba(232,93,4,0.28)"/>
+    </g>
+  </svg>
+  <div class="corner-meta">
+    <div class="corner-pips" id="corner-pips">
+      <span class="corner-pip"></span><span class="corner-pip"></span><span class="corner-pip"></span>
+      <span class="corner-pip"></span><span class="corner-pip"></span><span class="corner-pip"></span>
+    </div>
+    <span id="corner-label">0 / 6 parts</span>
+  </div>
+</aside>
+
+<!-- Flying piece transit overlay -->
+<div id="flight-overlay"></div>
+
+<script>
+/* ============================================================================
+   1. PROCEDURAL SOTRO RADIAL BRAND MARK (Nav SVG + Closing Canvas)
+   ============================================================================ */
+(function drawBrandMarks() {
+  // Small sharp SVG mark in top navigation
+  const navSvg = document.getElementById('nav-brand-svg');
+  const cx = 20, cy = 20, r = 17, count = 32;
+  let html = '';
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2;
+    const deg = (i / count) * 360;
+    let wLen = 0.25;
+    if (deg >= 330 || deg <= 28) wLen = 0.92;
+    else if (deg >= 168 && deg <= 228) wLen = 0.86;
+    const x2 = cx + Math.cos(a) * r, y2 = cy + Math.sin(a) * r;
+    const xw = cx + Math.cos(a) * r * wLen, yw = cy + Math.sin(a) * r * wLen;
+    html += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#e85d04" stroke-opacity="0.38" stroke-width="0.65"/>`;
+    if (wLen > 0.5) {
+      html += `<line x1="${cx}" y1="${cy}" x2="${xw.toFixed(1)}" y2="${yw.toFixed(1)}" stroke="#e85d04" stroke-width="1.6" stroke-linecap="round"/>`;
+    }
+  }
+  navSvg.innerHTML = html;
+
+  // Breathing high-res radial mark at closing horizon
+  const canvas = document.getElementById('radial-mark-canvas');
+  const ctx = canvas.getContext('2d');
+  function renderMark(t) {
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(W/2, H/2);
+    const R = W * 0.45;
+    const rays = 64;
+    for (let i = 0; i < rays; i++) {
+      const base = (i / rays) * Math.PI * 2;
+      const ang = base + Math.sin(t * 0.0007) * 0.02;
+      ctx.strokeStyle = 'rgba(232, 93, 4, 0.42)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(ang) * R, Math.sin(ang) * R);
+      ctx.stroke();
+
+      const deg = ((base * 180 / Math.PI) % 360 + 360) % 360;
+      let wing = 0;
+      if (deg >= 332 || deg <= 26) {
+        const d = deg >= 332 ? deg - 332 : deg + 28;
+        wing = 0.35 + 0.62 * Math.sin((d / 56) * Math.PI);
+      } else if (deg >= 165 && deg <= 228) {
+        wing = 0.28 + 0.56 * Math.sin(((deg - 165) / 63) * Math.PI);
+      } else if (deg > 26 && deg < 165) {
+        wing = 0.14 + 0.08 * Math.abs(Math.cos(base));
+      } else {
+        wing = 0.16 + 0.10 * Math.sin(((deg - 228) / 104) * Math.PI);
+      }
+      if (wing > 0.12) {
+        ctx.strokeStyle = '#e85d04';
+        ctx.lineWidth = 1.8 + wing * 3.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(ang) * R * wing, Math.sin(ang) * R * wing);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    requestAnimationFrame(renderMark);
+  }
+  requestAnimationFrame(renderMark);
+})();
+
+/* ============================================================================
+   2. HERO LIVE SPREADSHEET TAKEOVER (Immediate calm animation on load)
+   ============================================================================ */
+(function heroTakeover() {
+  const fxVal = document.getElementById('fx-val');
+  const note = document.getElementById('hero-sel-note');
+  const typedEl = document.getElementById('hero-typed');
+  const phrase = 'There has to be a quieter way.';
+  let i = 0;
+
+  setTimeout(() => {
+    fxVal.classList.add('questioning');
+    fxVal.innerHTML = 'What actually keeps it in the air?<span class="caret"></span>';
+    note.classList.add('show');
+    const iv = setInterval(() => {
+      i++;
+      typedEl.innerHTML = phrase.slice(0, i) + '<span class="caret"></span>';
+      if (i >= phrase.length) clearInterval(iv);
+    }, 36);
+  }, 650);
+})();
+
+/* ============================================================================
+   3. POPULATE STRAY SECTION PARTS (Exact matching SVG art for each piece!)
+   ============================================================================ */
+const partSvgDefs = {
+  skids: {
+    viewBox: '80 70 116 26',
+    markup: `
+      <line x1="108" y1="90" x2="113" y2="73" stroke="#141311" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="156" y1="90" x2="152" y2="73" stroke="#141311" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="111" y1="83" x2="154" y2="83" stroke="#7d776d" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M84 91 L176 91 Q186 91 190 83" fill="none" stroke="#48443d" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M182 90 Q187 89 190 83" fill="none" stroke="#e85d04" stroke-width="3" stroke-linecap="round"/>
+    `
+  },
+  fuselage: {
+    viewBox: '84 35 124 47',
+    markup: `
+      <path d="M90 55 C94 42, 118 37, 148 39 C174 41, 198 54, 203 67 C205 74, 193 78, 174 78 L112 78 C96 78, 86 68, 90 55 Z"
+            fill="#f1ede4" stroke="#141311" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M96 71 L188 71" stroke="#e85d04" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="118" y="47" width="22" height="16" rx="3" fill="#252320" opacity="0.88"/>
+    `
+  },
+  turbine: {
+    viewBox: '84 28 74 22',
+    markup: `
+      <path d="M96 42 C104 32, 134 30, 153 38 L148 43 L96 46 Z"
+            fill="#e5dfd3" stroke="#141311" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M88 39 L97 39 L97 45 L88 45 Z" fill="#48443d" stroke="#141311" stroke-width="1.1"/>
+      <line x1="147" y1="36" x2="152" y2="39" stroke="#e85d04" stroke-width="2.2" stroke-linecap="round"/>
+    `
+  },
+  tailboom: {
+    viewBox: '10 24 88 44',
+    markup: `
+      <path d="M22 48 L92 49 L92 61 L22 53 Z" fill="#f1ede4" stroke="#141311" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M16 28 L29 28 L25 53 L15 53 Z" fill="#f1ede4" stroke="#141311" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M18 53 L26 53 L23 64 L17 64 Z" fill="#252320" stroke="#141311" stroke-width="1.2"/>
+      <rect x="44" y="45" width="9" height="8" rx="1" fill="#e85d04"/>
+      <circle cx="20" cy="49" r="3.2" fill="#141311"/>
+      <line x1="13" y1="39" x2="27" y2="59" stroke="#141311" stroke-width="2" stroke-linecap="round"/>
+      <line x1="13" y1="39" x2="15" y2="42" stroke="#e85d04" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="25" y1="56" x2="27" y2="59" stroke="#e85d04" stroke-width="2.2" stroke-linecap="round"/>
+    `
+  },
+  canopy: {
+    viewBox: '142 36 62 33',
+    markup: `
+      <path d="M148 40 C172 42, 194 53, 200 65 L154 65 C150 65, 146 61, 146 56 L146 42 Z"
+            fill="#1e1d1b" stroke="#141311" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M156 44 C172 46, 185 52, 192 60" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.6" stroke-linecap="round"/>
+    `
+  },
+  rotor: {
+    viewBox: '38 12 176 26',
+    markup: `
+      <line x1="126" y1="33" x2="126" y2="19" stroke="#141311" stroke-width="3.2" stroke-linecap="round"/>
+      <rect x="121" y="25" width="10" height="3.4" rx="1" fill="#e85d04"/>
+      <rect x="120" y="17" width="12" height="4.4" rx="1.5" fill="#141311"/>
+      <line x1="42" y1="19" x2="210" y2="19" stroke="#141311" stroke-width="2.8" stroke-linecap="round"/>
+      <line x1="42" y1="19" x2="52" y2="19" stroke="#e85d04" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="200" y1="19" x2="210" y2="19" stroke="#e85d04" stroke-width="3.2" stroke-linecap="round"/>
+    `
+  }
+};
+
+const flightOverlay = document.getElementById('flight-overlay');
+const partKeys = ['skids', 'fuselage', 'turbine', 'tailboom', 'canopy', 'rotor'];
+const partTrackers = partKeys.map((key) => {
+  const def = partSvgDefs[key];
+  const slot = document.querySelector(`[data-slot="${key}"]`);
+  slot.innerHTML = `<svg viewBox="${def.viewBox}" xmlns="http://www.w3.org/2000/svg">${def.markup}</svg>`;
+
+  // Create dedicated floating clone for smooth Bezier transit into corner helicopter
+  const flyer = document.createElement('div');
+  flyer.className = 'flying-piece';
+  flyer.innerHTML = `<svg width="96" height="46" viewBox="${def.viewBox}" xmlns="http://www.w3.org/2000/svg">${def.markup}</svg>`;
+  flightOverlay.appendChild(flyer);
+
+  return {
+    key,
+    anchor: document.getElementById('anchor-' + key),
+    slot,
+    mini: document.getElementById('mini-' + key),
+    flyer,
+    locked: false
+  };
+});
+
+/* ============================================================================
+   4. SCROLL REVEAL OBSERVER
+   ============================================================================ */
+const revObs = new IntersectionObserver((entries) => {
+  entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.14 });
+document.querySelectorAll('.reveal').forEach((el) => revObs.observe(el));
+
+/* ============================================================================
+   5. INTERACTIVE SPLIT-SCREEN WIPE (Mouse Drag + Scroll Assistance)
+   ============================================================================ */
+let userWipeOverride = null;
+const wipeStage = document.getElementById('wipe-stage');
+const wipeRight = document.getElementById('wipe-right');
+const wipeHandle = document.getElementById('wipe-handle');
+
+function applyWipe(pct) {
+  const p = Math.max(6, Math.min(94, pct));
+  wipeRight.style.clipPath = `inset(0 0 0 ${p}%)`;
+  wipeHandle.style.left = p + '%';
+}
+let draggingWipe = false;
+function updateWipeFromEvent(e) {
+  const r = wipeStage.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  userWipeOverride = ((clientX - r.left) / r.width) * 100;
+  applyWipe(userWipeOverride);
+}
+wipeStage.addEventListener('mousedown', (e) => { draggingWipe = true; updateWipeFromEvent(e); });
+window.addEventListener('mousemove', (e) => { if (draggingWipe) updateWipeFromEvent(e); });
+window.addEventListener('mouseup', () => { draggingWipe = false; });
+wipeStage.addEventListener('touchstart', (e) => { draggingWipe = true; updateWipeFromEvent(e); }, { passive: true });
+window.addEventListener('touchmove', (e) => { if (draggingWipe) updateWipeFromEvent(e); }, { passive: true });
+window.addEventListener('touchend', () => { draggingWipe = false; });
+
+/* ============================================================================
+   6. MASTER 60FPS SCROLL CHOREOGRAPHY
+      - Smooth Parallax Plates
+      - Clutter Peel (Section 3)
+      - Silo Unification (Section 4)
+      - Folding Calendar & Human Sign-Off (Section 5)
+      - Support Split-Screen Wipe (Section 6)
+      - Subtle Section-to-Corner Helicopter Part Flight!
+   ============================================================================ */
+const clamp = (v, lo=0, hi=1) => Math.max(lo, Math.min(hi, v));
+const easeInOut = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+const scrollLine = document.getElementById('scroll-line');
+const hangarImg = document.getElementById('parallax-hangar');
+const logbookImg = document.getElementById('parallax-logbook');
+const clarityStage = document.getElementById('clarity-stage');
+const noiseLayers = [0,1,2].map(i => document.getElementById('noise-' + i));
+const siloCanvas = document.getElementById('silo-canvas');
+const siloRow = document.getElementById('silo-row');
+const siloCards = Array.from(document.querySelectorAll('.silo-card'));
+const siloMarquee = document.getElementById('silo-marquee');
+const siloThread = document.getElementById('silo-thread-fill');
+const timeWidget = document.getElementById('time-fold-widget');
+const dayTiles = Array.from(document.querySelectorAll('.day-tile'));
+const hitlPins = Array.from(document.querySelectorAll('#hitl-pins .pin-dot'));
+const cornerHeli = document.getElementById('corner-heli');
+const cornerPips = Array.from(document.querySelectorAll('#corner-pips .corner-pip'));
+const cornerLabel = document.getElementById('corner-label');
+
+// Progress [0..1] of an element passing through the viewport
+function sectionProgress(el, startVH = 0.85, endVH = 0.25) {
+  const r = el.getBoundingClientRect();
+  const vh = window.innerHeight;
+  return clamp((vh * startVH - r.top) / (vh * (startVH - endVH) + r.height * 0.45));
+}
+
+function tick() {
+  const vh = window.innerHeight;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+  const scrollPct = clamp(window.scrollY / maxScroll);
+  scrollLine.style.width = (scrollPct * 100).toFixed(2) + '%';
+
+  // 1. Subtle cinematic parallax on medium-format plates
+  if (hangarImg) {
+    const r = hangarImg.parentElement.getBoundingClientRect();
+    const t = clamp((vh - r.top) / (vh + r.height));
+    hangarImg.style.transform = `translate3d(0, ${(t - 0.5) * 38}px, 0) scale(${1.07 - t * 0.06})`;
+  }
+  if (logbookImg) {
+    const r = logbookImg.parentElement.getBoundingClientRect();
+    const t = clamp((vh - r.top) / (vh + r.height));
+    logbookImg.style.transform = `scale(${1.06 - t * 0.05})`;
+  }
+
+  // 2. Section 3 — Peel away legacy clutter layers smoothly
+  const cP = sectionProgress(clarityStage, 0.78, 0.16);
+  noiseLayers.forEach((nl, idx) => {
+    const localT = easeInOut(clamp((cP - idx * 0.20) / 0.34));
+    const dir = idx % 2 === 0 ? -1 : 1;
+    nl.style.opacity = (1 - localT).toFixed(3);
+    nl.style.transform = `translate3d(${dir * localT * 110}px, ${-localT * 36}px, 0) rotate(${dir * localT * 5}deg) scale(${1 - localT * 0.12})`;
+  });
+
+  // 3. Section 4 — Pull 4 disconnected silos into one continuous pane
+  const sP = sectionProgress(siloCanvas, 0.78, 0.18);
+  const mergeT = easeInOut(clamp((sP - 0.12) / 0.62));
+  siloRow.style.gap = `${(28 - mergeT * 27).toFixed(1)}px`;
+  siloMarquee.style.opacity = (Math.sin(clamp((sP - 0.08) / 0.70) * Math.PI) * 0.9).toFixed(3);
+  siloThread.style.width = `${(mergeT * 100).toFixed(1)}%`;
+  siloCards.forEach((card, idx) => {
+    const unified = mergeT > 0.62;
+    card.classList.toggle('unified', unified);
+    const st = card.querySelector('.sc-state');
+    st.textContent = unified ? 'Connected' : 'Isolated';
+    if (mergeT > 0.78) {
+      card.style.borderRadius = idx === 0 ? '6px 0 0 6px' : idx === 3 ? '0 6px 6px 0' : '0';
+      card.style.backgroundColor = '#fefdfb';
+    } else {
+      card.style.borderRadius = '6px';
+      card.style.backgroundColor = '#f8f6f1';
+    }
+  });
+
+  // 4. Section 5 — Fold 4 days into minutes + fill human sign-off PIN
+  const tP = sectionProgress(timeWidget, 0.82, 0.22);
+  const foldT = easeInOut(clamp(tP / 0.55));
+  dayTiles.forEach((tile, idx) => {
+    tile.style.transform = `translateX(${-foldT * idx * 42}%) scaleX(${1 - foldT * 0.45})`;
+    tile.style.opacity = (1 - foldT * 0.58).toFixed(3);
+  });
+  const filledPins = Math.floor(clamp((tP - 0.35) / 0.55) * 6.3);
+  hitlPins.forEach((dot, idx) => dot.classList.toggle('on', idx < filledPins));
+
+  // 5. Section 6 — Support split-screen wipe (auto-wipes on scroll unless dragged by user)
+  if (userWipeOverride === null) {
+    const wP = sectionProgress(wipeStage, 0.80, 0.18);
+    // Wipes from right (82% ticket wall visible) across to left (18% -> sunlit clarity dominates!)
+    const wipePct = 82 - easeInOut(wP) * 68;
+    applyWipe(wipePct);
+  }
+
+  // 6. SUBTLE BOTTOM-RIGHT CORNER HELICOPTER ASSEMBLY (Section-to-Corner Bezier Flight!)
+  const miniBox = cornerHeli.getBoundingClientRect();
+  let lockedCount = 0;
+
+  partTrackers.forEach((pt) => {
+    const aRect = pt.slot.getBoundingClientRect();
+    // Departure window: starts gliding once the stray part crosses the upper-middle of viewport
+    // (or near the bottom of the page so the final piece always arrives cleanly!)
+    const triggerStart = vh * 0.50;
+    const triggerEnd   = vh * 0.12;
+    let t = clamp((triggerStart - aRect.top) / (triggerStart - triggerEnd));
+    // Ensure all 6 lock reliably if scrolled all the way to footer
+    if (scrollPct > 0.94) t = Math.max(t, clamp((scrollPct - 0.94) / 0.04));
+
+    const targetRect = pt.mini.getBoundingClientRect();
+    const tx = targetRect.left + targetRect.width * 0.5;
+    const ty = targetRect.top + targetRect.height * 0.5;
+
+    if (t <= 0.01) {
+      pt.anchor.classList.remove('departed');
+      pt.flyer.style.opacity = '0';
+      pt.mini.classList.remove('locked', 'flash');
+      pt.locked = false;
+    } else if (t >= 0.97) {
+      pt.anchor.classList.add('departed');
+      pt.flyer.style.opacity = '0';
+      if (!pt.locked) {
+        pt.locked = true;
+        pt.mini.classList.add('locked', 'flash');
+        setTimeout(() => pt.mini.classList.remove('flash'), 420);
+      } else {
+        pt.mini.classList.add('locked');
+      }
+      lockedCount++;
+    } else {
+      // Mid-flight along a graceful curved Bezier arc directly into its exact corner slot!
+      pt.anchor.classList.add('departed');
+      pt.mini.classList.remove('locked');
+      pt.locked = false;
+
+      const e = easeInOut(t);
+      const sx = aRect.left + aRect.width * 0.5;
+      const sy = aRect.top + aRect.height * 0.5;
+      // Graceful outward arc control point
+      const cx = (sx + tx) * 0.5 + 90;
+      const cy = Math.min(sy, ty) - 40;
+
+      const x = (1-e)*(1-e)*sx + 2*(1-e)*e*cx + e*e*tx;
+      const y = (1-e)*(1-e)*sy + 2*(1-e)*e*cy + e*e*ty;
+      const scale = 1.0 - e * 0.42;
+      const rot = Math.sin(e * Math.PI) * -12;
+
+      pt.flyer.style.opacity = '1';
+      pt.flyer.style.transform = `translate3d(${(x - 48).toFixed(1)}px, ${(y - 23).toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
+    }
+  });
+
+  cornerPips.forEach((pip, idx) => pip.classList.toggle('on', idx < lockedCount));
+  cornerHeli.classList.toggle('complete', lockedCount === partTrackers.length);
+  cornerLabel.textContent = lockedCount === partTrackers.length
+    ? 'Ready to fly'
+    : `${lockedCount} / ${partTrackers.length} parts`;
+
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sotro — 4 Endless-Loop Options ("One System Connected Everything")</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f8f6f1;
+    --ink: #141311;
+    --ink-2: #46423b;
+    --ink-3: #7d776c;
+    --orange: #e85d04;
+    --font-serif: "Instrument Serif", Georgia, serif;
+    --font-sans: "Karla", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "IBM Plex Mono", Menlo, monospace;
+  }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Same sunlit Sotro sky backdrop */
+  .sky-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .sky-bg img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0.92;
+  }
+  .sky-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 90% 65% at 50% 30%, rgba(255,253,248,0.52), rgba(248,246,241,0.16) 70%);
+  }
+
+  .page {
+    position: relative;
+    z-index: 2;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 22px 28px 28px;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .top-bar .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 8px;
+  }
+  .top-bar .eyebrow::before {
+    content: ""; width: 16px; height: 1px; background: var(--orange);
+  }
+  .top-bar h1 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(30px, 3.2vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .top-bar h1 em { font-style: italic; color: var(--ink-2); }
+
+  .mode-tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(254, 253, 251, 0.78);
+    border: 1px solid rgba(20, 19, 17, 0.10);
+    backdrop-filter: blur(10px);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+  }
+  .mode-tabs button {
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    font-family: inherit;
+    font-size: inherit;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .mode-tabs button.active {
+    background: var(--ink);
+    color: #f8f6f1;
+  }
+
+  /* 2x2 Comparison Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .grid.focus-mode {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    position: relative;
+    border-radius: 16px;
+    background: rgba(254, 253, 251, 0.42);
+    border: 1px solid rgba(20, 19, 17, 0.09);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 20px 22px 18px;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    cursor: pointer;
+  }
+  .card:hover {
+    border-color: rgba(232, 93, 4, 0.34);
+    box-shadow: 0 18px 44px rgba(20, 19, 17, 0.05);
+  }
+  .grid.focus-mode .card:not(.focused) {
+    display: none;
+  }
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .card-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--orange);
+  }
+  .card-title {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .card-hint {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+
+  .stage-box {
+    position: relative;
+    width: 100%;
+    height: 274px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .grid.focus-mode .stage-box {
+    height: 460px;
+  }
+  .stage-box canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sky-bg" aria-hidden="true">
+  <img src="assets/plate-sky.jpg" alt="" />
+</div>
+
+<div class="page">
+  <div class="top-bar">
+    <div>
+      <div class="eyebrow">Slide 2 · Continuous Endless Loops · Zero Clutter</div>
+      <h1>Four animated options for <em>one connected system</em></h1>
+    </div>
+    <div class="mode-tabs" role="tablist">
+      <button type="button" class="active" data-view="all">All 4 side-by-side</button>
+      <button type="button" data-view="0">01 Rotor Ring</button>
+      <button type="button" data-view="1">02 Infinity Loop</button>
+      <button type="button" data-view="2">03 Core Pulse</button>
+      <button type="button" data-view="3">04 Holding Pattern</button>
+    </div>
+  </div>
+
+  <div class="grid" id="options-grid">
+    <!-- OPTION 1: THE ROTOR RING -->
+    <article class="card" data-opt="0">
+      <div class="card-head">
+        <div>
+          <span class="card-tag">Option 01</span>
+          <span class="card-title"> · The Rotor Ring</span>
+        </div>
+        <span class="card-hint">Click to expand</span>
+      </div>
+      <div class="stage-box">
+        <canvas id="canvas-opt-0"></canvas>
+      </div>
+    </article>
+
+    <!-- OPTION 2: THE INFINITY LOOP (LEMNISCATE) -->
+    <article class="card" data-opt="1">
+      <div class="card-head">
+        <div>
+          <span class="card-tag">Option 02</span>
+          <span class="card-title"> · The Infinity Loop (∞)</span>
+        </div>
+        <span class="card-hint">Click to expand</span>
+      </div>
+      <div class="stage-box">
+        <canvas id="canvas-opt-1"></canvas>
+      </div>
+    </article>
+
+    <!-- OPTION 3: THE MAINTENANCE HEARTBEAT -->
+    <article class="card" data-opt="2">
+      <div class="card-head">
+        <div>
+          <span class="card-tag">Option 03</span>
+          <span class="card-title"> · The Maintenance Heartbeat</span>
+        </div>
+        <span class="card-hint">Click to expand</span>
+      </div>
+      <div class="stage-box">
+        <canvas id="canvas-opt-2"></canvas>
+      </div>
+    </article>
+
+    <!-- OPTION 4: THE HOLDING-PATTERN CURRENT -->
+    <article class="card" data-opt="3">
+      <div class="card-head">
+        <div>
+          <span class="card-tag">Option 04</span>
+          <span class="card-title"> · The Holding-Pattern Current</span>
+        </div>
+        <span class="card-hint">Click to expand</span>
+      </div>
+      <div class="stage-box">
+        <canvas id="canvas-opt-3"></canvas>
+      </div>
+    </article>
+  </div>
+</div>
+
+<script>
+const grid = document.getElementById('options-grid');
+const cards = Array.from(document.querySelectorAll('.card'));
+const tabBtns = Array.from(document.querySelectorAll('.mode-tabs button'));
+
+function setView(view) {
+  tabBtns.forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  if (view === 'all') {
+    grid.classList.remove('focus-mode');
+    cards.forEach(c => {
+      c.classList.remove('focused');
+      c.querySelector('.card-hint').textContent = 'Click to expand';
+    });
+  } else {
+    grid.classList.add('focus-mode');
+    cards.forEach(c => {
+      const hit = c.dataset.opt === view;
+      c.classList.toggle('focused', hit);
+      c.querySelector('.card-hint').textContent = hit ? 'Click to show all 4' : 'Click to expand';
+    });
+  }
+  resizeCanvases();
+}
+
+tabBtns.forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+cards.forEach(c => c.addEventListener('click', () => {
+  if (grid.classList.contains('focus-mode') && c.classList.contains('focused')) {
+    setView('all');
+  } else {
+    setView(c.dataset.opt);
+  }
+}));
+
+const canvases = [0, 1, 2, 3].map(i => {
+  const el = document.getElementById('canvas-opt-' + i);
+  return { el, ctx: el.getContext('2d'), w: 500, h: 300 };
+});
+
+function resizeCanvases() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvases.forEach(c => {
+    const r = c.el.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return;
+    c.w = r.width; c.h = r.height;
+    c.el.width = Math.floor(r.width * dpr);
+    c.el.height = Math.floor(r.height * dpr);
+    c.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  });
+}
+window.addEventListener('resize', resizeCanvases);
+resizeCanvases();
+
+function drawFourStar(ctx, x, y, r, color, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  const inner = r * 0.24;
+  ctx.moveTo(x, y - r);
+  ctx.lineTo(x + inner, y - inner);
+  ctx.lineTo(x + r, y);
+  ctx.lineTo(x + inner, y + inner);
+  ctx.lineTo(x, y + r);
+  ctx.lineTo(x - inner, y + inner);
+  ctx.lineTo(x - r, y);
+  ctx.lineTo(x - inner, y - inner);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawGlowOrb(ctx, x, y, coreR, glowR, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, glowR);
+  g.addColorStop(0, 'rgba(232, 93, 4, 0.85)');
+  g.addColorStop(0.42, 'rgba(232, 93, 4, 0.24)');
+  g.addColorStop(1, 'rgba(232, 93, 4, 0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, glowR, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#e85d04';
+  ctx.beginPath(); ctx.arc(x, y, coreR, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawLabel(ctx, text, x, y, align, size, energy, isPrimary = false) {
+  ctx.save();
+  ctx.font = `400 ${size}px "Instrument Serif", Georgia, serif`;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  // Soft sunlit halo behind typography so it breathes effortlessly on clouds
+  ctx.shadowColor = 'rgba(248, 246, 241, 0.96)';
+  ctx.shadowBlur = 12;
+  const r = Math.round(92 - energy * 72);
+  const g = Math.round(86 - energy * 67);
+  const b = Math.round(78 - energy * 61);
+  ctx.fillStyle = isPrimary
+    ? `rgb(${Math.round(20 + (1-energy)*26)}, ${Math.round(19 + (1-energy)*24)}, ${Math.round(17 + (1-energy)*22)})`
+    : `rgb(${r}, ${g}, ${b})`;
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+/* ============================================================================
+   OPTION 1: THE ROTOR RING
+   Unbroken luminous signal glides continuously around a helicopter rotor ring,
+   smoothly illuminating Maintenance -> Inventory -> Procurement -> Operations
+   with zero stops and zero resets!
+   ============================================================================ */
+function renderOpt0(c, t) {
+  const { ctx, w, h } = c;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w * 0.5, cy = h * 0.5;
+  const R = Math.min(w * 0.26, h * 0.30);
+  const fontSize = Math.max(22, Math.min(32, h * 0.088));
+
+  // Delicate outer rotor-disc reference hairline + subtle breathing inner halo
+  ctx.save();
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.13)';
+  ctx.lineWidth = 1.15;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.06)';
+  ctx.setLineDash([3, 5]);
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.72, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // Continuous unbroken orbital angle (starts North at Maintenance = -PI/2, clockwise forever!)
+  const speed = 0.78;
+  const headAngle = -Math.PI * 0.5 + t * speed;
+
+  // Silky comet trail along the ring (drawn as smooth fading arc segments)
+  const trailLen = Math.PI * 0.72;
+  const steps = 42;
+  for (let i = 0; i < steps; i++) {
+    const u0 = i / steps;
+    const u1 = (i + 1) / steps;
+    const a0 = headAngle - trailLen * (1 - u0);
+    const a1 = headAngle - trailLen * (1 - u1);
+    ctx.strokeStyle = `rgba(232, 93, 4, ${(u1 * u1 * 0.78).toFixed(3)})`;
+    ctx.lineWidth = 1.0 + u1 * 1.8;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, a0, a1);
+    ctx.stroke();
+  }
+
+  // Opposite subtle counter-echo comet (creates balanced rotor symmetry!)
+  const echoAngle = headAngle + Math.PI;
+  for (let i = 0; i < 20; i++) {
+    const u1 = (i + 1) / 20;
+    const a0 = echoAngle - 0.55 * (1 - i / 20);
+    const a1 = echoAngle - 0.55 * (1 - u1);
+    ctx.strokeStyle = `rgba(232, 93, 4, ${(u1 * u1 * 0.24).toFixed(3)})`;
+    ctx.lineWidth = 0.9 + u1 * 0.7;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, a0, a1);
+    ctx.stroke();
+  }
+
+  // Soft spinning 4-blade hairline crosshair inside hub (ultra-subtle rotorcraft nod!)
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(t * 0.32);
+  ctx.strokeStyle = 'rgba(232, 93, 4, 0.16)';
+  ctx.lineWidth = 0.9;
+  for (let k = 0; k < 4; k++) {
+    const a = k * Math.PI * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 6, Math.sin(a) * 6);
+    ctx.lineTo(Math.cos(a) * (R * 0.36), Math.sin(a) * (R * 0.36));
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(232, 93, 4, 0.45)';
+  ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Four cardinal nodes (Maintenance at North!)
+  const nodes = [
+    { name: 'Maintenance', angle: -Math.PI * 0.5, lx: 0, ly: -24, align: 'center', primary: true },
+    { name: 'Inventory',   angle: 0,              lx: 18, ly: 0,  align: 'left' },
+    { name: 'Procurement', angle: Math.PI * 0.5,  lx: 0, ly: 24,  align: 'center' },
+    { name: 'Operations',  angle: Math.PI,        lx: -18, ly: 0, align: 'right' }
+  ];
+
+  nodes.forEach(n => {
+    const nx = cx + Math.cos(n.angle) * R;
+    const ny = cy + Math.sin(n.angle) * R;
+    // Smooth periodic angular proximity (100% continuous, zero jump at 2*PI!)
+    const diff = Math.atan2(Math.sin(headAngle - n.angle), Math.cos(headAngle - n.angle));
+    const energy = Math.exp(-Math.pow(diff / 0.55, 2));
+
+    // Gentle expanding ripple right after comet sweeps across the node!
+    if (diff > 0 && diff < 1.35) {
+      const rp = diff / 1.35;
+      ctx.strokeStyle = `rgba(232, 93, 4, ${((1 - rp) * 0.42).toFixed(3)})`;
+      ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.arc(nx, ny, 4 + rp * 18, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    if (n.primary) {
+      drawFourStar(ctx, nx, ny, 6.2 + energy * 2.4, '#e85d04', 0.72 + energy * 0.28);
+    } else {
+      ctx.fillStyle = energy > 0.25 ? '#e85d04' : '#46423b';
+      ctx.beginPath(); ctx.arc(nx, ny, 3.0 + energy * 1.5, 0, Math.PI * 2); ctx.fill();
+    }
+    drawLabel(ctx, n.name, nx + n.lx, ny + n.ly, n.align, n.primary ? fontSize * 1.12 : fontSize, energy, n.primary);
+  });
+
+  // Glowing comet head
+  drawGlowOrb(ctx, cx + Math.cos(headAngle) * R, cy + Math.sin(headAngle) * R, 3.3, 14, 1);
+}
+
+/* ============================================================================
+   OPTION 2: THE INFINITY LOOP (∞ LEMNISCATE)
+   True mathematical figure-eight centered directly on Maintenance!
+   Operations on left loop, Inventory & Procurement on right loop — luminous
+   flow passes endlessly through Maintenance on every single cycle!
+   ============================================================================ */
+function lemniscate(cx, cy, ax, ay, u) {
+  // Smooth Bernoulli lemniscate (never stops, C-infinity continuous!)
+  const s = Math.sin(u), c = Math.cos(u);
+  const denom = 1 + s * s;
+  return [cx + (ax * c) / denom, cy + (ay * s * c) / denom];
+}
+
+function renderOpt1(c, t) {
+  const { ctx, w, h } = c;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w * 0.5, cy = h * 0.54;
+  const ax = Math.min(w * 0.245, 178);
+  const ay = Math.min(h * 0.44, 126);
+  const fontSize = Math.max(21, Math.min(30, h * 0.084));
+
+  // Base ultra-fine infinity curve
+  ctx.save();
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.14)';
+  ctx.lineWidth = 1.15;
+  ctx.beginPath();
+  for (let i = 0; i <= 160; i++) {
+    const u = (i / 160) * Math.PI * 2;
+    const [x, y] = lemniscate(cx, cy, ax, ay, u);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+
+  // Two opposing endless luminous streams flowing seamlessly along the infinity curve!
+  const uHead = (t * 0.72) % (Math.PI * 2);
+  const streams = [
+    { head: uHead, alpha: 0.85, len: 1.15 },
+    { head: uHead + Math.PI, alpha: 0.48, len: 0.85 }
+  ];
+
+  streams.forEach(st => {
+    const steps = 40;
+    for (let i = 0; i < steps; i++) {
+      const f0 = i / steps, f1 = (i + 1) / steps;
+      const p0 = lemniscate(cx, cy, ax, ay, st.head - st.len * (1 - f0));
+      const p1 = lemniscate(cx, cy, ax, ay, st.head - st.len * (1 - f1));
+      ctx.strokeStyle = `rgba(232, 93, 4, ${(f1 * f1 * st.alpha).toFixed(3)})`;
+      ctx.lineWidth = 1.0 + f1 * 1.9;
+      ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+    }
+    const [hx, hy] = lemniscate(cx, cy, ax, ay, st.head);
+    drawGlowOrb(ctx, hx, hy, st.alpha > 0.7 ? 3.2 : 2.3, st.alpha > 0.7 ? 14 : 9, st.alpha);
+  });
+
+  // cos(u) === 0 at center crossing!
+  const centerEnergy = Math.exp(-Math.pow(Math.cos(uHead) / 0.28, 2));
+
+  // Center heart: Maintenance cleanly lifted well ABOVE the infinity lobes (wide-open sky!)
+  if (centerEnergy > 0.15) {
+    drawGlowOrb(ctx, cx, cy, 3.6, 22, centerEnergy * 0.55);
+  }
+  drawFourStar(ctx, cx, cy, 6.8 + centerEnergy * 2.5, '#e85d04', 0.82 + centerEnergy * 0.18);
+  // Delicate vertical hairline connecting Maintenance title down to the infinity heart
+  ctx.save();
+  ctx.strokeStyle = 'rgba(232, 93, 4, 0.26)';
+  ctx.lineWidth = 0.85;
+  ctx.beginPath(); ctx.moveTo(cx, cy - 14); ctx.lineTo(cx, cy - Math.max(54, ay * 0.54) + 14); ctx.stroke();
+  ctx.restore();
+  drawLabel(ctx, 'Maintenance', cx, cy - Math.max(58, ay * 0.58), 'center', fontSize * 1.14, centerEnergy, true);
+
+  // Satellite stations cleanly clear on left apex, right apex & right-bottom lobe!
+  const stations = [
+    { name: 'Operations',  u: Math.PI,        ox: -15, oy: 0,  align: 'right' },
+    { name: 'Inventory',   u: 0,              ox: 15,  oy: 0,  align: 'left' },
+    { name: 'Procurement', u: Math.PI * 0.28, ox: 0,   oy: 24, align: 'center' }
+  ];
+  stations.forEach(s => {
+    const [sx, sy] = lemniscate(cx, cy, ax, ay, s.u);
+    const d1 = Math.atan2(Math.sin(uHead - s.u), Math.cos(uHead - s.u));
+    const d2 = Math.atan2(Math.sin(uHead + Math.PI - s.u), Math.cos(uHead + Math.PI - s.u));
+    const energy = Math.max(Math.exp(-Math.pow(d1 / 0.42, 2)), Math.exp(-Math.pow(d2 / 0.42, 2)) * 0.7);
+    ctx.fillStyle = energy > 0.25 ? '#e85d04' : '#46423b';
+    ctx.beginPath(); ctx.arc(sx, sy, 2.8 + energy * 1.6, 0, Math.PI * 2); ctx.fill();
+    drawLabel(ctx, s.name, sx + s.ox, sy + s.oy, s.align, fontSize, energy);
+  });
+}
+
+/* ============================================================================
+   OPTION 3: THE MAINTENANCE HEARTBEAT
+   Calm concentric sunlit radar ripples radiate endlessly outward from
+   Maintenance inside a luminous center core — sweeping across Operations,
+   Inventory & Procurement in pure unbroken rhythm, drawing gentle return beads back!
+   ============================================================================ */
+function renderOpt2(c, t) {
+  const { ctx, w, h } = c;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w * 0.5, cy = h * 0.46;
+  const maxR = Math.min(w * 0.33, h * 0.43);
+  const orbitR = maxR * 0.72;
+  const coreR = Math.max(44, Math.min(58, h * 0.165));
+  const fontSize = Math.max(21, Math.min(29, h * 0.082));
+
+  // 3 phase-staggered endless concentric ripples expanding seamlessly from the Maintenance core!
+  const waveCount = 3;
+  const cycle = 3.6;
+  const waveRadii = [];
+  for (let i = 0; i < waveCount; i++) {
+    const phase = ((t / cycle) + i / waveCount) % 1;
+    const r = coreR + phase * (maxR - coreR + 18);
+    waveRadii.push({ r, phase });
+    const alpha = Math.sin(phase * Math.PI) * 0.42;
+    ctx.strokeStyle = `rgba(232, 93, 4, ${alpha.toFixed(3)})`;
+    ctx.lineWidth = 1.35 - phase * 0.6;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // Faint architectural orbital reference ring
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.08)';
+  ctx.setLineDash([2.5, 5]);
+  ctx.beginPath(); ctx.arc(cx, cy, orbitR * 1.05, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const baseAngles = [-Math.PI * 0.84, -Math.PI * 0.16, Math.PI * 0.5];
+  const names = ['Operations', 'Inventory', 'Procurement'];
+
+  names.forEach((name, i) => {
+    const a = baseAngles[i] + Math.sin(t * 0.45 + i * 2.1) * 0.035;
+    const nx = cx + Math.cos(a) * orbitR * 1.32;
+    const ny = cy + Math.sin(a) * orbitR * 0.88;
+    const dist = Math.hypot(nx - cx, ny - cy);
+
+    let energy = 0;
+    waveRadii.forEach(wr => {
+      const e = Math.exp(-Math.pow((wr.r - dist) / 18, 2));
+      if (e > energy) energy = e;
+    });
+
+    // Radial tether starting cleanly from the perimeter of the Maintenance core disc
+    const ux = (nx - cx) / dist, uy = (ny - cy) / dist;
+    const sx = cx + ux * coreR, sy = cy + uy * coreR;
+    ctx.strokeStyle = `rgba(20, 19, 17, ${(0.09 + energy * 0.14).toFixed(3)})`;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(nx, ny); ctx.stroke();
+
+    // Return light bead gliding continuously inward from satellite -> Maintenance core perimeter!
+    const retPhase = ((t / 2.8) + i * 0.333) % 1;
+    const rx = nx + (sx - nx) * retPhase;
+    const ry = ny + (sy - ny) * retPhase;
+    const retAlpha = Math.sin(retPhase * Math.PI) * 0.72;
+    drawGlowOrb(ctx, rx, ry, 2.0, 7, retAlpha);
+
+    ctx.fillStyle = energy > 0.25 ? '#e85d04' : '#46423b';
+    ctx.beginPath(); ctx.arc(nx, ny, 3.0 + energy * 1.8, 0, Math.PI * 2); ctx.fill();
+
+    const lx = i === 0 ? nx - 14 : (i === 1 ? nx + 14 : nx);
+    const ly = i === 2 ? ny + 22 : ny;
+    const align = i === 0 ? 'right' : (i === 1 ? 'left' : 'center');
+    drawLabel(ctx, name, lx, ly, align, fontSize, energy);
+  });
+
+  // Clean breathing alabaster core medallion so "Maintenance" reads razor-sharp with ZERO lines behind it!
+  const pulse = 0.5 + 0.5 * Math.sin(t * (Math.PI * 2 / (cycle / waveCount)));
+  ctx.save();
+  ctx.fillStyle = 'rgba(252, 250, 245, 0.94)';
+  ctx.beginPath(); ctx.arc(cx, cy, coreR, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = `rgba(232, 93, 4, ${(0.32 + pulse * 0.36).toFixed(3)})`;
+  ctx.lineWidth = 1.25;
+  ctx.stroke();
+  ctx.restore();
+
+  drawFourStar(ctx, cx, cy - 18, 4.4 + pulse * 1.1, '#e85d04', 0.9);
+  drawLabel(ctx, 'Maintenance', cx, cy + 5, 'center', fontSize * 1.0, 0.8 + pulse * 0.2, true);
+}
+
+/* ============================================================================
+   OPTION 4: THE HOLDING-PATTERN CURRENT
+   Minimalist aviation racetrack / closed-loop holding pattern with smooth
+   continuous laminar slipstream pulses gliding endlessly through all 4 stations!
+   ============================================================================ */
+function evalStadium(cx, cy, halfStraight, radius, uNorm) {
+  const u = ((uNorm % 1) + 1) % 1;
+  const Lstraight = halfStraight * 2;
+  const Larc = Math.PI * radius;
+  const total = 2 * Lstraight + 2 * Larc;
+  let d = u * total;
+
+  if (d <= Lstraight) return [cx - halfStraight + d, cy - radius];
+  d -= Lstraight;
+  if (d <= Larc) {
+    const a = -Math.PI * 0.5 + (d / Larc) * Math.PI;
+    return [cx + halfStraight + Math.cos(a) * radius, cy + Math.sin(a) * radius];
+  }
+  d -= Larc;
+  if (d <= Lstraight) return [cx + halfStraight - d, cy + radius];
+  d -= Lstraight;
+  const a = Math.PI * 0.5 + (d / Larc) * Math.PI;
+  return [cx - halfStraight + Math.cos(a) * radius, cy + Math.sin(a) * radius];
+}
+
+function renderOpt3(c, t) {
+  const { ctx, w, h } = c;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w * 0.5, cy = h * 0.5;
+  const rad = Math.min(h * 0.21, 54);
+  const hs = Math.min(w * 0.165, 138);
+  const fontSize = Math.max(21, Math.min(29, h * 0.084));
+
+  // Sleek razor-thin closed aviation holding-pattern track
+  ctx.save();
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.14)';
+  ctx.lineWidth = 1.15;
+  ctx.beginPath();
+  for (let i = 0; i <= 140; i++) {
+    const [x, y] = evalStadium(cx, cy, hs, rad, i / 140);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.stroke();
+
+  // Inner concentric holding-pattern whisper track
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.05)';
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const [x, y] = evalStadium(cx, cy, hs * 0.92, rad * 0.74, i / 120);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // Three evenly spaced continuous laminar orange slipstreams flowing endlessly around the loop!
+  const speed = 0.13;
+  const pulseHeads = [
+    (t * speed) % 1,
+    (t * speed + 0.333) % 1,
+    (t * speed + 0.666) % 1
+  ];
+
+  pulseHeads.forEach((head, idx) => {
+    const tailLen = 0.14;
+    const steps = 28;
+    const baseAlpha = idx === 0 ? 0.85 : 0.42;
+    for (let i = 0; i < steps; i++) {
+      const f0 = i / steps, f1 = (i + 1) / steps;
+      const p0 = evalStadium(cx, cy, hs, rad, head - tailLen * (1 - f0));
+      const p1 = evalStadium(cx, cy, hs, rad, head - tailLen * (1 - f1));
+      ctx.strokeStyle = `rgba(232, 93, 4, ${(f1 * f1 * baseAlpha).toFixed(3)})`;
+      ctx.lineWidth = 1.0 + f1 * (idx === 0 ? 1.8 : 1.1);
+      ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+    }
+    const [hx, hy] = evalStadium(cx, cy, hs, rad, head);
+    drawGlowOrb(ctx, hx, hy, idx === 0 ? 3.2 : 2.1, idx === 0 ? 13 : 8, baseAlpha);
+  });
+
+  // Four exact symmetrical stations around the closed holding pattern:
+  const Lstraight = hs * 2, Larc = Math.PI * rad, total = 2 * Lstraight + 2 * Larc;
+  const exactStations = [
+    { name: 'Maintenance', u: (Lstraight * 0.5) / total,                           ox: 0,   oy: -24, align: 'center', primary: true },
+    { name: 'Inventory',   u: (Lstraight + Larc * 0.5) / total,                    ox: 18,  oy: 0,   align: 'left' },
+    { name: 'Procurement', u: (Lstraight + Larc + Lstraight * 0.5) / total,        ox: 0,   oy: 26,  align: 'center' },
+    { name: 'Operations',  u: (2 * Lstraight + Larc * 1.5) / total,                ox: -18, oy: 0,   align: 'right' }
+  ];
+
+  exactStations.forEach(s => {
+    const [sx, sy] = evalStadium(cx, cy, hs, rad, s.u);
+    let energy = 0;
+    pulseHeads.forEach((hPos, idx) => {
+      let d = Math.abs(hPos - s.u);
+      d = Math.min(d, 1 - d);
+      const e = Math.exp(-Math.pow(d / 0.065, 2)) * (idx === 0 ? 1 : 0.55);
+      if (e > energy) energy = e;
+    });
+
+    if (s.primary) {
+      drawFourStar(ctx, sx, sy, 6.2 + energy * 2.2, '#e85d04', 0.78 + energy * 0.22);
+    } else {
+      ctx.fillStyle = energy > 0.25 ? '#e85d04' : '#46423b';
+      ctx.beginPath(); ctx.arc(sx, sy, 2.9 + energy * 1.5, 0, Math.PI * 2); ctx.fill();
+    }
+    drawLabel(ctx, s.name, sx + s.ox, sy + s.oy, s.align, s.primary ? fontSize * 1.12 : fontSize, energy, s.primary);
+  });
+}
+
+function tick(now) {
+  const t = now * 0.001;
+  renderOpt0(canvases[0], t);
+  renderOpt1(canvases[1], t);
+  renderOpt2(canvases[2], t);
+  renderOpt3(canvases[3], t);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

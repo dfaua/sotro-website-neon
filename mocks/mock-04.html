@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sotro — Clear as the Sky (Mock 04)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8f6f1;
+    --paper: rgba(254, 253, 251, 0.72);
+    --paper-strong: rgba(254, 253, 251, 0.90);
+    --ink: #141311;
+    --ink-2: #46423b;
+    --ink-3: #7d776c;
+    --line: rgba(20, 19, 17, 0.09);
+    --line-strong: rgba(20, 19, 17, 0.15);
+    --orange: #e85d04;
+    --orange-soft: rgba(232, 93, 4, 0.11);
+    --select: #2563eb;
+    --excel-green: #217346;
+    --font-serif: "Instrument Serif", "Iowan Old Style", "Baskerville", Georgia, serif;
+    --font-sans: "Karla", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    --max-w: 1180px;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--bg);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Subtle warm film grain */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0.024;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* =====================================================================
+     CONTINUOUS CINEMATIC ALPINE SKY & MOUNTAIN BACKDROP (FIXED LAYER)
+     ===================================================================== */
+  #sky-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: var(--bg);
+    pointer-events: none;
+  }
+  #sky-upper {
+    position: absolute;
+    inset: -6% 0;
+    width: 100%;
+    height: 112%;
+    object-fit: cover;
+    object-position: center 45%;
+    opacity: 0.92;
+    will-change: transform, opacity;
+  }
+  #sky-mountains {
+    position: absolute;
+    inset: -4% 0 0 0;
+    width: 100%;
+    height: 108%;
+    object-fit: cover;
+    object-position: center bottom;
+    opacity: 0.22;
+    will-change: transform, opacity;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 36%, rgba(0,0,0,1) 100%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 36%, rgba(0,0,0,1) 100%);
+  }
+  /* Soft sunlit warm radiance veil to keep ink typography luminous & effortless */
+  .sky-sun-veil {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 90% 65% at 50% 24%, rgba(255, 253, 248, 0.52) 0%, rgba(248, 246, 241, 0.14) 68%, rgba(248, 246, 241, 0) 100%);
+  }
+
+  /* =====================================================================
+     FADED MONOCHROME ARCHITECTURAL HELICOPTER BACKGROUND CANVAS
+     Assembles piece-by-piece in the sunlit sky -> Spins up & Takes Off!
+     ===================================================================== */
+  #heli-bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* =====================================================================
+     MINIMAL WEBSITE HEADER
+     ===================================================================== */
+  .site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 66px;
+    z-index: 50;
+    background: rgba(248, 246, 241, 0.56);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(20, 19, 17, 0.06);
+  }
+  .header-inner {
+    max-width: var(--max-w);
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 15.5px;
+    letter-spacing: -0.02em;
+  }
+  .brand svg { width: 22px; height: 22px; display: block; }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .nav-right a {
+    text-decoration: none;
+    color: inherit;
+    transition: color 0.2s;
+  }
+  .nav-right a:hover { color: var(--orange); }
+  .nav-pill {
+    padding: 6px 15px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    color: var(--ink) !important;
+    background: rgba(254, 253, 251, 0.72);
+  }
+  .nav-pill:hover { border-color: var(--orange); color: var(--orange) !important; }
+
+  #progress-line {
+    position: fixed;
+    top: 65px; left: 0;
+    height: 1.5px; width: 0%;
+    background: var(--orange);
+    z-index: 55;
+    opacity: 0.75;
+  }
+
+  /* =====================================================================
+     SELECTION-BOX MOTIF (Used sparingly on opening spreadsheet dismissal)
+     ===================================================================== */
+  .sel {
+    position: absolute;
+    inset: -2px;
+    border: 1.5px solid var(--select);
+    pointer-events: none;
+  }
+  .sel i {
+    position: absolute;
+    width: 7px; height: 7px;
+    background: #fff;
+    border: 1.5px solid var(--select);
+    border-radius: 1px;
+    transform: translate(-50%, -50%);
+  }
+  .sel i.tl { top: 0; left: 0; } .sel i.tc { top: 0; left: 50%; } .sel i.tr { top: 0; left: 100%; }
+  .sel i.ml { top: 50%; left: 0; } .sel i.mr { top: 50%; left: 100%; }
+  .sel i.bl { top: 100%; left: 0; } .sel i.bc { top: 100%; left: 50%; } .sel i.br { top: 100%; left: 100%; }
+  .sel b.stem {
+    position: absolute; top: -15px; left: 50%;
+    width: 1.5px; height: 15px; background: var(--select);
+    transform: translateX(-50%);
+  }
+  .sel b.knob {
+    position: absolute; top: -19px; left: 50%;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #fff; border: 1.5px solid var(--select);
+    transform: translate(-50%, -50%);
+  }
+
+  /* =====================================================================
+     FOREGROUND EDITORIAL FLOW (ALL POSITIVE, ULTRA-SPARSE, OPEN AIR)
+     ===================================================================== */
+  main {
+    position: relative;
+    z-index: 10;
+  }
+  .wrap {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 0 36px;
+  }
+
+  .beat {
+    min-height: 92vh;
+    padding: 130px 0 90px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+  .beat-center {
+    text-align: center;
+    align-items: center;
+  }
+
+  .title-xl {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(48px, 5.6vw, 80px);
+    line-height: 1.03;
+    letter-spacing: -0.024em;
+    color: var(--ink);
+  }
+  .title-xl em { font-style: italic; color: var(--ink-2); }
+
+  .sub-whisper {
+    margin-top: 20px;
+    font-size: clamp(16px, 1.45vw, 20px);
+    color: var(--ink-2);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  .eyebrow-quiet {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eyebrow-quiet::before {
+    content: "";
+    width: 16px; height: 1px;
+    background: var(--orange);
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  /* =====================================================================
+     HERO — BRIEF OPENING CONTRAST -> LEAVING THE OLD WAY BEHIND
+     ===================================================================== */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.96fr);
+    gap: 56px;
+    align-items: center;
+  }
+
+  .scroll-cue {
+    margin-top: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .scroll-cue .bar {
+    width: 1px; height: 34px;
+    background: var(--line-strong);
+    position: relative;
+    overflow: hidden;
+  }
+  .scroll-cue .bar::after {
+    content: "";
+    position: absolute;
+    left: 0; top: -12px;
+    width: 1px; height: 12px;
+    background: var(--orange);
+    animation: drop 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  @keyframes drop {
+    0% { top: -12px; opacity: 0; }
+    25% { opacity: 1; }
+    85% { top: 34px; opacity: 1; }
+    100% { top: 34px; opacity: 0; }
+  }
+
+  /* Brief framed spreadsheet that dissolves away as you start scrolling */
+  #hero-sheet-wrap {
+    position: relative;
+    will-change: transform, opacity;
+  }
+  .sheet-card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(20, 19, 17, 0.13);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 28px 66px rgba(20, 19, 17, 0.08);
+  }
+  .sheet-top {
+    height: 26px;
+    background: var(--excel-green);
+    color: rgba(255,255,255,0.92);
+    padding: 0 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px;
+  }
+  .sheet-fx {
+    height: 29px;
+    background: #fafaf8;
+    border-bottom: 1px solid #e2e0da;
+    display: flex; align-items: center;
+    font-family: var(--font-mono); font-size: 11px;
+  }
+  .sheet-fx .ref {
+    width: 46px; height: 100%; border-right: 1px solid #e2e0da;
+    display: flex; align-items: center; justify-content: center; color: #666;
+  }
+  .sheet-fx .val {
+    flex: 1; padding: 0 10px; color: #333;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sheet-fx .val.live {
+    font-family: var(--font-serif); font-style: italic; font-size: 15px; color: var(--ink);
+  }
+  .caret {
+    display: inline-block; width: 1.5px; height: 13px;
+    background: var(--select); vertical-align: -2px; margin-left: 2px;
+    animation: blink 0.9s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .sheet-tbl {
+    width: 100%; border-collapse: collapse;
+    font-family: var(--font-mono); font-size: 10.5px; table-layout: fixed;
+  }
+  .sheet-tbl th {
+    background: #f3f2ef; border-bottom: 1px solid #dcdad4; border-right: 1px solid #e8e6e0;
+    color: #666; font-weight: 500; font-size: 10px; height: 22px; text-align: left; padding: 0 7px;
+  }
+  .sheet-tbl td {
+    border-bottom: 1px solid #eeece6; border-right: 1px solid #f0eee8;
+    height: 27px; padding: 0 7px; color: #2f2d29;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .c-err { background: #fdecec; color: #b42318 !important; font-weight: 500; }
+  .c-warn { background: #fef5d8; color: #8a5600 !important; }
+  .c-ok { background: #e8f6ea; color: #196b24 !important; }
+  .c-sel { outline: 2px solid var(--excel-green); outline-offset: -2px; }
+  .sheet-foot {
+    height: 23px; background: #f3f2ef; border-top: 1px solid #dcdad4;
+    padding: 0 10px; display: flex; align-items: center; gap: 10px;
+    font-size: 10px; color: #666;
+  }
+  .sheet-foot span.on {
+    background: #fff; color: var(--excel-green); font-weight: 600;
+    padding: 2px 8px; border-top: 2px solid var(--excel-green);
+  }
+  #hero-popup {
+    position: absolute;
+    left: 24px; right: 24px; bottom: 40px;
+    background: rgba(254, 253, 251, 0.96);
+    backdrop-filter: blur(8px);
+    padding: 16px 20px;
+    box-shadow: 0 18px 42px rgba(20, 19, 17, 0.11);
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #hero-popup.show { opacity: 1; transform: translateY(0) scale(1); }
+  #hero-popup .hp-line {
+    font-family: var(--font-serif); font-size: 25px; color: var(--ink); line-height: 1.15;
+  }
+
+  /* =====================================================================
+     BEAT 1 — BUILT FOR THE HANDS ON THE AIRCRAFT (TRANSLUCENT SOTRO CLARITY)
+     ===================================================================== */
+  .clarity-pill-card {
+    margin-top: 44px;
+    width: min(560px, 92vw);
+    background: rgba(254, 253, 251, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(20, 19, 17, 0.11);
+    border-radius: 10px;
+    padding: 28px 34px;
+    box-shadow: 0 24px 60px rgba(20, 19, 17, 0.055);
+  }
+  .cp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cp-tail {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+  .cp-status {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--orange);
+    background: var(--orange-soft);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .cp-grid {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    text-align: left;
+  }
+  .cp-cell span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+  }
+  .cp-cell strong {
+    font-family: var(--font-mono);
+    font-size: 16.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  /* =====================================================================
+     BEAT 2 — ONE COMPLETE SYSTEM (BORDERLESS CONNECTED HORIZON LINE)
+     ===================================================================== */
+  .unity-strip {
+    margin-top: 52px;
+    width: min(920px, 94vw);
+    position: relative;
+    padding: 36px 28px 46px;
+    border-radius: 12px;
+    background: rgba(254, 253, 251, 0.62);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(20, 19, 17, 0.10);
+    box-shadow: 0 24px 60px rgba(20, 19, 17, 0.045);
+  }
+  .unity-cols {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    position: relative;
+    z-index: 2;
+  }
+  .unity-item {
+    text-align: center;
+    padding: 12px 10px;
+  }
+  .unity-item .u-num {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+    margin-bottom: 10px;
+    display: block;
+  }
+  .unity-item h3 {
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 2.5vw, 34px);
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .unity-item .u-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--orange);
+    margin: 22px auto 0;
+    position: relative;
+    z-index: 3;
+    box-shadow: 0 0 0 5px rgba(232, 93, 4, 0.14);
+  }
+  /* Continuous glowing thread connecting all four seamlessly */
+  .unity-rail {
+    position: absolute;
+    left: 12.5%;
+    right: 12.5%;
+    bottom: 59px;
+    height: 1.5px;
+    background: rgba(232, 93, 4, 0.22);
+    overflow: hidden;
+  }
+  .unity-rail::after {
+    content: "";
+    position: absolute;
+    top: 0; left: -30%;
+    width: 32%; height: 100%;
+    background: linear-gradient(90deg, rgba(232,93,4,0), #e85d04, rgba(232,93,4,0));
+    animation: flow-right 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  @keyframes flow-right {
+    0%   { left: -32%; }
+    100% { left: 100%; }
+  }
+
+  /* =====================================================================
+     BEAT 3 — DAYS INTO MINUTES · THE MACHINE PREPARES. YOU SIGN.
+     ===================================================================== */
+  .hitl-strip {
+    margin-top: 48px;
+    width: min(760px, 92vw);
+    background: rgba(254, 253, 251, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(20, 19, 17, 0.11);
+    border-radius: 12px;
+    padding: 30px 36px;
+    box-shadow: 0 24px 60px rgba(20, 19, 17, 0.05);
+  }
+  .hitl-flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr auto 1.2fr;
+    align-items: center;
+    gap: 14px;
+  }
+  .hf-step {
+    text-align: left;
+  }
+  .hf-step span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 5px;
+  }
+  .hf-step strong {
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .hf-arrow {
+    width: 28px;
+    height: 1px;
+    background: rgba(232, 93, 4, 0.45);
+    position: relative;
+  }
+  .hf-arrow::after {
+    content: "";
+    position: absolute;
+    right: 0; top: -2.5px;
+    width: 5px; height: 5px;
+    border-top: 1px solid var(--orange);
+    border-right: 1px solid var(--orange);
+    transform: rotate(45deg);
+  }
+  .hf-sign {
+    padding-left: 18px;
+    border-left: 2px solid var(--orange);
+    text-align: left;
+  }
+  .hf-sign .hfs-time {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--orange);
+  }
+  .hf-sign .hfs-lbl {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 20px;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+  .pin-dots {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .pin-dots span {
+    width: 7.5px; height: 7.5px;
+    border-radius: 50%;
+    border: 1.5px solid var(--orange);
+    transition: background 0.25s ease;
+  }
+  .pin-dots span.on { background: var(--orange); }
+
+  /* =====================================================================
+     BEAT 4 — HUMAN PRESENCE (WHEN IT MATTERS, WE ANSWER)
+     ===================================================================== */
+  .presence-pill {
+    margin-top: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 26px;
+    border-radius: 999px;
+    background: rgba(254, 253, 251, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(20, 19, 17, 0.11);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    color: var(--ink-2);
+    box-shadow: 0 18px 46px rgba(20, 19, 17, 0.05);
+  }
+  .beacon {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 0 0 0 rgba(232, 93, 4, 0.45);
+    animation: beacon-ring 2.2s ease-out infinite;
+  }
+  @keyframes beacon-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(232, 93, 4, 0.45); }
+    70%  { box-shadow: 0 0 0 12px rgba(232, 93, 4, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(232, 93, 4, 0); }
+  }
+
+  /* =====================================================================
+     FINALE — ALPINE MOUNTAIN HORIZON + HELICOPTER TAKEOFF
+     ===================================================================== */
+  .finale {
+    min-height: 100vh;
+    padding: 330px 32px 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: center;
+    position: relative;
+  }
+  #finale-radial {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 18px;
+    display: block;
+  }
+  .doorway {
+    margin-top: 38px;
+    display: inline-flex;
+    align-items: center;
+    gap: 20px;
+    padding: 13px 26px;
+    border-radius: 999px;
+    background: rgba(254, 253, 251, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(20, 19, 17, 0.12);
+    box-shadow: 0 20px 50px rgba(20, 19, 17, 0.08);
+  }
+  .doorway a {
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: color 0.2s;
+  }
+  .doorway a:hover, .doorway a.hot { color: var(--orange); }
+  .doorway .sep { width: 1px; height: 15px; background: var(--line-strong); }
+
+  #replay-flight {
+    margin-top: 22px;
+    background: none;
+    border: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.6s ease, color 0.2s ease;
+    pointer-events: none;
+  }
+  #replay-flight.show { opacity: 1; pointer-events: auto; }
+  #replay-flight:hover { color: var(--orange); }
+
+  .site-footer {
+    position: relative;
+    z-index: 10;
+    border-top: 1px solid rgba(20, 19, 17, 0.08);
+    background: rgba(248, 246, 241, 0.62);
+    backdrop-filter: blur(10px);
+    padding: 24px 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.07em;
+    color: var(--ink-3);
+  }
+  .footer-inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 0 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+    .unity-cols { grid-template-columns: repeat(2, 1fr); }
+    .unity-rail { display: none; }
+    .hitl-flow { grid-template-columns: 1fr; gap: 16px; }
+    .hf-arrow { display: none; }
+    .hf-sign { border-left: none; border-top: 2px solid var(--orange); padding-left: 0; padding-top: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CONTINUOUS ALPINE SKY & MOUNTAIN BACKDROP -->
+<div id="sky-stage" aria-hidden="true">
+  <img id="sky-upper" src="assets/plate-sky.jpg" alt="" />
+  <img id="sky-mountains" src="assets/plate-horizon.jpg" alt="" />
+  <div class="sky-sun-veil"></div>
+</div>
+
+<!-- FADED MONOCHROME AIRBUS H125 BACKGROUND ASSEMBLY + TAKEOFF CANVAS -->
+<canvas id="heli-bg-canvas" aria-hidden="true"></canvas>
+
+<div id="progress-line"></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 40 40" id="nav-mark" aria-hidden="true"></svg>
+      <span>sotro</span>
+    </a>
+    <nav class="nav-right">
+      <a href="#clarity">Clarity</a>
+      <a href="#system">One system</a>
+      <a href="#minutes">Minutes</a>
+      <a href="#contact" class="nav-pill">Sign in</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ===================================================================
+       HERO — BRIEF OPENING CONTRAST (ONLY ONCE AT TOP) -> SOTRO'S WORLD
+       =================================================================== -->
+  <section class="beat">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow-quiet">Sotro · Rotorcraft Operating System</div>
+          <h1 class="title-xl">
+            Leave the tabs<br/>
+            <em>behind.</em>
+          </h1>
+          <div class="sub-whisper">Four thousand parts. One quiet place.</div>
+          <div class="scroll-cue">
+            <span class="bar"></span>
+            <span>Scroll</span>
+          </div>
+        </div>
+
+        <div id="hero-sheet-wrap">
+          <div class="sheet-card">
+            <div class="sheet-top">
+              <span>FLEET_STATUS_FINAL_v14.xlsx</span>
+              <span style="opacity:0.75;">Read-Only</span>
+            </div>
+            <div class="sheet-fx">
+              <div class="ref">E4</div>
+              <div class="val" id="fx-val">=IFERROR(VLOOKUP(A4,'AMP_2023'!$A$2:$K$890,6,0)-D4,"CHECK")</div>
+            </div>
+            <table class="sheet-tbl">
+              <thead>
+                <tr>
+                  <th style="width:17%;">Tail</th>
+                  <th style="width:31%;">Component</th>
+                  <th style="width:16%;">TSN</th>
+                  <th style="width:18%;">Next Due</th>
+                  <th style="width:18%;">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>C-FAHR</td><td>Main Rotor Hub</td><td>4,812.4</td><td>4,850.0</td><td class="c-ok">OK</td></tr>
+                <tr><td>C-FAHR</td><td>Main Gearbox</td><td>2,491.0</td><td>2,500.0</td><td class="c-warn">DUE SOON</td></tr>
+                <tr><td>C-FAHR</td><td>Tail Drive Shaft</td><td>1,920.5</td><td class="c-err c-sel">#REF!</td><td class="c-err">ERROR</td></tr>
+                <tr><td>C-GSTR</td><td>AD CF-2023-63</td><td>4,812.4</td><td>4,800.0</td><td class="c-err">OVERDUE?</td></tr>
+                <tr><td>C-GSTR</td><td>Fuel Control Unit</td><td>1,744.8</td><td>1,750.0</td><td class="c-err">AOG RISK</td></tr>
+                <tr><td>C-FALP</td><td>Rotor Blade #1–4</td><td>4,110.0</td><td>5,000.0</td><td class="c-warn">MISMATCH</td></tr>
+                <tr><td>C-GMNT</td><td>Freewheeling Unit</td><td>2,994.0</td><td>3,000.0</td><td class="c-warn">CHECK PO</td></tr>
+              </tbody>
+            </table>
+            <div class="sheet-foot">
+              <span class="on">Fleet_All</span><span>AMP_2023_OLD</span><span>PO_Dave</span><span>Inv_Oct</span>
+              <span style="margin-left:auto;font-family:var(--font-mono);">19 tabs</span>
+            </div>
+
+            <div id="hero-popup">
+              <div class="sel">
+                <b class="stem"></b><b class="knob"></b>
+                <i class="tl"></i><i class="tc"></i><i class="tr"></i>
+                <i class="ml"></i><i class="mr"></i>
+                <i class="bl"></i><i class="bc"></i><i class="br"></i>
+              </div>
+              <div class="hp-line" id="hero-typed"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       BEAT 1 — POSITIVE: MADE FOR THE HANDS ON THE AIRCRAFT
+       =================================================================== -->
+  <section class="beat beat-center" id="clarity">
+    <div class="wrap" style="display:flex;flex-direction:column;align-items:center;">
+      <div class="reveal">
+        <div class="eyebrow-quiet">Clarity</div>
+        <h2 class="title-xl">
+          Made for the hands<br/>
+          <em>on the aircraft.</em>
+        </h2>
+        <div class="sub-whisper">Nothing on the screen you don't need.</div>
+      </div>
+
+      <div class="clarity-pill-card reveal">
+        <div class="cp-head">
+          <span class="cp-tail">C-FAHR</span>
+          <span class="cp-status">Airworthy · 41.6 hrs</span>
+        </div>
+        <div class="cp-grid">
+          <div class="cp-cell"><span>Next task</span><strong>100-Hr Insp</strong></div>
+          <div class="cp-cell"><span>Parts</span><strong>Reserved</strong></div>
+          <div class="cp-cell"><span>Status</span><strong>Clear</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       BEAT 2 — POSITIVE: ONE COMPLETE SYSTEM
+       =================================================================== -->
+  <section class="beat beat-center" id="system">
+    <div class="wrap" style="display:flex;flex-direction:column;align-items:center;">
+      <div class="reveal">
+        <div class="eyebrow-quiet">One complete system</div>
+        <h2 class="title-xl">
+          Every department.<br/>
+          <em>One living truth.</em>
+        </h2>
+      </div>
+
+      <div class="unity-strip reveal">
+        <div class="unity-cols">
+          <div class="unity-item"><span class="u-num">01</span><h3>Maintenance</h3><div class="u-dot"></div></div>
+          <div class="unity-item"><span class="u-num">02</span><h3>Inventory</h3><div class="u-dot"></div></div>
+          <div class="unity-item"><span class="u-num">03</span><h3>Procurement</h3><div class="u-dot"></div></div>
+          <div class="unity-item"><span class="u-num">04</span><h3>Operations</h3><div class="u-dot"></div></div>
+        </div>
+        <div class="unity-rail"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       BEAT 3 — POSITIVE: QUIET AI · HUMAN IN THE LOOP
+       =================================================================== -->
+  <section class="beat beat-center" id="minutes">
+    <div class="wrap" style="display:flex;flex-direction:column;align-items:center;">
+      <div class="reveal">
+        <div class="eyebrow-quiet">Human in the loop</div>
+        <h2 class="title-xl">
+          Days of work.<br/>
+          <em>Done in minutes.</em>
+        </h2>
+        <div class="sub-whisper">The machine prepares. You sign.</div>
+      </div>
+
+      <div class="hitl-strip reveal" id="hitl-strip">
+        <div class="hitl-flow">
+          <div class="hf-step"><span>01 · Read</span><strong>Flight log #482</strong></div>
+          <div class="hf-arrow"></div>
+          <div class="hf-step"><span>02 · Check</span><strong>142 AMP rules</strong></div>
+          <div class="hf-arrow"></div>
+          <div class="hf-step"><span>03 · Stage</span><strong>Parts reserved</strong></div>
+          <div class="hf-arrow"></div>
+          <div class="hf-sign">
+            <div class="hfs-time">02:14</div>
+            <div class="hfs-lbl">Ready to sign</div>
+            <div class="pin-dots" id="hitl-pins">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       BEAT 4 — POSITIVE: STANDING BESIDE YOU
+       =================================================================== -->
+  <section class="beat beat-center" id="support">
+    <div class="wrap" style="display:flex;flex-direction:column;align-items:center;">
+      <div class="reveal">
+        <div class="eyebrow-quiet">Direct support</div>
+        <h2 class="title-xl">
+          When it matters,<br/>
+          <em>we answer.</em>
+        </h2>
+        <div class="sub-whisper">Direct to the people who built it.</div>
+      </div>
+
+      <div class="presence-pill reveal">
+        <span class="beacon"></span>
+        <span>NO TICKET QUEUES · STANDING BESIDE YOUR CREW</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       FINALE — ALPINE MOUNTAIN HORIZON + MONOCHROME H125 TAKEOFF
+       =================================================================== -->
+  <section class="finale" id="contact">
+    <div class="reveal" style="position:relative;z-index:2;">
+      <canvas id="finale-radial" width="236" height="236"></canvas>
+      <h2 class="title-xl">
+        Clear as<br/>
+        <em>the sky.</em>
+      </h2>
+      <div class="doorway">
+        <strong style="font-size:17px;letter-spacing:-0.02em;">sotro</strong>
+        <span class="sep"></span>
+        <a href="mailto:hello@sotro.com" class="hot">hello@sotro.com</a>
+        <span class="sep"></span>
+        <a href="#top">Sign in</a>
+      </div>
+      <div>
+        <button id="replay-flight" type="button">↻ Replay takeoff</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>SOTRO AVIATION</span>
+    <span>BUILT FOR THE PEOPLE WHO KEEP ROTORCRAFT IN THE AIR</span>
+  </div>
+</footer>
+
+<script>
+/* ============================================================================
+   1. SOTRO RADIAL BRAND MARKS (Nav + Breathing Finale)
+   ============================================================================ */
+(function initMarks() {
+  const nav = document.getElementById('nav-mark');
+  let out = '';
+  for (let i = 0; i < 32; i++) {
+    const a = (i / 32) * Math.PI * 2, deg = (i / 32) * 360;
+    const w = (deg >= 330 || deg <= 28) ? 0.92 : (deg >= 168 && deg <= 228) ? 0.86 : 0.25;
+    out += `<line x1="20" y1="20" x2="${(20+Math.cos(a)*17).toFixed(1)}" y2="${(20+Math.sin(a)*17).toFixed(1)}" stroke="#e85d04" stroke-opacity="0.38" stroke-width="0.65"/>`;
+    if (w > 0.5) out += `<line x1="20" y1="20" x2="${(20+Math.cos(a)*17*w).toFixed(1)}" y2="${(20+Math.sin(a)*17*w).toFixed(1)}" stroke="#e85d04" stroke-width="1.6" stroke-linecap="round"/>`;
+  }
+  nav.innerHTML = out;
+
+  const cv = document.getElementById('finale-radial');
+  const ctx = cv.getContext('2d');
+  function loop(t) {
+    const W = cv.width, H = cv.height, R = W * 0.45;
+    ctx.clearRect(0, 0, W, H);
+    ctx.save(); ctx.translate(W/2, H/2);
+    for (let i = 0; i < 64; i++) {
+      const base = (i / 64) * Math.PI * 2;
+      const a = base + Math.sin(t * 0.0007) * 0.018;
+      ctx.strokeStyle = 'rgba(232, 93, 4, 0.40)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a)*R, Math.sin(a)*R); ctx.stroke();
+
+      const deg = ((base * 180 / Math.PI) % 360 + 360) % 360;
+      let wing = 0;
+      if (deg >= 332 || deg <= 26) wing = 0.35 + 0.62 * Math.sin(((deg >= 332 ? deg - 332 : deg + 28) / 56) * Math.PI);
+      else if (deg >= 165 && deg <= 228) wing = 0.28 + 0.56 * Math.sin(((deg - 165) / 63) * Math.PI);
+      else if (deg > 26 && deg < 165) wing = 0.14 + 0.08 * Math.abs(Math.cos(base));
+      else wing = 0.16 + 0.10 * Math.sin(((deg - 228) / 104) * Math.PI);
+      if (wing > 0.12) {
+        ctx.strokeStyle = '#e85d04';
+        ctx.lineWidth = 1.8 + wing * 3.3;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a)*R*wing, Math.sin(a)*R*wing); ctx.stroke();
+      }
+    }
+    ctx.restore();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ============================================================================
+   2. HERO BRIEF SPREADSHEET TAKEOVER (Live on load -> dissolves on scroll)
+   ============================================================================ */
+(function heroTakeover() {
+  const fx = document.getElementById('fx-val');
+  const pop = document.getElementById('hero-popup');
+  const typed = document.getElementById('hero-typed');
+  const phrase = 'There is a quieter way.';
+  let i = 0;
+  setTimeout(() => {
+    fx.classList.add('live');
+    fx.innerHTML = 'Start clean.<span class="caret"></span>';
+    pop.classList.add('show');
+    const iv = setInterval(() => {
+      i++;
+      typed.innerHTML = phrase.slice(0, i) + '<span class="caret"></span>';
+      if (i >= phrase.length) clearInterval(iv);
+    }, 36);
+  }, 550);
+})();
+
+/* ============================================================================
+   3. MONOCHROME ARCHITECTURAL AIRBUS H125 ENGINE (6 SEAMLESS PARTS + TAKEOFF!)
+      - Loads assets/heli-master.jpg (1344x756 pure white bg fine-art line drawing)
+      - Strips white to true alpha charcoal graphite ink (#181614)
+      - Slices into 6 EXACT pixel-aligned sub-assembly offscreen canvases
+      - Assembles gracefully in the background sky as you scroll
+      - Spins up rotor blur & TAKES OFF across the alpine mountains at the finale!
+   ============================================================================ */
+const heliCanvas = document.getElementById('heli-bg-canvas');
+const hCtx = heliCanvas.getContext('2d');
+
+let heliReady = false;
+let masterW = 1344, masterH = 756;
+let fullGhostCanvas = null;
+let partCanvases = [];
+
+// Exact normalized [0..1] polygon cut regions traced directly from the Airbus H125 elevation (1344x756):
+// Because every polygon tiles cleanly without overlap across the exact same canvas,
+// when all 6 reach offset (0,0) they reconstruct the unbroken master drawing to the sub-pixel!
+const HELI_PARTS = [
+  {
+    name: 'fuselage',
+    // Main cabin shell, doors, panoramic nose & forward VHF antenna
+    poly: [
+      [0.486, 0.486], [0.598, 0.486], [0.618, 0.402], [0.665, 0.402],
+      [0.755, 0.460], [0.755, 0.610], [0.640, 0.606], [0.585, 0.595], [0.486, 0.578]
+    ],
+    // Scroll window when this part drifts smoothly into place
+    appear: 0.04, start: 0.09, end: 0.25,
+    fromX: 0.14, fromY: 0.06, fromRot: -0.045
+  },
+  {
+    name: 'skids',
+    // Landing skid gear, angled struts, cross-tubes & boarding step
+    poly: [
+      [0.486, 0.578], [0.585, 0.595], [0.640, 0.606], [0.755, 0.610],
+      [0.755, 0.720], [0.470, 0.720], [0.470, 0.578]
+    ],
+    appear: 0.12, start: 0.18, end: 0.36,
+    fromX: 0.04, fromY: 0.20, fromRot: 0.04
+  },
+  {
+    name: 'turbine',
+    // Dorsal Arriel turbine cowling, rear exhaust shroud & deck
+    poly: [
+      [0.452, 0.417], [0.618, 0.417], [0.598, 0.486], [0.486, 0.486], [0.452, 0.486]
+    ],
+    appear: 0.26, start: 0.34, end: 0.50,
+    fromX: -0.05, fromY: -0.19, fromRot: -0.06
+  },
+  {
+    name: 'tailboom',
+    // Tapered tail boom & horizontal stabilizer (cleanly right of full tail-rotor sweep x=0.324 up to fuselage flange x=0.486)
+    poly: [
+      [0.324, 0.452], [0.452, 0.452], [0.452, 0.486], [0.486, 0.486],
+      [0.486, 0.615], [0.324, 0.615]
+    ],
+    appear: 0.40, start: 0.47, end: 0.64,
+    fromX: -0.20, fromY: 0.04, fromRot: 0.045
+  },
+  {
+    name: 'tailfin',
+    // Complete swept vertical fin, ventral skid guard & entire 2-blade tail rotor unobstructed
+    poly: [
+      [0.190, 0.330], [0.324, 0.330], [0.324, 0.615], [0.190, 0.615]
+    ],
+    appear: 0.54, start: 0.60, end: 0.76,
+    fromX: -0.18, fromY: -0.12, fromRot: -0.065
+  },
+  {
+    name: 'rotor',
+    // Starflex mast, swashplate hub & full horizontal main rotor blades
+    poly: [
+      [0.330, 0.310], [0.805, 0.310], [0.805, 0.402], [0.618, 0.402],
+      [0.618, 0.417], [0.330, 0.417]
+    ],
+    appear: 0.66, start: 0.72, end: 0.87,
+    fromX: 0.02, fromY: -0.24, fromRot: 0.035,
+    isRotor: true
+  }
+];
+
+function buildAlphaHelicopter(img) {
+  masterW = img.naturalWidth || 1344;
+  masterH = img.naturalHeight || 756;
+
+  // Step 1: Convert pure white background -> crisp transparent monochrome charcoal linework
+  const src = document.createElement('canvas');
+  src.width = masterW; src.height = masterH;
+  const sctx = src.getContext('2d', { willReadFrequently: true });
+  sctx.drawImage(img, 0, 0, masterW, masterH);
+  const imgData = sctx.getImageData(0, 0, masterW, masterH);
+  const d = imgData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const lum = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
+    // Crisp architectural ink ramp: near-white becomes 0 alpha, dark graphite strokes stay razor sharp
+    let a = Math.max(0, Math.min(255, (246 - lum) * 1.85));
+    if (a < 10) a = 0;
+    d[i]   = 22; // warm carbon graphite R
+    d[i+1] = 21; // G
+    d[i+2] = 19; // B
+    d[i+3] = a;
+  }
+  sctx.putImageData(imgData, 0, 0);
+  fullGhostCanvas = src;
+
+  // Step 2: Slice cleanly into 6 seamless pixel-registered offscreen canvases
+  partCanvases = HELI_PARTS.map((spec) => {
+    const c = document.createElement('canvas');
+    c.width = masterW; c.height = masterH;
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.beginPath();
+    spec.poly.forEach((pt, idx) => {
+      const px = pt[0] * masterW, py = pt[1] * masterH;
+      if (idx === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(src, 0, 0);
+    ctx.restore();
+    return c;
+  });
+
+  heliReady = true;
+}
+
+const heliImg = new Image();
+heliImg.onload = () => buildAlphaHelicopter(heliImg);
+heliImg.src = 'assets/heli-master.jpg';
+
+function resizeHeliCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  heliCanvas.width = window.innerWidth * dpr;
+  heliCanvas.height = window.innerHeight * dpr;
+  hCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeHeliCanvas);
+resizeHeliCanvas();
+
+/* ============================================================================
+   4. MASTER CHOREOGRAPHY: SKY ASCENT + BACKGROUND ASSEMBLY + TAKEOFF!
+   ============================================================================ */
+const clamp = (v, lo=0, hi=1) => Math.max(lo, Math.min(hi, v));
+const smooth = (a, b, x) => { const t = clamp((x-a)/(b-a)); return t*t*(3-2*t); };
+const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeInOutCubic = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+const revObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.14 });
+document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+const skyUpper = document.getElementById('sky-upper');
+const skyMountains = document.getElementById('sky-mountains');
+const progressLine = document.getElementById('progress-line');
+const heroSheetWrap = document.getElementById('hero-sheet-wrap');
+const hitlStrip = document.getElementById('hitl-strip');
+const hitlPins = Array.from(document.querySelectorAll('#hitl-pins span'));
+const replayBtn = document.getElementById('replay-flight');
+
+let curP = 0;
+let targetP = 0;
+let takeoffStart = null; // Timestamp when takeoff sequence triggers at finale
+let takeoffCompleted = false;
+
+function onScroll() {
+  const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  targetP = clamp(window.scrollY / maxS);
+  // If user scrolls back up away from finale, gently reset takeoff so it can replay next time they land
+  if (targetP < 0.86 && takeoffStart !== null) {
+    takeoffStart = null;
+    takeoffCompleted = false;
+    replayBtn.classList.remove('show');
+  }
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+replayBtn.addEventListener('click', () => {
+  takeoffStart = performance.now();
+  takeoffCompleted = false;
+  replayBtn.classList.remove('show');
+});
+
+function render(now) {
+  curP += (targetP - curP) * 0.11;
+  const p = curP;
+  const W = window.innerWidth, H = window.innerHeight;
+  progressLine.style.width = (p * 100).toFixed(2) + '%';
+
+  // 1. Continuous sunlit alpine sky & mountain ascent background
+  skyUpper.style.transform = `translate3d(0, ${(-p * 32).toFixed(1)}px, 0) scale(${(1.04 - p * 0.03).toFixed(4)})`;
+  // Distant alpine peaks softly present throughout, swelling majestically into full clarity for the finale!
+  const mtnAlpha = 0.16 + smooth(0.45, 0.96, p) * 0.78;
+  skyMountains.style.opacity = mtnAlpha.toFixed(3);
+  skyMountains.style.transform = `translate3d(0, ${((1 - p) * 52).toFixed(1)}px, 0) scale(${(1.06 - p * 0.05).toFixed(4)})`;
+
+  // 2. Hero Excel sheet gently fades & lifts away once scrolling begins (leaving the old tabs behind!)
+  const sheetOut = smooth(0.015, 0.14, p);
+  heroSheetWrap.style.opacity = (1 - sheetOut).toFixed(3);
+  heroSheetWrap.style.transform = `translate3d(0, ${(-sheetOut * 44).toFixed(1)}px, 0) scale(${(1 - sheetOut * 0.05).toFixed(4)})`;
+
+  // 3. Human-in-the-loop PIN dots fill quietly on Beat 3
+  const hr = hitlStrip.getBoundingClientRect();
+  const hProg = clamp((H * 0.82 - hr.top) / (H * 0.52));
+  const pinN = Math.floor(hProg * 6.3);
+  hitlPins.forEach((dot, i) => dot.classList.toggle('on', i < pinN));
+
+  // 4. Trigger serene Takeoff animation once visitor arrives at the mountain finale!
+  if (p > 0.935 && takeoffStart === null) {
+    takeoffStart = now + 550; // half-second calm breath with complete aircraft hovering over peaks before takeoff!
+  }
+
+  // 5. DRAW THE FADED MONOCHROME ARCHITECTURAL HELICOPTER IN THE BACKGROUND SKY
+  hCtx.clearRect(0, 0, W, H);
+  if (heliReady) {
+    // Draw dimensions: expansive cinematic scale centered in the open sky
+    const finaleT = smooth(0.84, 0.96, p);
+    const drawW = Math.min(W * (1.02 - finaleT * 0.16), 1320 - finaleT * 240);
+    const drawH = drawW * (masterH / masterW);
+    const baseX = (W - drawW) * 0.5;
+    // Gently rises cleanly into the open upper sky above "Clear as the sky." at the Finale!
+    const baseY = (H - drawH) * 0.5 + (1 - finaleT) * 16 - finaleT * (H * 0.21);
+
+    // Compute takeoff kinematics (spool-up -> hover lift -> forward cyclic pitch -> smooth climb into sky!)
+    let spinIntensity = smooth(0.87, 0.95, p) * 0.55;
+    let flightX = 0, flightY = 0, flightPitch = 0, flightScale = 1, flightFade = 1;
+
+    if (takeoffStart !== null && now >= takeoffStart) {
+      const elapsed = (now - takeoffStart) * 0.001; // seconds
+      // 0..1.4s: Rotor spools up to full crisp blur + gentle hover rise
+      const spoolT = clamp(elapsed / 1.4);
+      spinIntensity = Math.max(spinIntensity, 0.55 + easeOutCubic(spoolT) * 0.45);
+      const hoverLift = easeInOutCubic(clamp(elapsed / 1.8)) * -26;
+
+      // 1.3s..6.2s: Nose dips +5.2 deg forward cyclic -> climbs gracefully up & right into the alpine sky!
+      const climbT = clamp((elapsed - 1.25) / 4.8);
+      const climbE = climbT * climbT * (2.2 - 1.2 * climbT); // smooth aerodynamic acceleration
+      const pitchIn = easeInOutCubic(clamp((elapsed - 1.05) / 1.1));
+      flightPitch = pitchIn * 0.085; // gentle realistic nose-down forward flight tilt (~4.8 deg)
+      flightX = climbE * W * 0.72;
+      flightY = hoverLift - climbE * H * 0.58;
+      flightScale = 1 - climbE * 0.34; // recedes gently into distance as it climbs!
+      flightFade = 1 - smooth(0.68, 1.0, climbT);
+
+      if (climbT >= 0.95 && !takeoffCompleted) {
+        takeoffCompleted = true;
+        replayBtn.classList.add('show');
+      }
+    }
+
+    // Subtle gentle air breathing while assembled/hovering; whisper-faded behind copy, crisper in open Finale sky!
+    const idleFloatY = Math.sin(now * 0.0014) * (3 + finaleT * 4);
+    const overallAlpha = (0.175 + smooth(0.86, 0.96, p) * 0.38) * flightFade;
+
+    hCtx.save();
+    // Apply takeoff world transform around aircraft center of gravity
+    const cgX = baseX + drawW * 0.54;
+    const cgY = baseY + drawH * 0.50;
+    hCtx.translate(cgX + flightX, cgY + flightY + idleFloatY);
+    hCtx.rotate(flightPitch);
+    hCtx.scale(flightScale, flightScale);
+    hCtx.translate(-cgX, -cgY);
+
+    // Whisper-faint complete architectural outline guide before parts finish arriving
+    const ghostAlpha = (0.065 + smooth(0.05, 0.20, p) * 0.035) * (1 - finaleT * 0.9) * flightFade;
+    if (ghostAlpha > 0.004) {
+      hCtx.globalAlpha = ghostAlpha;
+      hCtx.drawImage(fullGhostCanvas, baseX, baseY, drawW, drawH);
+    }
+
+    // Draw each of the 6 seamless sub-assemblies drifting gently through the mist into exact lock!
+    HELI_PARTS.forEach((spec, idx) => {
+      const appearA = smooth(spec.appear, spec.appear + 0.06, p);
+      if (appearA <= 0.004) return;
+      const flyT = easeOutCubic(clamp((p - spec.start) / (spec.end - spec.start)));
+
+      const dx = (1 - flyT) * spec.fromX * drawW;
+      const dy = (1 - flyT) * spec.fromY * drawH;
+      const rot = (1 - flyT) * spec.fromRot;
+
+      // Cross-fade static rotor blades slightly as spinning rotor disk blur takes over on takeoff!
+      let partFade = 1;
+      if (spec.isRotor && spinIntensity > 0.3) {
+        partFade = Math.max(0.28, 1 - (spinIntensity - 0.3) * 0.95);
+      }
+
+      hCtx.save();
+      hCtx.globalAlpha = appearA * overallAlpha * partFade;
+      const cx = baseX + drawW * 0.52;
+      const cy = baseY + drawH * 0.50;
+      hCtx.translate(cx + dx, cy + dy);
+      hCtx.rotate(rot);
+      hCtx.translate(-cx, -cy);
+      hCtx.drawImage(partCanvases[idx], baseX, baseY, drawW, drawH);
+      hCtx.restore();
+    });
+
+    // Draw realistic monochrome spinning rotor disk blur + tail rotor blur during spool-up & takeoff!
+    if (spinIntensity > 0.04 && flightFade > 0.01) {
+      // Main Starflex hub exact pixel location in master drawing: (0.563, 0.371)
+      const hubX = baseX + drawW * 0.563;
+      const hubY = baseY + drawH * 0.371;
+      const diskRX = drawW * 0.218;
+      const diskRY = drawH * 0.0095;
+
+      hCtx.save();
+      // Layered delicate graphite motion-blur ellipses oscillating rapidly
+      for (let k = 0; k < 4; k++) {
+        const phase = Math.sin(now * (0.022 + k * 0.007) + k * 1.7);
+        const rx = diskRX * (0.62 + 0.38 * Math.abs(phase));
+        hCtx.strokeStyle = `rgba(22, 21, 19, ${(spinIntensity * overallAlpha * (0.65 - k * 0.12)).toFixed(3)})`;
+        hCtx.lineWidth = 1.6 - k * 0.25;
+        hCtx.beginPath();
+        hCtx.ellipse(hubX, hubY, rx, diskRY * (1 + k * 0.35), 0, 0, Math.PI * 2);
+        hCtx.stroke();
+      }
+      // Subtle translucent full rotor sweep disc
+      const grad = hCtx.createLinearGradient(hubX - diskRX, hubY, hubX + diskRX, hubY);
+      grad.addColorStop(0, 'rgba(22,21,19,0)');
+      grad.addColorStop(0.2, `rgba(22,21,19,${(spinIntensity * overallAlpha * 0.22).toFixed(3)})`);
+      grad.addColorStop(0.5, `rgba(22,21,19,${(spinIntensity * overallAlpha * 0.34).toFixed(3)})`);
+      grad.addColorStop(0.8, `rgba(22,21,19,${(spinIntensity * overallAlpha * 0.22).toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(22,21,19,0)');
+      hCtx.fillStyle = grad;
+      hCtx.beginPath();
+      hCtx.ellipse(hubX, hubY, diskRX, diskRY * 2.2, 0, 0, Math.PI * 2);
+      hCtx.fill();
+
+      // Tail rotor blur disc at exact tail rotor hub: (0.278, 0.486)
+      const tailX = baseX + drawW * 0.278;
+      const tailY = baseY + drawH * 0.486;
+      const tailR = drawW * 0.044;
+      hCtx.strokeStyle = `rgba(22, 21, 19, ${(spinIntensity * overallAlpha * 0.42).toFixed(3)})`;
+      hCtx.lineWidth = 1.1;
+      hCtx.beginPath();
+      hCtx.arc(tailX, tailY, tailR, 0, Math.PI * 2);
+      hCtx.stroke();
+      hCtx.restore();
+    }
+
+    hCtx.restore();
+  }
+
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

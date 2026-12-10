@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sotro — "Days of work took minutes?" · 6 Visual Concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8f6f1;
+    --paper: rgba(254, 253, 251, 0.78);
+    --ink: #141311;
+    --ink-2: #46423b;
+    --ink-3: #7d776c;
+    --line: rgba(20, 19, 17, 0.09);
+    --line-strong: rgba(20, 19, 17, 0.16);
+    --orange: #e85d04;
+    --orange-soft: rgba(232, 93, 4, 0.10);
+    --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --font-sans: "Karla", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background: var(--bg);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Continuous sunlit alpine backdrop */
+  #sky-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  #sky-stage img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center 45%;
+    opacity: 0.90;
+  }
+  .sky-veil {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(248, 246, 241, 0.72) 0%, rgba(248, 246, 241, 0.56) 52%, rgba(248, 246, 241, 0.78) 100%);
+  }
+
+  /* Top concept switcher header */
+  .top-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 62px;
+    z-index: 50;
+    background: rgba(248, 246, 241, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(20, 19, 17, 0.07);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    gap: 16px;
+  }
+  .top-left {
+    display: flex; align-items: center; gap: 14px;
+    white-space: nowrap;
+  }
+  .brand-back {
+    display: inline-flex; align-items: center; gap: 9px;
+    text-decoration: none; color: var(--ink);
+    font-weight: 600; font-size: 14.5px; letter-spacing: -0.02em;
+  }
+  .brand-back img {
+    width: 24px; height: 24px; border-radius: 5px;
+    border: 1px solid rgba(232, 93, 4, 0.18);
+  }
+  .back-chip {
+    font-family: var(--font-mono); font-size: 10.5px;
+    color: var(--ink-3); text-decoration: none;
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .back-chip:hover { color: var(--orange); border-color: var(--orange); }
+
+  .concept-nav {
+    display: flex; align-items: center; gap: 6px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .concept-nav::-webkit-scrollbar { display: none; }
+  .concept-nav a {
+    font-family: var(--font-mono);
+    font-size: 10.5px; letter-spacing: 0.03em;
+    text-decoration: none; color: var(--ink-2);
+    padding: 6px 11px; border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .concept-nav a:hover { color: var(--ink); background: rgba(254, 253, 251, 0.72); border-color: var(--line); }
+  .concept-nav a.active {
+    background: var(--ink); color: #f8f6f1;
+    border-color: var(--ink);
+  }
+  .concept-nav a.user-idea {
+    border-color: rgba(232, 93, 4, 0.28);
+  }
+  .concept-nav a.user-idea.active {
+    background: var(--orange); color: #fffdf8; border-color: var(--orange);
+  }
+
+  main { position: relative; z-index: 10; }
+
+  .stage-section {
+    min-height: 100vh;
+    padding: 90px 28px 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(20, 19, 17, 0.06);
+    position: relative;
+  }
+
+  .stage-head {
+    text-align: center;
+    max-width: 780px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .stage-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10.5px; letter-spacing: 0.11em; text-transform: uppercase;
+    color: var(--ink-3);
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .stage-eyebrow::before { content: ""; width: 16px; height: 1px; background: var(--orange); }
+  .stage-eyebrow .badge-you {
+    color: var(--orange);
+    background: var(--orange-soft);
+    padding: 2px 8px; border-radius: 999px;
+    font-size: 9.5px; letter-spacing: 0.08em;
+  }
+  .stage-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(38px, 4.3vw, 60px);
+    line-height: 1.03; letter-spacing: -0.024em;
+    color: var(--ink);
+  }
+  .stage-title em { font-style: italic; color: var(--ink-2); }
+  .stage-sub {
+    margin-top: 10px;
+    font-size: clamp(14.5px, 1.2vw, 17.5px);
+    color: var(--ink-2);
+  }
+
+  .canvas-frame {
+    width: min(1140px, 95vw);
+    height: min(520px, 56vh);
+    min-height: 410px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    margin: 12px 0;
+  }
+  .canvas-frame canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .stage-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgba(254, 253, 251, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(20, 19, 17, 0.10);
+    box-shadow: 0 12px 34px rgba(20, 19, 17, 0.05);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-2);
+  }
+  .ctrl-btn {
+    background: none; border: 1px solid var(--line-strong);
+    border-radius: 999px; padding: 4px 12px;
+    font-family: inherit; font-size: inherit; color: var(--ink);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .ctrl-btn:hover { border-color: var(--orange); color: var(--orange); }
+  .ctrl-scrub {
+    width: 210px;
+    accent-color: var(--orange);
+    cursor: pointer;
+  }
+  .ctrl-phase {
+    min-width: 185px;
+    text-align: right;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+  .ctrl-note {
+    font-family: var(--font-sans);
+    font-size: 13px; color: var(--ink-3);
+    margin-top: 8px; text-align: center; max-width: 680px;
+  }
+</style>
+</head>
+<body>
+
+<div id="sky-stage" aria-hidden="true">
+  <img src="assets/plate-sky.jpg" alt="" />
+  <div class="sky-veil"></div>
+</div>
+
+<header class="top-bar">
+  <div class="top-left">
+    <a class="brand-back" href="mock-11.html">
+      <img src="assets/radial-logo-bundle/radial-logo.svg" alt="Sotro" />
+      <span>sotro</span>
+    </a>
+    <a class="back-chip" href="mock-11.html">← Mock 11</a>
+  </div>
+  <nav class="concept-nav" id="concept-nav">
+    <a href="#c1" data-c="c1" class="active">01 Paper Stack</a>
+    <a href="#c2" data-c="c2">02 Tumbler Lock</a>
+    <a href="#c3" data-c="c3">03 Chronograph</a>
+    <a href="#c4" data-c="c4">04 Flip-Drum</a>
+    <a href="#c5" data-c="c5" class="user-idea">05 Origami → iPad</a>
+    <a href="#c6" data-c="c6" class="user-idea">06 Hoop &amp; Trash</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- 01 · PAPER STACK -> SINGLE SIGNATURE -->
+  <section class="stage-section" id="c1">
+    <div class="stage-head">
+      <div class="stage-eyebrow">01 / 06 · 3D Origami Collapse</div>
+      <h2 class="stage-title">Days of work <em>took minutes?</em></h2>
+      <div class="stage-sub">The machine prepares. You sign.</div>
+    </div>
+    <div class="canvas-frame"><canvas id="cv1"></canvas></div>
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div class="stage-controls" data-stage="0">
+        <button type="button" class="ctrl-btn" data-toggle>Pause</button>
+        <input type="range" class="ctrl-scrub" min="0" max="1000" value="0" />
+        <span class="ctrl-phase" data-phase>24 loose sheets</span>
+      </div>
+      <p class="ctrl-note">A floating 3D stack of scattered aviation paperwork folds effortlessly into one spotless sheet — waiting only for a single human signature.</p>
+    </div>
+  </section>
+
+  <!-- 02 · PRECISION TUMBLER LOCK -->
+  <section class="stage-section" id="c2">
+    <div class="stage-head">
+      <div class="stage-eyebrow">02 / 06 · Concentric Release Lock</div>
+      <h2 class="stage-title">Days of work <em>took minutes?</em></h2>
+      <div class="stage-sub">The machine prepares. You sign.</div>
+    </div>
+    <div class="canvas-frame"><canvas id="cv2"></canvas></div>
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div class="stage-controls" data-stage="1">
+        <button type="button" class="ctrl-btn" data-toggle>Pause</button>
+        <input type="range" class="ctrl-scrub" min="0" max="1000" value="0" />
+        <span class="ctrl-phase" data-phase>Rings misaligned</span>
+      </div>
+      <p class="ctrl-note">Four outer rings align automatically — Read, Check, Match, Stage — stopping cleanly at the central “You” tumbler until human sign-off completes the release.</p>
+    </div>
+  </section>
+
+  <!-- 03 · COCKPIT CHRONOGRAPH + GUARDED SWITCH -->
+  <section class="stage-section" id="c3">
+    <div class="stage-head">
+      <div class="stage-eyebrow">03 / 06 · Aviation Chronograph &amp; Guarded Switch</div>
+      <h2 class="stage-title">Days of work <em>took minutes?</em></h2>
+      <div class="stage-sub">The machine prepares. You sign.</div>
+    </div>
+    <div class="canvas-frame"><canvas id="cv3"></canvas></div>
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div class="stage-controls" data-stage="2">
+        <button type="button" class="ctrl-btn" data-toggle>Pause</button>
+        <input type="range" class="ctrl-scrub" min="0" max="1000" value="0" />
+        <span class="ctrl-phase" data-phase>4-day sweep</span>
+      </div>
+      <p class="ctrl-note">A 4-day chronograph sweep physically compresses like a watch iris into a crisp 2-minute wedge beside a real helicopter guarded toggle switch.</p>
+    </div>
+  </section>
+
+  <!-- 04 · MECHANICAL FLIP-DRUM + RELEASE SEAL -->
+  <section class="stage-section" id="c4">
+    <div class="stage-head">
+      <div class="stage-eyebrow">04 / 06 · Mechanical Split-Flap &amp; Release Seal</div>
+      <h2 class="stage-title">Days of work <em>took minutes?</em></h2>
+      <div class="stage-sub">The machine prepares. You sign.</div>
+    </div>
+    <div class="canvas-frame"><canvas id="cv4"></canvas></div>
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div class="stage-controls" data-stage="3">
+        <button type="button" class="ctrl-btn" data-toggle>Pause</button>
+        <input type="range" class="ctrl-scrub" min="0" max="1000" value="0" />
+        <span class="ctrl-phase" data-phase>04 DAYS</span>
+      </div>
+      <p class="ctrl-note">An architectural split-flap drum cascades from 4 Days down to 2 Min, followed by a physical logbook approval stamp pressing a clean orange release seal.</p>
+    </div>
+  </section>
+
+  <!-- 05 · USER IDEA A: ORIGAMI PAPER PLANES -> 3D IPAD SCHEMATIC -->
+  <section class="stage-section" id="c5">
+    <div class="stage-head">
+      <div class="stage-eyebrow">05 / 06 · Origami Planes → 3D iPad <span class="badge-you">Your Idea A</span></div>
+      <h2 class="stage-title">Days of work <em>took minutes?</em></h2>
+      <div class="stage-sub">The machine prepares. You sign.</div>
+    </div>
+    <div class="canvas-frame"><canvas id="cv5"></canvas></div>
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div class="stage-controls" data-stage="4">
+        <button type="button" class="ctrl-btn" data-toggle>Pause</button>
+        <input type="range" class="ctrl-scrub" min="0" max="1000" value="0" />
+        <span class="ctrl-phase" data-phase>Stack ready</span>
+      </div>
+      <p class="ctrl-note">Maint. Schedule, Work Orders, Defects, and Flight Logs lift off the stack, fold into 3D origami paper planes, and fly into a tilted 3D iPad — lighting up each schematic nav rail tab &amp; dashboard widget.</p>
+    </div>
+  </section>
+
+  <!-- 06 · USER IDEA B: CRUMPLED PAPER BALLS -> IPAD BASKETBALL NET + ELIMINATED PAPER -->
+  <section class="stage-section" id="c6">
+    <div class="stage-head">
+      <div class="stage-eyebrow">06 / 06 · Paper Toss → iPad Hoop &amp; Trash <span class="badge-you">Your Idea B</span></div>
+      <h2 class="stage-title">Days of work <em>took minutes?</em></h2>
+      <div class="stage-sub">The machine prepares. You sign.</div>
+    </div>
+    <div class="canvas-frame"><canvas id="cv6"></canvas></div>
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div class="stage-controls" data-stage="5">
+        <button type="button" class="ctrl-btn" data-toggle>Pause</button>
+        <input type="range" class="ctrl-scrub" min="0" max="1000" value="0" />
+        <span class="ctrl-phase" data-phase>5 sheets queued</span>
+      </div>
+      <p class="ctrl-note">Operational papers crumple and swish through the iPad’s basketball net to populate clean widgets — while “Manual Log Tally” bypasses the iPad completely and drops straight into the trash: eliminated, not digitized.</p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const clamp = (v, lo=0, hi=1) => Math.max(lo, Math.min(hi, v));
+const smooth = (a, b, x) => { const t = clamp((x-a)/(b-a)); return t*t*(3-2*t); };
+const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeInOutCubic = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const easeOutBack = t => { const c = clamp(t) - 1; return 1 + 2.4 * c*c*c + 1.4 * c*c; };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+const INK = '#141311';
+const INK2 = '#46423b';
+const INK3 = '#7d776c';
+const ORANGE = '#e85d04';
+const PAPER = '#fcfaf5';
+
+// Official 72-ray Sotro radial mark (circularly feathered for clean crisp drawing!)
+let sotroMark = null;
+(function loadOfficialLogo() {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.drawImage(img, -12, -12, 280, 280);
+    g.globalCompositeOperation = 'destination-in';
+    const gr = g.createRadialGradient(128, 128, 92, 128, 128, 126);
+    gr.addColorStop(0, 'rgba(0,0,0,1)');
+    gr.addColorStop(0.76, 'rgba(0,0,0,0.9)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 256, 256);
+    sotroMark = c;
+  };
+  img.src = 'assets/sotro-logo-official.svg';
+})();
+
+// Active nav tracking
+const navLinks = Array.from(document.querySelectorAll('#concept-nav a'));
+const sections = Array.from(document.querySelectorAll('.stage-section'));
+const secObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(a => a.classList.toggle('active', a.dataset.c === e.target.id));
+    }
+  });
+}, { threshold: 0.45 });
+sections.forEach(s => secObs.observe(s));
+
+// Stage controllers (6 stages, continuous seamless loop + interactive manual scrubber!)
+const durations = [9.5, 9.0, 9.5, 9.5, 13.5, 15.0]; // seconds per full loop
+const stages = [0,1,2,3,4,5].map(idx => {
+  const canvas = document.getElementById('cv' + (idx + 1));
+  const ctx = canvas.getContext('2d');
+  const ctrl = document.querySelector(`.stage-controls[data-stage="${idx}"]`);
+  const btn = ctrl.querySelector('[data-toggle]');
+  const scrub = ctrl.querySelector('.ctrl-scrub');
+  const phaseEl = ctrl.querySelector('[data-phase]');
+  const st = { idx, canvas, ctx, btn, scrub, phaseEl, playing: true, p: 0.0, w: 1100, h: 500, dpr: 2, userDragging: false };
+
+  btn.addEventListener('click', () => {
+    st.playing = !st.playing;
+    btn.textContent = st.playing ? 'Pause' : 'Play';
+  });
+  scrub.addEventListener('input', () => {
+    st.playing = false;
+    btn.textContent = 'Play';
+    st.p = Number(scrub.value) / 1000;
+  });
+  return st;
+});
+
+function resizeCanvases() {
+  const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 2.5);
+  stages.forEach(st => {
+    const r = st.canvas.parentElement.getBoundingClientRect();
+    st.w = Math.max(320, r.width);
+    st.h = Math.max(360, r.height);
+    st.dpr = dpr;
+    st.canvas.width = Math.floor(st.w * dpr);
+    st.canvas.height = Math.floor(st.h * dpr);
+  });
+}
+window.addEventListener('resize', resizeCanvases);
+resizeCanvases();
+
+// Helper: clean rounded rect path
+function rrect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w*0.5, h*0.5);
+  ctx.beginPath();
+  ctx.moveTo(x+rr, y);
+  ctx.arcTo(x+w, y, x+w, y+h, rr);
+  ctx.arcTo(x+w, y+h, x, y+h, rr);
+  ctx.arcTo(x, y+h, x, y, rr);
+  ctx.arcTo(x, y, x+w, y, rr);
+  ctx.closePath();
+}
+
+// Helper: simple 3D perspective point projection (local to a center cx, cy)
+function proj3D(x, y, z, cx, cy, focal=920) {
+  const s = focal / Math.max(120, focal - z);
+  return [cx + x * s, cy + y * s, s];
+}
+function rot3D(x, y, z, rx, ry, rz) {
+  let c = Math.cos(rz), s = Math.sin(rz);
+  let x1 = x*c - y*s, y1 = x*s + y*c, z1 = z;
+  c = Math.cos(rx); s = Math.sin(rx);
+  let y2 = y1*c - z1*s, z2 = y1*s + z1*c, x2 = x1;
+  c = Math.cos(ry); s = Math.sin(ry);
+  let x3 = x2*c + z2*s, z3 = -x2*s + z2*c, y3 = y2;
+  return [x3, y3, z3];
+}
+
+// ============================================================================
+// CONCEPT 01 — 3D PAPER STACK -> SINGLE SPOTLESS RELEASE SIGNATURE
+// ============================================================================
+const sheets01 = Array.from({ length: 24 }, (_, i) => {
+  const k = i / 23;
+  const ang = (i * 2.39996) % (Math.PI * 2);
+  const rad = 115 + (i % 5) * 34;
+  return {
+    sx: Math.cos(ang) * rad * 1.45,
+    sy: Math.sin(ang) * rad * 0.42 + (0.5 - k) * 90,
+    sz: (i - 12) * 14,
+    srx: 0.42 + Math.sin(i * 1.7) * 0.28,
+    sry: Math.cos(i * 2.1) * 0.34,
+    srz: (Math.sin(i * 3.1)) * 0.48,
+    delay: k * 0.24,
+    bars: [0.68, 0.48 + (i%3)*0.15, 0.80, 0.56 + (i%4)*0.08]
+  };
+});
+
+function drawConcept01(ctx, W, H, p, now) {
+  const cx = W * 0.5, cy = H * 0.50;
+  const collapseAll = smooth(0.08, 0.56, p);
+  const cardHold = smooth(0.46, 0.58, p);
+  const signT = smooth(0.62, 0.88, p);
+  const pulseT = smooth(0.86, 0.98, p);
+
+  // Faint drafting halo behind single card once formed
+  if (cardHold > 0.01) {
+    ctx.save();
+    ctx.strokeStyle = `rgba(20, 19, 17, ${(0.05 * cardHold).toFixed(3)})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, 185 + (1-cardHold)*40, 0, Math.PI*2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Draw all 24 floating 3D sheets collapsing into the center release sheet
+  const shW = 112, shH = 148;
+  const drawList = sheets01.map((s, idx) => {
+    const t = easeInOutCubic(smooth(0.08 + s.delay, 0.36 + s.delay, p));
+    const breathe = Math.sin(now * 0.0014 + idx * 0.6) * (1 - t) * 5;
+    const x = lerp(s.sx, 0, t);
+    const y = lerp(s.sy + breathe, (23 - idx) * 0.35 * (1 - cardHold * 0.65), t);
+    const z = lerp(s.sz, idx * 0.5, t);
+    const rx = lerp(s.srx, 0, t);
+    const ry = lerp(s.sry, 0, t);
+    const rz = lerp(s.srz, 0, t);
+    const sc = lerp(0.86, 1.0, t);
+    const alpha = idx === 23 ? 1 : (1 - smooth(0.50, 0.60, p) * 0.82);
+    return { s, idx, x, y, z, rx, ry, rz, sc, t, alpha };
+  }).sort((a, b) => a.z - b.z);
+
+  drawList.forEach(item => {
+    if (item.alpha <= 0.01) return;
+    const hw = shW * item.sc, hh = shH * item.sc;
+    const corners = [[-hw,-hh,0],[hw,-hh,0],[hw,hh,0],[-hw,hh,0]].map(([lx,ly,lz]) => {
+      const r = rot3D(lx, ly, lz, item.rx, item.ry, item.rz);
+      return proj3D(item.x + r[0], item.y + r[1], item.z + r[2], cx, cy);
+    });
+    ctx.save();
+    ctx.globalAlpha = item.alpha;
+    ctx.beginPath();
+    ctx.moveTo(corners[0][0], corners[0][1]);
+    for (let k=1; k<4; k++) ctx.lineTo(corners[k][0], corners[k][1]);
+    ctx.closePath();
+    ctx.fillStyle = item.idx === 23 ? '#fffdf9' : PAPER;
+    if (item.idx === 23 && cardHold > 0.1) {
+      ctx.shadowColor = 'rgba(20, 19, 17, 0.09)';
+      ctx.shadowBlur = 32 * cardHold;
+      ctx.shadowOffsetY = 14 * cardHold;
+    }
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = item.idx === 23 ? 'rgba(20, 19, 17, 0.42)' : 'rgba(20, 19, 17, 0.24)';
+    ctx.lineWidth = item.idx === 23 ? 1.3 : 0.9;
+    ctx.stroke();
+
+    // Abstract drafting lines on each paper before card settles
+    const lineA = (1 - cardHold) * 0.45;
+    if (lineA > 0.02) {
+      ctx.strokeStyle = `rgba(20, 19, 17, ${lineA.toFixed(3)})`;
+      ctx.lineWidth = 0.85;
+      for (let row=0; row<4; row++) {
+        const v = 0.22 + row * 0.17;
+        const u1 = 0.14, u2 = 0.14 + item.s.bars[row] * 0.72;
+        const pL = [
+          lerp(lerp(corners[0][0], corners[1][0], u1), lerp(corners[3][0], corners[2][0], u1), v),
+          lerp(lerp(corners[0][1], corners[1][1], u1), lerp(corners[3][1], corners[2][1], u1), v)
+        ];
+        const pR = [
+          lerp(lerp(corners[0][0], corners[1][0], u2), lerp(corners[3][0], corners[2][0], u2), v),
+          lerp(lerp(corners[0][1], corners[1][1], u2), lerp(corners[3][1], corners[2][1], u2), v)
+        ];
+        ctx.beginPath(); ctx.moveTo(pL[0], pL[1]); ctx.lineTo(pR[0], pR[1]); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  });
+
+  // Top settled release card contents (official Sotro mark + clean prepared bars + animated fountain-pen signature!)
+  if (cardHold > 0.02) {
+    const cw = shW * 2, ch = shH * 2;
+    const x0 = cx - cw * 0.5, y0 = cy - ch * 0.5;
+    ctx.save();
+    ctx.globalAlpha = cardHold;
+
+    if (sotroMark) {
+      ctx.drawImage(sotroMark, x0 + 20, y0 + 18, 34, 34);
+    }
+    ctx.fillStyle = INK3;
+    ctx.font = '500 9.5px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('PREPARED · 2 MIN', x0 + cw - 22, y0 + 38);
+
+    // 3 quiet prepared schematic summary rows
+    const rowLabels = ['AIRFRAME', 'COMPONENTS', 'PARTS'];
+    rowLabels.forEach((lbl, i) => {
+      const ry = y0 + 82 + i * 38;
+      ctx.strokeStyle = 'rgba(20, 19, 17, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x0 + 22, ry + 18); ctx.lineTo(x0 + cw - 22, ry + 18); ctx.stroke();
+
+      ctx.fillStyle = INK3;
+      ctx.textAlign = 'left';
+      ctx.font = '400 9px "IBM Plex Mono", monospace';
+      ctx.fillText(lbl, x0 + 22, ry + 4);
+
+      // Tiny orange check bar
+      ctx.fillStyle = 'rgba(20, 19, 17, 0.12)';
+      rrect(ctx, x0 + 108, ry - 4, 62, 6, 3); ctx.fill();
+      ctx.fillStyle = ORANGE;
+      ctx.beginPath(); ctx.arc(x0 + cw - 28, ry - 1, 3.2, 0, Math.PI*2); ctx.fill();
+    });
+
+    // Signature rule
+    const sigY = y0 + ch - 46;
+    ctx.strokeStyle = 'rgba(20, 19, 17, 0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0 + 24, sigY); ctx.lineTo(x0 + cw - 24, sigY); ctx.stroke();
+
+    ctx.fillStyle = INK3;
+    ctx.textAlign = 'left';
+    ctx.font = '400 8.5px "IBM Plex Mono", monospace';
+    ctx.fillText('AUTHORIZED SIGNATURE', x0 + 24, sigY + 15);
+
+    // Animated fountain-pen cursive signature
+    if (signT > 0.01) {
+      const pts = [];
+      const N = 90;
+      for (let i=0; i<=N; i++) {
+        const u = i / N;
+        const sx = x0 + 34 + u * (cw - 74)
+          + Math.sin(u * Math.PI * 6.5) * 9 * (1 - u * 0.5)
+          - Math.cos(u * Math.PI * 11) * 4;
+        const sy = sigY - 10
+          - Math.sin(u * Math.PI * 5.2) * 13 * Math.pow(1 - u * 0.45, 1.2)
+          + Math.sin(u * Math.PI * 13) * 3.5;
+        pts.push([sx, sy]);
+      }
+      const maxIdx = Math.floor(signT * N);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.9;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let i=0; i<=maxIdx; i++) {
+        if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
+        else ctx.lineTo(pts[i][0], pts[i][1]);
+      }
+      ctx.stroke();
+
+      // Glowing orange nib tip while writing
+      if (signT < 0.99 && maxIdx > 0) {
+        const tip = pts[maxIdx];
+        ctx.fillStyle = ORANGE;
+        ctx.beginPath(); ctx.arc(tip[0], tip[1], 3.2, 0, Math.PI*2); ctx.fill();
+      }
+    }
+
+    // Release confirmation pulse
+    if (pulseT > 0.01) {
+      const pr = 1 - Math.abs(pulseT - 0.5) * 2;
+      ctx.strokeStyle = `rgba(232, 93, 4, ${(0.72 * (1 - pulseT)).toFixed(3)})`;
+      ctx.lineWidth = 1.5;
+      rrect(ctx, x0 - pulseT * 18, y0 - pulseT * 18, cw + pulseT * 36, ch + pulseT * 36, 6 + pulseT * 8);
+      ctx.stroke();
+
+      ctx.fillStyle = ORANGE;
+      ctx.textAlign = 'right';
+      ctx.font = '500 9px "IBM Plex Mono", monospace';
+      ctx.fillText('SIGNED · RELEASED', x0 + cw - 24, sigY + 15);
+    }
+    ctx.restore();
+  }
+
+  return p < 0.14 ? '24 loose sheets'
+    : p < 0.52 ? 'Machine folding & preparing…'
+    : p < 0.62 ? '1 spotless sheet ready'
+    : p < 0.88 ? 'Human signature…'
+    : 'Signed · Ready for flight';
+}
+
+// ============================================================================
+// CONCEPT 02 — PRECISION TUMBLER LOCK (4 AI RINGS + "YOU")
+// ============================================================================
+const rings02 = [
+  { name: 'Read',  r: 186, startAng:  0.96, s0: 0.08, s1: 0.24 },
+  { name: 'Check', r: 150, startAng: -1.32, s0: 0.18, s1: 0.35 },
+  { name: 'Match', r: 115, startAng:  1.65, s0: 0.29, s1: 0.46 },
+  { name: 'Stage', r:  81, startAng: -1.10, s0: 0.40, s1: 0.57 },
+  { name: 'You',   r:  46, startAng:  0.88, s0: 0.68, s1: 0.85, isHuman: true }
+];
+
+function drawConcept02(ctx, W, H, p, now) {
+  const cx = W * 0.5, cy = H * 0.54;
+  const topY = cy - 210;
+
+  // Outer fixed compass graduation ring
+  ctx.save();
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.14)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, 206, 0, Math.PI * 2); ctx.stroke();
+  for (let i=0; i<72; i++) {
+    const a = (i / 72) * Math.PI * 2 - Math.PI * 0.5;
+    const len = i % 6 === 0 ? 8 : 3.5;
+    ctx.strokeStyle = i === 0 ? ORANGE : 'rgba(20, 19, 17, 0.22)';
+    ctx.lineWidth = i === 0 ? 1.8 : 0.9;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * 206, cy + Math.sin(a) * 206);
+    ctx.lineTo(cx + Math.cos(a) * (206 - len), cy + Math.sin(a) * (206 - len));
+    ctx.stroke();
+  }
+
+  let lockedCount = 0;
+  let humanLocked = 0;
+
+  // Draw 5 concentric machined rings
+  rings02.forEach((rg, idx) => {
+    const tRaw = clamp((p - rg.s0) / (rg.s1 - rg.s0));
+    const t = tRaw > 0 ? easeOutBack(tRaw) : 0;
+    const ang = lerp(rg.startAng, 0, t);
+    const locked = smooth(0.84, 1.0, tRaw);
+    if (!rg.isHuman && locked > 0.6) lockedCount = idx + 1;
+    if (rg.isHuman) humanLocked = locked;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ang);
+
+    // Subtle sunlit alabaster disc fill
+    ctx.beginPath(); ctx.arc(0, 0, rg.r, 0, Math.PI * 2);
+    ctx.fillStyle = rg.isHuman
+      ? (locked > 0.5 ? 'rgba(255, 250, 244, 0.96)' : 'rgba(254, 253, 251, 0.92)')
+      : 'rgba(252, 250, 245, 0.42)';
+    ctx.fill();
+
+    // Precision ring outline with a crisp top alignment notch gap!
+    const notchHalf = 0.085 * (186 / rg.r);
+    ctx.strokeStyle = rg.isHuman
+      ? (locked > 0.3 ? ORANGE : 'rgba(232, 93, 4, 0.68)')
+      : (locked > 0.7 ? 'rgba(20, 19, 17, 0.58)' : 'rgba(20, 19, 17, 0.30)');
+    ctx.lineWidth = rg.isHuman ? 1.7 : (locked > 0.7 ? 1.35 : 1.05);
+    ctx.beginPath();
+    ctx.arc(0, 0, rg.r, -Math.PI * 0.5 + notchHalf, Math.PI * 1.5 - notchHalf);
+    ctx.stroke();
+
+    // Machined notch bevel cheeks at 12 o'clock (rotating with ring!)
+    [-1, 1].forEach(side => {
+      const aN = -Math.PI * 0.5 + side * notchHalf;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(aN) * (rg.r + 4), Math.sin(aN) * (rg.r + 4));
+      ctx.lineTo(Math.cos(aN) * (rg.r - 6), Math.sin(aN) * (rg.r - 6));
+      ctx.stroke();
+    });
+
+    // Ring label (clean radial typography sitting gracefully inside the ring track!)
+    if (!rg.isHuman) {
+      ctx.save();
+      ctx.rotate(-ang); // keep labels upright & effortlessly legible while ring rotates? Wait: let them travel slightly with the notch!
+      ctx.restore();
+      ctx.fillStyle = locked > 0.7 ? INK : INK3;
+      ctx.font = '400 12px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(rg.name.toUpperCase(), 0, rg.r - 17);
+    } else {
+      // Waiting human pulse when AI 4 rings are done!
+      if (p > 0.56 && p < 0.72) {
+        const breath = 0.5 + 0.5 * Math.sin(now * 0.008);
+        ctx.strokeStyle = `rgba(232, 93, 4, ${(0.25 + breath * 0.45).toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(0, 0, rg.r + 6 + breath * 5, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.rotate(-ang);
+      ctx.fillStyle = locked > 0.4 ? ORANGE : INK;
+      ctx.font = 'italic 26px "Instrument Serif", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('You', 0, 2);
+    }
+
+    ctx.restore();
+  });
+
+  // Vertical orange optical meridian threading through aligned notches!
+  const beamSteps = [206, 186, 150, 115, 81, 46];
+  const aiReachIdx = Math.min(4, lockedCount);
+  const targetY = humanLocked > 0.5
+    ? cy
+    : (aiReachIdx > 0 ? cy - beamSteps[aiReachIdx + 1] : topY);
+
+  if (aiReachIdx > 0) {
+    ctx.save();
+    ctx.strokeStyle = ORANGE;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(cx, topY - 18);
+    ctx.lineTo(cx, targetY);
+    ctx.stroke();
+
+    ctx.fillStyle = ORANGE;
+    ctx.beginPath(); ctx.arc(cx, targetY, 3.6, 0, Math.PI*2); ctx.fill();
+
+    // Upward release pulse once "You" locks in!
+    if (humanLocked > 0.5) {
+      const upT = smooth(0.84, 0.98, p);
+      ctx.strokeStyle = `rgba(232, 93, 4, ${(0.85 * (1 - upT * 0.35)).toFixed(3)})`;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(cx, topY - 18);
+      ctx.lineTo(cx, topY - 18 - upT * 52);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 46 + upT * 170, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(232, 93, 4, ${(0.45 * (1 - upT)).toFixed(3)})`;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = ORANGE;
+      ctx.font = '500 10px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('RELEASED · READY FOR FLIGHT', cx, topY - 30 - upT * 24);
+    } else if (aiReachIdx === 4) {
+      ctx.fillStyle = INK3;
+      ctx.font = '500 10px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('PREPARED · AWAITING YOUR SIGN-OFF', cx, topY - 28);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+
+  return p < 0.10 ? '5 tumblers misaligned'
+    : p < 0.58 ? `Machine aligning (${lockedCount}/4)…`
+    : p < 0.68 ? 'Stopped at "You" — awaiting human'
+    : p < 0.85 ? 'You turn final lock…'
+    : 'Unlocked · Released';
+}
+
+// ============================================================================
+// CONCEPT 03 — COCKPIT CHRONOGRAPH + HELICOPTER GUARDED SWITCH
+// ============================================================================
+function drawConcept03(ctx, W, H, p, now) {
+  const dCx = W * 0.38, cy = H * 0.52, R = 158;
+  const sCx = W * 0.72;
+
+  const compressT = easeInOutCubic(smooth(0.14, 0.54, p));
+  const guardOpen = easeInOutCubic(smooth(0.58, 0.69, p)) * (1 - easeInOutCubic(smooth(0.82, 0.90, p)));
+  const switchOn  = easeInOutCubic(smooth(0.69, 0.80, p));
+  const donePulse = smooth(0.82, 0.96, p);
+
+  // 1) AVIATION CHRONOGRAPH DIAL
+  ctx.save();
+  // Clean alabaster face
+  ctx.beginPath(); ctx.arc(dCx, cy, R, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255, 253, 249, 0.86)';
+  ctx.shadowColor = 'rgba(20, 19, 17, 0.06)';
+  ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.42)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  // Outer bezel hairline
+  ctx.beginPath(); ctx.arc(dCx, cy, R + 10, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.14)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // 60 precision ticks
+  for (let i=0; i<60; i++) {
+    const a = (i / 60) * Math.PI * 2 - Math.PI * 0.5;
+    const major = i % 5 === 0;
+    ctx.strokeStyle = major ? 'rgba(20, 19, 17, 0.48)' : 'rgba(20, 19, 17, 0.18)';
+    ctx.lineWidth = major ? 1.3 : 0.8;
+    ctx.beginPath();
+    ctx.moveTo(dCx + Math.cos(a) * (R - 5), cy + Math.sin(a) * (R - 5));
+    ctx.lineTo(dCx + Math.cos(a) * (R - (major ? 16 : 10)), cy + Math.sin(a) * (R - (major ? 16 : 10)));
+    ctx.stroke();
+  }
+
+  // Day markers around outer perimeter (fading gently as days compress into minutes!)
+  const days = ['MON', 'TUE', 'WED', 'THU'];
+  days.forEach((d, i) => {
+    const a = -Math.PI * 0.5 + (i * 0.22 + 0.09) * Math.PI * 2;
+    ctx.fillStyle = `rgba(125, 119, 108, ${(0.85 * (1 - compressT * 0.65)).toFixed(3)})`;
+    ctx.font = '500 9.5px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(d, dCx + Math.cos(a) * (R + 25), cy + Math.sin(a) * (R + 25));
+  });
+
+  // Compressing Time Wedge (260 deg heavy multi-day arc -> 12 deg crisp Sotro orange 2-minute wedge!)
+  const startA = -Math.PI * 0.5;
+  const sweepA = lerp(Math.PI * 1.48, Math.PI * 0.08, compressT);
+  ctx.beginPath();
+  ctx.moveTo(dCx, cy);
+  ctx.arc(dCx, cy, R - 22, startA, startA + sweepA);
+  ctx.closePath();
+  const rC = Math.round(lerp(42, 232, compressT));
+  const gC = Math.round(lerp(40,  93, compressT));
+  const bC = Math.round(lerp(36,   4, compressT));
+  ctx.fillStyle = `rgba(${rC}, ${gC}, ${bC}, ${(0.11 + compressT * 0.15).toFixed(3)})`;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(dCx, cy, R - 22, startA, startA + sweepA);
+  ctx.strokeStyle = `rgba(${rC}, ${gC}, ${bC}, ${(0.58 + compressT * 0.36).toFixed(3)})`;
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+
+  // Precision chronograph sweep hand tracking the leading edge of compression
+  const handA = startA + sweepA;
+  ctx.strokeStyle = compressT > 0.6 ? ORANGE : INK;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(dCx - Math.cos(handA) * 22, cy - Math.sin(handA) * 22);
+  ctx.lineTo(dCx + Math.cos(handA) * (R - 20), cy + Math.sin(handA) * (R - 20));
+  ctx.stroke();
+
+  // Center jewel pivot
+  ctx.fillStyle = PAPER; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(dCx, cy, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Readout inside lower dial
+  const labelTxt = compressT < 0.35 ? '4 DAYS' : compressT < 0.72 ? `${Math.max(1, Math.round(lerp(48, 4, (compressT-0.35)/0.37)))} HRS` : '2 MIN';
+  ctx.fillStyle = compressT > 0.72 ? ORANGE : INK;
+  ctx.font = '500 18px "IBM Plex Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(labelTxt, dCx, cy + 68);
+  ctx.fillStyle = INK3;
+  ctx.font = '400 9.5px "IBM Plex Mono", monospace';
+  ctx.fillText(compressT > 0.72 ? 'PREPARED BY MACHINE' : 'MANUAL CYCLE', dCx, cy + 88);
+  ctx.restore();
+
+  // Delicate hairline connector between Chronograph and Guarded Switch
+  ctx.save();
+  ctx.strokeStyle = compressT > 0.75 ? 'rgba(232, 93, 4, 0.45)' : 'rgba(20, 19, 17, 0.14)';
+  ctx.lineWidth = 1.1;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(dCx + R + 18, cy); ctx.lineTo(sCx - 82, cy); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // 2) HELICOPTER GUARDED TOGGLE SWITCH
+  ctx.save();
+  const pw = 148, ph = 228;
+  const px = sCx - pw * 0.5, py = cy - ph * 0.5;
+  rrect(ctx, px, py, pw, ph, 14);
+  ctx.fillStyle = 'rgba(255, 253, 249, 0.88)';
+  ctx.shadowColor = 'rgba(20, 19, 17, 0.06)';
+  ctx.shadowBlur = 26; ctx.shadowOffsetY = 10;
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.34)';
+  ctx.lineWidth = 1.3;
+  ctx.stroke();
+
+  // 4 machined corner hex screws
+  [[px+16,py+16],[px+pw-16,py+16],[px+16,py+ph-16],[px+pw-16,py+ph-16]].forEach(([sx, sy]) => {
+    ctx.beginPath(); ctx.arc(sx, sy, 4.2, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(20, 19, 17, 0.30)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sx-2.5, sy); ctx.lineTo(sx+2.5, sy); ctx.stroke();
+  });
+
+  // Switch engraving
+  ctx.fillStyle = switchOn > 0.6 ? ORANGE : INK3;
+  ctx.font = '500 10px "IBM Plex Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('SIGN & RELEASE', sCx, py + 34);
+  ctx.fillStyle = INK3;
+  ctx.fillText('HOLD', sCx, py + ph - 24);
+
+  // Switch base hex nut
+  ctx.beginPath(); ctx.arc(sCx, cy + 6, 22, 0, Math.PI * 2);
+  ctx.fillStyle = '#f4f0e8'; ctx.fill();
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.45)'; ctx.lineWidth = 1.3; ctx.stroke();
+  ctx.beginPath(); ctx.arc(sCx, cy + 6, 12, 0, Math.PI * 2); ctx.stroke();
+
+  // Machined toggle bat (flips from DOWN -> UP!)
+  const leverY = lerp(cy + 46, cy - 36, switchOn);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 7; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(sCx, cy + 6); ctx.lineTo(sCx, leverY); ctx.stroke();
+  ctx.strokeStyle = '#fcfaf5';
+  ctx.lineWidth = 4.2;
+  ctx.beginPath(); ctx.moveTo(sCx, cy + 6); ctx.lineTo(sCx, leverY); ctx.stroke();
+  ctx.fillStyle = switchOn > 0.6 ? ORANGE : INK;
+  ctx.beginPath(); ctx.arc(sCx, leverY, 6.2, 0, Math.PI * 2); ctx.fill();
+
+  // Hinged translucent orange safety guard cover (flips open upward from top hinge!)
+  const hingeY = cy - 58;
+  const guardH = 128;
+  const openScaleY = Math.cos(guardOpen * Math.PI * 0.72);
+  ctx.save();
+  ctx.translate(sCx, hingeY);
+  ctx.scale(1, openScaleY);
+  rrect(ctx, -34, 0, 68, guardH, 8);
+  ctx.fillStyle = 'rgba(232, 93, 4, 0.14)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(232, 93, 4, 0.82)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  // Guard ridge line
+  ctx.strokeStyle = 'rgba(232, 93, 4, 0.35)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(-22, 16); ctx.lineTo(-22, guardH - 16); ctx.moveTo(22, 16); ctx.lineTo(22, guardH - 16); ctx.stroke();
+  ctx.restore();
+
+  // Hinge pin bar
+  ctx.fillStyle = INK;
+  rrect(ctx, sCx - 38, hingeY - 4, 76, 8, 3); ctx.fill();
+
+  // Confirmation ring
+  if (donePulse > 0.01) {
+    ctx.strokeStyle = `rgba(232, 93, 4, ${(0.72 * (1 - donePulse)).toFixed(3)})`;
+    ctx.lineWidth = 1.5;
+    rrect(ctx, px - donePulse*16, py - donePulse*16, pw + donePulse*32, ph + donePulse*32, 16 + donePulse*8);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  return p < 0.14 ? '4-day manual sweep'
+    : p < 0.56 ? 'Compressing days → minutes…'
+    : p < 0.69 ? 'Lifting safety guard…'
+    : p < 0.82 ? 'Human toggle: Sign & Release'
+    : 'Guarded · Released';
+}
+
+// ============================================================================
+// CONCEPT 04 — MECHANICAL FLIP-DRUM (4 DAYS -> 2 MIN) + PHYSICAL RELEASE SEAL
+// ============================================================================
+const drumSteps = [
+  ['04', 'DAYS'], ['02', 'DAYS'], ['18', 'HRS'], ['04', 'HRS'], ['15', 'MIN'], ['02', 'MIN']
+];
+function drawFlipTile(ctx, x, y, w, h, topTxt, botTxt, flipT, accentTop, accentBot) {
+  const midY = y + h * 0.5;
+  ctx.save();
+  // Outer housing
+  rrect(ctx, x, y, w, h, 10);
+  ctx.fillStyle = '#fffdf8';
+  ctx.shadowColor = 'rgba(20, 19, 17, 0.07)';
+  ctx.shadowBlur = 22; ctx.shadowOffsetY = 9;
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.34)';
+  ctx.lineWidth = 1.3;
+  ctx.stroke();
+
+  const drawHalfText = (txt, isTop, isAccent, shadeAlpha) => {
+    ctx.save();
+    ctx.beginPath();
+    if (isTop) ctx.rect(x, y, w, h * 0.5); else ctx.rect(x, midY, w, h * 0.5);
+    ctx.clip();
+    if (shadeAlpha > 0) {
+      ctx.fillStyle = `rgba(20, 19, 17, ${shadeAlpha.toFixed(3)})`;
+      ctx.fillRect(x, isTop ? y : midY, w, h * 0.5);
+    }
+    ctx.fillStyle = isAccent ? ORANGE : INK;
+    ctx.font = w > 110 ? '500 72px "IBM Plex Mono", monospace' : '500 40px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, x + w * 0.5, midY + 3);
+    ctx.restore();
+  };
+
+  // Static upper (next value) + static lower (previous while flipping, next once settled!)
+  drawHalfText(botTxt, true, accentBot, 0);
+  const settled = flipT >= 0.998;
+  drawHalfText(settled ? botTxt : topTxt, false, settled ? accentBot : accentTop, 0.02);
+
+  // Hinged 3D flipping flap
+  if (flipT > 0.001 && flipT < 0.999) {
+    const firstHalf = flipT < 0.5;
+    const ang = firstHalf ? (flipT * Math.PI) : ((1 - flipT) * Math.PI);
+    const scY = Math.max(0.02, Math.cos(ang));
+    ctx.save();
+    ctx.translate(0, midY);
+    ctx.scale(1, scY);
+    ctx.translate(0, -midY);
+    rrect(ctx, x + 1, firstHalf ? y + 1 : midY, w - 2, h * 0.5 - 1, 8);
+    ctx.fillStyle = '#fffdf8'; ctx.fill();
+    ctx.strokeStyle = 'rgba(20, 19, 17, 0.24)'; ctx.lineWidth = 1; ctx.stroke();
+    drawHalfText(firstHalf ? topTxt : botTxt, firstHalf, firstHalf ? accentTop : accentBot, (1 - scY) * 0.08);
+    ctx.restore();
+  }
+
+  // Center mechanical split hinge line + brass pins
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.26)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(x + 2, midY); ctx.lineTo(x + w - 2, midY); ctx.stroke();
+  ctx.fillStyle = INK;
+  ctx.fillRect(x - 2, midY - 5, 5, 10);
+  ctx.fillRect(x + w - 3, midY - 5, 5, 10);
+  ctx.restore();
+}
+
+function drawConcept04(ctx, W, H, p, now) {
+  const cy = H * 0.53;
+  const drumX = W * 0.16;
+
+  // Map p in [0.08..0.56] across 5 flip transitions
+  const prog = clamp((p - 0.08) / 0.48) * (drumSteps.length - 1);
+  const idx = Math.min(drumSteps.length - 2, Math.floor(prog));
+  const localT = easeInOutCubic(prog - idx);
+  const prev = drumSteps[idx], next = drumSteps[idx + 1];
+  const isFinal = idx === drumSteps.length - 2;
+
+  drawFlipTile(ctx, drumX,       cy - 86, 152, 172, prev[0], next[0], localT, false, isFinal && localT > 0.5);
+  drawFlipTile(ctx, drumX + 168, cy - 86, 148, 172, prev[1], next[1], localT, false, isFinal && localT > 0.5);
+
+  ctx.save();
+  ctx.fillStyle = INK3;
+  ctx.font = '500 10px "IBM Plex Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(prog > 4.6 ? 'PREPARATION TIME · SOTRO' : 'HISTORICAL TURNAROUND', drumX + 158, cy + 114);
+  ctx.restore();
+
+  // Physical Release Seal Area on the right
+  const sx = W * 0.72, sy = cy + 12;
+  const stampDown = easeInOutCubic(smooth(0.60, 0.72, p));
+  const stampUp   = easeInOutCubic(smooth(0.75, 0.88, p));
+  const inkStamped = smooth(0.70, 0.74, p);
+
+  ctx.save();
+  // Clean drafting approval card on table
+  rrect(ctx, sx - 118, sy - 76, 236, 152, 10);
+  ctx.fillStyle = 'rgba(255, 253, 249, 0.88)';
+  ctx.shadowColor = 'rgba(20, 19, 17, 0.06)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+  ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.30)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+  ctx.fillStyle = INK3;
+  ctx.font = '500 9.5px "IBM Plex Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('FLIGHT RELEASE LOG', sx - 98, sy - 52);
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.12)';
+  ctx.beginPath(); ctx.moveTo(sx - 98, sy - 40); ctx.lineTo(sx + 98, sy - 40); ctx.stroke();
+
+  // Clean dashed target zone before stamp lands
+  ctx.strokeStyle = `rgba(20, 19, 17, ${(0.22 * (1 - inkStamped)).toFixed(3)})`;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.arc(sx, sy + 14, 44, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Crisp orange ink seal impression revealed once stamp presses!
+  if (inkStamped > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = inkStamped;
+    ctx.translate(sx, sy + 14);
+    ctx.rotate(-0.08);
+    ctx.strokeStyle = ORANGE;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.stroke();
+    if (sotroMark) ctx.drawImage(sotroMark, -15, -24, 30, 30);
+    ctx.fillStyle = ORANGE;
+    ctx.font = '500 9.5px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('RELEASED', 0, 21);
+    ctx.restore();
+  }
+
+  // Architectural drafted physical hand stamp (descends -> presses -> lifts away!)
+  const stampAlpha = smooth(0.56, 0.62, p) * (1 - smooth(0.84, 0.94, p));
+  if (stampAlpha > 0.01) {
+    const liftY = lerp(-125, 0, stampDown) + lerp(0, -110, stampUp);
+    const pressSquish = 1 - Math.sin(clamp((p - 0.70) / 0.06) * Math.PI) * 0.08;
+    ctx.save();
+    ctx.globalAlpha = stampAlpha;
+    ctx.translate(sx, sy + 14 + liftY);
+    ctx.scale(1, pressSquish);
+
+    // Stamp base block
+    rrect(ctx, -46, -12, 92, 16, 4);
+    ctx.fillStyle = PAPER; ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.stroke();
+
+    // Rubber die pad
+    ctx.fillStyle = ORANGE;
+    ctx.fillRect(-42, 4, 84, 4);
+
+    // Turned architectural handle stem & finial
+    ctx.beginPath();
+    ctx.moveTo(-14, -12);
+    ctx.bezierCurveTo(-12, -38, -24, -64, -20, -82);
+    ctx.arc(0, -82, 20, Math.PI, 0);
+    ctx.bezierCurveTo(24, -64, 12, -38, 14, -12);
+    ctx.closePath();
+    ctx.fillStyle = '#faf6ee'; ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.stroke();
+
+    // Collar detail
+    ctx.strokeStyle = 'rgba(20, 19, 17, 0.35)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(-13, -24); ctx.lineTo(13, -24); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  const curShow = localT < 0.5 ? prev : next;
+  return p < 0.58 ? `${curShow[0]} ${curShow[1]}`
+    : p < 0.74 ? 'Human approval stamp…'
+    : '02 MIN · Released & signed';
+}
+
+// ============================================================================
+// SHARED 3D SCHEMATIC IPAD RENDERER (CONCEPTS 05 & 06)
+// ============================================================================
+function projectIpadPt(u, v, zOff, ipad) {
+  // u in [0..1] across width, v in [0..1] across height
+  const lx = (u - 0.5) * ipad.w;
+  const ly = (v - 0.5) * ipad.h;
+  const r = rot3D(lx, ly, zOff, ipad.rx, ipad.ry, ipad.rz);
+  return proj3D(r[0], r[1], r[2], ipad.cx, ipad.cy, 960);
+}
+function fillIpadQuad(ctx, ipad, u0, v0, u1, v1, zOff, fill, stroke, lw=1) {
+  const pts = [
+    projectIpadPt(u0, v0, zOff, ipad),
+    projectIpadPt(u1, v0, zOff, ipad),
+    projectIpadPt(u1, v1, zOff, ipad),
+    projectIpadPt(u0, v1, zOff, ipad)
+  ];
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i=1; i<4; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+  return pts;
+}
+
+function drawSchematicIpad3D(ctx, ipad, widgetStates, rippleList, showSign) {
+  ctx.save();
+  // Soft floor shadow under 3D iPad
+  const bL = projectIpadPt(0.02, 1.04, -10, ipad);
+  const bR = projectIpadPt(0.98, 1.04, -10, ipad);
+  ctx.save();
+  ctx.filter = 'blur(12px)';
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.14)';
+  ctx.lineWidth = 14; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(bL[0], bL[1] + 10); ctx.lineTo(bR[0], bR[1] + 10); ctx.stroke();
+  ctx.restore();
+
+  // 3D beveled aluminum back/thickness edge
+  const backPts = fillIpadQuad(ctx, ipad, -0.02, -0.02, 1.02, 1.02, -11, '#ece7dc', 'rgba(20, 19, 17, 0.34)', 1.2);
+  const frontBezel = fillIpadQuad(ctx, ipad, -0.02, -0.02, 1.02, 1.02, 0, '#faf8f2', 'rgba(20, 19, 17, 0.56)', 1.5);
+
+  // Connect side thickness edges visibly
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.32)'; ctx.lineWidth = 1.1;
+  [0, 1, 2, 3].forEach(k => {
+    ctx.beginPath(); ctx.moveTo(backPts[k][0], backPts[k][1]); ctx.lineTo(frontBezel[k][0], frontBezel[k][1]); ctx.stroke();
+  });
+
+  // Inner glass screen plane
+  fillIpadQuad(ctx, ipad, 0.03, 0.04, 0.97, 0.96, 1, '#fffdf9', 'rgba(20, 19, 17, 0.20)', 1.0);
+
+  // Left navigation rail divider
+  const rTop = projectIpadPt(0.16, 0.04, 1, ipad);
+  const rBot = projectIpadPt(0.16, 0.96, 1, ipad);
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.12)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(rTop[0], rTop[1]); ctx.lineTo(rBot[0], rBot[1]); ctx.stroke();
+
+  // Official Sotro logo mark at top of nav rail (projected cleanly onto iPad plane!)
+  if (sotroMark) {
+    const o = projectIpadPt(0.095, 0.125, 2, ipad);
+    const sx = projectIpadPt(0.145, 0.125, 2, ipad);
+    const sy = projectIpadPt(0.095, 0.195, 2, ipad);
+    ctx.save();
+    ctx.setTransform(
+      (sx[0]-o[0])/128 * ipad.dpr, (sx[1]-o[1])/128 * ipad.dpr,
+      (sy[0]-o[0])/128 * ipad.dpr, (sy[1]-o[1])/128 * ipad.dpr,
+      o[0] * ipad.dpr, o[1] * ipad.dpr
+    );
+    ctx.drawImage(sotroMark, -128, -128, 256, 256);
+    ctx.restore();
+  }
+
+  // Subtle top bar schematic line
+  const hL = projectIpadPt(0.20, 0.14, 1, ipad);
+  const hR = projectIpadPt(0.93, 0.14, 1, ipad);
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.09)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(hL[0], hL[1]); ctx.lineTo(hR[0], hR[1]); ctx.stroke();
+
+  // 4 Nav Rail Tab Slots + 4 Minimalist Schematic Dashboard Widgets
+  const widgetRects = [
+    [0.21, 0.20, 0.55, 0.51], // 0: Maint. Schedule / Flight Logs
+    [0.58, 0.20, 0.92, 0.51], // 1: Work Orders
+    [0.21, 0.55, 0.55, 0.85], // 2: Defects
+    [0.58, 0.55, 0.92, 0.85]  // 3: Flight Logs / Schedule
+  ];
+
+  widgetStates.forEach((ws, i) => {
+    const a = easeOutCubic(ws.appear);
+    const navV = 0.27 + i * 0.155;
+
+    // Nav rail tab pill (ghost outline before hit -> illuminated crisp tab after hit!)
+    fillIpadQuad(
+      ctx, ipad, 0.058, navV - 0.042, 0.132, navV + 0.042, 1.5,
+      a > 0.05 ? `rgba(232, 93, 4, ${(0.12 * a).toFixed(3)})` : 'rgba(20, 19, 17, 0.025)',
+      a > 0.05 ? `rgba(232, 93, 4, ${(0.82 * a).toFixed(3)})` : 'rgba(20, 19, 17, 0.12)',
+      a > 0.05 ? 1.2 : 0.8
+    );
+    // Tiny schematic glyph dot inside rail tab
+    if (a > 0.1) {
+      const tc = projectIpadPt(0.095, navV, 2, ipad);
+      ctx.fillStyle = `rgba(232, 93, 4, ${a.toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(tc[0], tc[1], 3.0 * a, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Dashboard schematic widget bay
+    const [u0, v0, u1, v1] = widgetRects[i];
+    if (a < 0.02) {
+      // Quiet empty schematic bay outline
+      fillIpadQuad(ctx, ipad, u0, v0, u1, v1, 1.2, 'rgba(20, 19, 17, 0.015)', 'rgba(20, 19, 17, 0.08)', 0.8);
+    } else {
+      const pop = 0.92 + 0.08 * easeOutBack(ws.appear);
+      const cu = (u0 + u1) * 0.5, cv = (v0 + v1) * 0.5;
+      const hu = (u1 - u0) * 0.5 * pop, hv = (v1 - v0) * 0.5 * pop;
+      fillIpadQuad(
+        ctx, ipad, cu - hu, cv - hv, cu + hu, cv + hv, 1.8,
+        `rgba(255, 253, 249, ${(0.95 * a).toFixed(3)})`,
+        `rgba(20, 19, 17, ${(0.34 * a).toFixed(3)})`,
+        1.15
+      );
+      // Pure schematic minimalist content (NO cluttered text!)
+      // Header bar + tiny orange indicator
+      const dotP = projectIpadPt(cu - hu + 0.032, cv - hv + 0.052, 2, ipad);
+      ctx.fillStyle = `rgba(232, 93, 4, ${a.toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(dotP[0], dotP[1], 2.8, 0, Math.PI * 2); ctx.fill();
+
+      const tA = projectIpadPt(cu - hu + 0.06, cv - hv + 0.052, 2, ipad);
+      const tB = projectIpadPt(cu + hu - 0.09, cv - hv + 0.052, 2, ipad);
+      ctx.strokeStyle = `rgba(20, 19, 17, ${(0.55 * a).toFixed(3)})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(tA[0], tA[1]); ctx.lineTo(tB[0], tB[1]); ctx.stroke();
+
+      // Distinct abstract schematic graphic per widget (bars / checklist / gauge / curve)
+      if (i === 0) {
+        for (let b=0; b<3; b++) {
+          const bv = cv - hv + 0.13 + b * 0.055;
+          const p0 = projectIpadPt(cu - hu + 0.03, bv, 2, ipad);
+          const p1 = projectIpadPt(cu - hu + 0.03 + (0.22 - b*0.045), bv, 2, ipad);
+          ctx.strokeStyle = b === 0 ? `rgba(232, 93, 4, ${(0.72 * a).toFixed(3)})` : `rgba(20, 19, 17, ${(0.22 * a).toFixed(3)})`;
+          ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+        }
+      } else if (i === 1) {
+        for (let r=0; r<3; r++) {
+          const rv = cv - hv + 0.125 + r * 0.055;
+          const c0 = projectIpadPt(cu - hu + 0.035, rv, 2, ipad);
+          ctx.strokeStyle = `rgba(232, 93, 4, ${(0.75 * a).toFixed(3)})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(c0[0], c0[1], 3, 0, Math.PI*2); ctx.stroke();
+          const l0 = projectIpadPt(cu - hu + 0.068, rv, 2, ipad);
+          const l1 = projectIpadPt(cu + hu - 0.05, rv, 2, ipad);
+          ctx.strokeStyle = `rgba(20, 19, 17, ${(0.24 * a).toFixed(3)})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(l0[0], l0[1]); ctx.lineTo(l1[0], l1[1]); ctx.stroke();
+        }
+      } else if (i === 2) {
+        // Minimal waveform / curve
+        ctx.strokeStyle = `rgba(232, 93, 4, ${(0.78 * a).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let k=0; k<=8; k++) {
+          const ku = lerp(cu - hu + 0.03, cu + hu - 0.03, k/8);
+          const kv = cv + 0.03 - Math.sin(k * 0.85) * 0.045;
+          const kp = projectIpadPt(ku, kv, 2, ipad);
+          if (k===0) ctx.moveTo(kp[0], kp[1]); else ctx.lineTo(kp[0], kp[1]);
+        }
+        ctx.stroke();
+      } else {
+        // Vertical bar chart schematic
+        const heights = [0.07, 0.11, 0.08, 0.13, 0.09];
+        heights.forEach((bh, b) => {
+          const bu = lerp(cu - hu + 0.045, cu + hu - 0.045, b / 4);
+          const p0 = projectIpadPt(bu, cv + hv - 0.035, 2, ipad);
+          const p1 = projectIpadPt(bu, cv + hv - 0.035 - bh, 2, ipad);
+          ctx.strokeStyle = b === 3 ? `rgba(232, 93, 4, ${(0.82 * a).toFixed(3)})` : `rgba(20, 19, 17, ${(0.24 * a).toFixed(3)})`;
+          ctx.lineWidth = 4.2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+        });
+      }
+    }
+  });
+
+  // Subtle "Ready to sign" pill lighting up in iPad header once all 4 land!
+  if (showSign > 0.01) {
+    fillIpadQuad(
+      ctx, ipad, 0.72, 0.068, 0.92, 0.118, 2,
+      `rgba(232, 93, 4, ${(0.14 * showSign).toFixed(3)})`,
+      `rgba(232, 93, 4, ${(0.78 * showSign).toFixed(3)})`, 1.1
+    );
+    const sp = projectIpadPt(0.82, 0.094, 2.2, ipad);
+    ctx.fillStyle = `rgba(232, 93, 4, ${showSign.toFixed(3)})`;
+    ctx.font = '500 8.5px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('SIGN', sp[0], sp[1]);
+  }
+
+  // Impact ripples on glass
+  rippleList.forEach(rp => {
+    const cp = projectIpadPt(rp.u, rp.v, 2.4, ipad);
+    ctx.strokeStyle = `rgba(232, 93, 4, ${(0.85 * (1 - rp.t)).toFixed(3)})`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cp[0], cp[1], 6 + rp.t * 44, 0, Math.PI * 2); ctx.stroke();
+  });
+
+  ctx.restore();
+}
+
+// ============================================================================
+// CONCEPT 05 — USER IDEA A: PAPER STACK -> 3D ORIGAMI PAPER PLANES -> 3D IPAD
+// ============================================================================
+const docs05 = [
+  { label: 'Maint. Schedule', targetU: 0.38, targetV: 0.35, t0: 0.05, t1: 0.30 },
+  { label: 'Work Orders',     targetU: 0.75, targetV: 0.35, t0: 0.23, t1: 0.48 },
+  { label: 'Defects',         targetU: 0.38, targetV: 0.70, t0: 0.41, t1: 0.66 },
+  { label: 'Flight Logs',     targetU: 0.75, targetV: 0.70, t0: 0.59, t1: 0.84 }
+];
+
+function drawOrigamiPlane3D(ctx, cx, cy, foldT, yaw, pitch, bank, scale, alpha, label) {
+  // Morphs seamlessly from flat rectangular paper sheet (foldT = 0) -> nose-corner fold (0.5) -> sleek 3D dart paper plane (1.0)!
+  const f1 = smooth(0.0, 0.55, foldT); // corner inward fold to nose tip
+  const f2 = smooth(0.45, 1.0, foldT); // delta wing dihedral fold along center keel
+
+  const L = 52 * scale; // half length
+  const W = 38 * scale; // half width
+
+  // Wing geometry in local plane coordinates (+X = forward nose, +Y = keel down, +Z = wing span)
+  const noseX = L;
+  const tailX = -L;
+  const wingTipZ = lerp(W, W * 0.72, f2);
+  const wingTipY = lerp(0, -14 * scale, f2);
+  const keelY    = lerp(0,  15 * scale, f2);
+  const frontShoulderX = lerp(L, -L * 0.15, f1);
+  const frontShoulderZ = lerp(W, W * 0.52, f1);
+
+  const xf = (pt) => {
+    const r = rot3D(pt[0], pt[1], pt[2], bank, yaw, pitch);
+    return proj3D(r[0], r[1], r[2], cx, cy, 820);
+  };
+
+  const pNose   = xf([noseX, 0, 0]);
+  const pKeel   = xf([tailX, keelY, 0]);
+  const pCenter = xf([tailX, 0, 0]);
+
+  const pTailL  = xf([tailX, wingTipY, -wingTipZ]);
+  const pTailR  = xf([tailX, wingTipY, +wingTipZ]);
+  const pShL    = xf([frontShoulderX, wingTipY * 0.5, -frontShoulderZ]);
+  const pShR    = xf([frontShoulderX, wingTipY * 0.5, +frontShoulderZ]);
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.lineJoin = 'round';
+
+  const drawPoly = (pts, fill, stroke, lw=1.25) => {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i=1; i<pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke();
+  };
+
+  // Left wing
+  drawPoly([pNose, pShL, pTailL, pCenter], '#f4f0e7', 'rgba(20, 19, 17, 0.54)', 1.2);
+  // Central keel triangle (visible once wings fold!)
+  if (f2 > 0.05) {
+    drawPoly([pNose, pCenter, pKeel], '#e9e4d9', 'rgba(20, 19, 17, 0.50)', 1.1);
+  }
+  // Right wing (sunlit top facet)
+  drawPoly([pNose, pCenter, pTailR, pShR], '#fffdf8', 'rgba(20, 19, 17, 0.62)', 1.25);
+
+  // Subtle origami crease line accent
+  if (f1 > 0.15) {
+    ctx.strokeStyle = 'rgba(232, 93, 4, 0.42)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(pNose[0], pNose[1]); ctx.lineTo(pCenter[0], pCenter[1]); ctx.stroke();
+  }
+
+  // Show paper label cleanly before fully folded
+  if (label && f1 < 0.75) {
+    ctx.fillStyle = `rgba(20, 19, 17, ${(0.82 * (1 - f1 / 0.75)).toFixed(3)})`;
+    ctx.font = '500 9.5px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label.toUpperCase(), cx, cy + 4);
+  }
+  ctx.restore();
+}
+
+function drawConcept05(ctx, W, H, p, now) {
+  const stackX = W * 0.20, stackY = H * 0.58;
+  const ipad = {
+    cx: W * 0.72, cy: H * 0.51,
+    w: Math.min(395, W * 0.36), h: Math.min(285, H * 0.58),
+    rx: 0.14, ry: -0.34, rz: -0.02,
+    dpr: stages[4].dpr
+  };
+
+  // Compute widget states & impact ripples
+  const widgetStates = docs05.map(d => ({
+    appear: smooth(d.t1 - 0.04, d.t1 + 0.05, p)
+  }));
+  const ripples = [];
+  docs05.forEach(d => {
+    const rt = (p - (d.t1 - 0.03)) / 0.09;
+    if (rt > 0 && rt < 1) ripples.push({ u: d.targetU, v: d.targetV, t: rt });
+  });
+  const showSign = smooth(0.84, 0.92, p);
+
+  // 1) Draw 3D Schematic iPad
+  drawSchematicIpad3D(ctx, ipad, widgetStates, ripples, showSign);
+
+  // 2) Draw remaining stack of labeled sheets on the left
+  ctx.save();
+  const rem05 = docs05.filter(d => p <= d.t0 + 0.01).length;
+  if (rem05 > 0) {
+    ctx.fillStyle = `rgba(20, 19, 17, ${(0.07 * (rem05 / docs05.length)).toFixed(3)})`;
+    ctx.beginPath(); ctx.ellipse(stackX, stackY + 62, 76, 16, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  for (let i = docs05.length - 1; i >= 0; i--) {
+    const d = docs05[i];
+    if (p > d.t0 + 0.01) continue; // already lifted off stack!
+    const yOff = (docs05.length - 1 - i) * -9;
+    const xOff = (i % 2 === 0 ? -3 : 3);
+    ctx.save();
+    ctx.translate(stackX + xOff, stackY + yOff);
+    ctx.rotate((i - 1.5) * 0.03);
+    rrect(ctx, -64, -46, 128, 92, 5);
+    ctx.fillStyle = '#fffdf8'; ctx.fill();
+    ctx.strokeStyle = 'rgba(20, 19, 17, 0.36)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+    // Mini header & schematic bars on sheet
+    ctx.fillStyle = INK;
+    ctx.font = '500 9.5px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(d.label.toUpperCase(), -52, -24);
+    ctx.strokeStyle = 'rgba(20, 19, 17, 0.16)'; ctx.lineWidth = 1;
+    for (let r=0; r<3; r++) {
+      ctx.beginPath(); ctx.moveTo(-52, -6 + r * 14); ctx.lineTo(42 - r*12, -6 + r * 14); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // 3) Draw active lifting / folding / soaring 3D Origami Paper Planes!
+  let activeLabel = 'Stack ready';
+  docs05.forEach((d, idx) => {
+    const u = (p - d.t0) / (d.t1 - d.t0);
+    if (u <= 0 || u >= 1.04) return;
+    activeLabel = u < 0.48 ? `Folding ${d.label}…` : `Flying → iPad widget`;
+
+    const liftT = easeOutCubic(smooth(0.0, 0.22, u));
+    const foldT = easeInOutCubic(smooth(0.18, 0.54, u));
+    const flyT  = easeInOutCubic(smooth(0.50, 0.94, u));
+    const fadeOut = 1 - smooth(0.88, 1.0, u);
+
+    const startPt = [stackX, stackY - 20 - liftT * 62];
+    const targetPt = projectIpadPt(d.targetU, d.targetV, 4, ipad);
+    const ctrlPt   = [(startPt[0] + targetPt[0]) * 0.48, Math.min(startPt[1], targetPt[1]) - 110];
+
+    // Quadratic Bézier position + exact tangent angle for nose alignment!
+    const omt = 1 - flyT;
+    const px = omt*omt*startPt[0] + 2*omt*flyT*ctrlPt[0] + flyT*flyT*targetPt[0];
+    const py = omt*omt*startPt[1] + 2*omt*flyT*ctrlPt[1] + flyT*flyT*targetPt[1];
+    const tx = 2*omt*(ctrlPt[0] - startPt[0]) + 2*flyT*(targetPt[0] - ctrlPt[0]);
+    const ty = 2*omt*(ctrlPt[1] - startPt[1]) + 2*flyT*(targetPt[1] - ctrlPt[1]);
+    const flightAngle = Math.atan2(ty, tx);
+
+    // Subtle dotted slipstream trail during flight!
+    if (flyT > 0.04) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(232, 93, 4, ${(0.34 * fadeOut).toFixed(3)})`;
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      const tStart = Math.max(0, flyT - 0.34);
+      for (let s=0; s<=18; s++) {
+        const ts = lerp(tStart, flyT, s / 18);
+        const o2 = 1 - ts;
+        const sx = o2*o2*startPt[0] + 2*o2*ts*ctrlPt[0] + ts*ts*targetPt[0];
+        const sy = o2*o2*startPt[1] + 2*o2*ts*ctrlPt[1] + ts*ts*targetPt[1];
+        if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    const pitch = lerp(0, flightAngle, smooth(0.42, 0.58, u));
+    const yaw   = lerp(0.15, -0.35, flyT);
+    const bank  = lerp(0.45, 0.85, foldT) + Math.sin(flyT * Math.PI) * 0.35;
+    const sc    = lerp(1.0, 0.68, flyT);
+
+    drawOrigamiPlane3D(ctx, px, py, foldT, yaw, pitch, bank, sc, fadeOut, d.label);
+  });
+
+  return p >= 0.84 ? 'All 4 widgets live · Ready to sign' : activeLabel;
+}
+
+// ============================================================================
+// CONCEPT 06 — USER IDEA B: CRUMPLED PAPER -> IPAD BASKETBALL NET + TRASH!
+// ============================================================================
+const docs06 = [
+  { label: 'Flight Logs',     targetU: 0.38, targetV: 0.35, t0: 0.04, t1: 0.22, trash: false },
+  { label: 'Work Orders',     targetU: 0.75, targetV: 0.35, t0: 0.19, t1: 0.37, trash: false },
+  { label: 'Defects',         targetU: 0.38, targetV: 0.70, t0: 0.34, t1: 0.52, trash: false },
+  { label: 'Maint. Schedule', targetU: 0.75, targetV: 0.70, t0: 0.49, t1: 0.67, trash: false },
+  { label: 'Manual Log Tally', sub: 'Excel re-entry',       t0: 0.68, t1: 0.90, trash: true  }
+];
+
+function drawCrumpledPaper(ctx, cx, cy, crumpleT, spin, scale, alpha, label, isTrash) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(spin);
+  ctx.globalAlpha = alpha;
+
+  if (crumpleT < 0.25) {
+    const k = crumpleT / 0.25;
+    const w = lerp(112, 62, k) * scale;
+    const h = lerp(78, 52, k) * scale;
+    rrect(ctx, -w*0.5, -h*0.5, w, h, 4 + k * 6);
+    ctx.fillStyle = isTrash ? '#faf3eb' : '#fffdf8'; ctx.fill();
+    ctx.strokeStyle = isTrash ? 'rgba(232, 93, 4, 0.65)' : 'rgba(20, 19, 17, 0.48)';
+    ctx.lineWidth = 1.25; ctx.stroke();
+    if (label && k < 0.7) {
+      ctx.fillStyle = isTrash ? ORANGE : INK;
+      ctx.font = '500 9px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label.toUpperCase(), 0, 0);
+    }
+  } else {
+    // Sculpted architectural polygonal crumpled paper ball (faceted origami creases!)
+    const f = (crumpleT - 0.25) / 0.75;
+    const R = lerp(34, 17.5, easeOutCubic(f)) * scale;
+    const verts = [];
+    const N = 9;
+    for (let i=0; i<N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const jitter = 0.84 + Math.sin(i * 3.7 + 1.1) * 0.16;
+      verts.push([Math.cos(a) * R * jitter, Math.sin(a) * R * jitter]);
+    }
+    ctx.beginPath();
+    ctx.moveTo(verts[0][0], verts[0][1]);
+    for (let i=1; i<N; i++) ctx.lineTo(verts[i][0], verts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = isTrash ? '#f8efe6' : '#fffdf8';
+    ctx.fill();
+    ctx.strokeStyle = isTrash ? 'rgba(232, 93, 4, 0.82)' : 'rgba(20, 19, 17, 0.65)';
+    ctx.lineWidth = 1.25; ctx.stroke();
+
+    // Inner origami-crumple crease ridges (gives crisp architectural paper look!)
+    ctx.strokeStyle = isTrash ? 'rgba(232, 93, 4, 0.45)' : 'rgba(20, 19, 17, 0.34)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(verts[0][0], verts[0][1]); ctx.lineTo(2, -1); ctx.lineTo(verts[4][0], verts[4][1]);
+    ctx.moveTo(verts[2][0], verts[2][1]); ctx.lineTo(2, -1); ctx.lineTo(verts[6][0], verts[6][1]);
+    ctx.moveTo(verts[7][0], verts[7][1]); ctx.lineTo(-3, 4); ctx.lineTo(verts[3][0], verts[3][1]);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawBasketballNet(ctx, hoopX, hoopY, swishAmp, swishPhase, drawFrontOnly) {
+  const rx = 31, ry = 8.5, netH = 44;
+  ctx.save();
+  if (!drawFrontOnly) {
+    // Mounting bracket + back rim arc
+    ctx.strokeStyle = 'rgba(20, 19, 17, 0.45)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(hoopX + rx - 2, hoopY); ctx.lineTo(hoopX + rx + 12, hoopY + 12); ctx.stroke();
+
+    ctx.strokeStyle = ORANGE; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.ellipse(hoopX, hoopY, rx, ry, 0, Math.PI, Math.PI * 2); ctx.stroke();
+  } else {
+    // Crisp diamond string net with real swish bulge & whip!
+    const cols = 8, rows = 4;
+    const grid = [];
+    for (let r=0; r<=rows; r++) {
+      const v = r / rows;
+      const rowPts = [];
+      const taper = lerp(1.0, 0.56, v) + Math.sin(v * Math.PI) * swishAmp * 0.36;
+      const swayX = Math.sin(swishPhase + v * 2.4) * swishAmp * 9 * v;
+      for (let c=0; c<=cols; c++) {
+        const u = (c / cols) * 2 - 1;
+        const x = hoopX + u * rx * taper + swayX;
+        const y = hoopY + Math.sqrt(Math.max(0, 1 - u*u)) * ry * (1 - v*0.5) + v * netH;
+        rowPts.push([x, y]);
+      }
+      grid.push(rowPts);
+    }
+
+    ctx.strokeStyle = 'rgba(20, 19, 17, 0.38)';
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    for (let r=0; r<rows; r++) {
+      for (let c=0; c<cols; c++) {
+        const p00 = grid[r][c], p10 = grid[r][c+1];
+        const p01 = grid[r+1][c], p11 = grid[r+1][c+1];
+        ctx.moveTo(p00[0], p00[1]); ctx.lineTo(p11[0], p11[1]);
+        ctx.moveTo(p10[0], p10[1]); ctx.lineTo(p01[0], p01[1]);
+      }
+    }
+    ctx.stroke();
+
+    // Front orange rim arc (overlaps top of net cleanly!)
+    ctx.strokeStyle = ORANGE; ctx.lineWidth = 3.0;
+    ctx.beginPath(); ctx.ellipse(hoopX, hoopY, rx, ry, 0, 0, Math.PI); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawWireTrashCan(ctx, tx, ty, shakePx, hasBall) {
+  ctx.save();
+  ctx.translate(tx + shakePx, ty);
+  const topR = 32, botR = 23, h = 68;
+
+  // Floor shadow
+  ctx.fillStyle = 'rgba(20, 19, 17, 0.08)';
+  ctx.beginPath(); ctx.ellipse(0, h + 4, botR + 8, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Back rim
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.25)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.ellipse(0, 0, topR, 7, 0, Math.PI, Math.PI * 2); ctx.stroke();
+
+  // Eliminated crumpled ball resting visibly inside basket!
+  if (hasBall) {
+    drawCrumpledPaper(ctx, 2, h - 18, 1.0, 0.4, 0.85, 0.95, null, true);
+  }
+
+  // Wireframe mesh body
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.34)'; ctx.lineWidth = 1.05;
+  ctx.beginPath();
+  ctx.moveTo(-topR, 0); ctx.lineTo(-botR, h);
+  ctx.moveTo( topR, 0); ctx.lineTo( botR, h);
+  ctx.ellipse(0, h, botR, 5, 0, 0, Math.PI);
+  // Diagonal wire ribs
+  for (let i=-3; i<=3; i++) {
+    const f = i / 3.5;
+    ctx.moveTo(f * topR, 4); ctx.lineTo((f + 0.22) * botR, h);
+    ctx.moveTo(f * topR, 4); ctx.lineTo((f - 0.22) * botR, h);
+  }
+  ctx.stroke();
+
+  // Front rim
+  ctx.strokeStyle = 'rgba(20, 19, 17, 0.56)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.ellipse(0, 0, topR, 7, 0, 0, Math.PI); ctx.stroke();
+
+  // Quiet label below basket
+  ctx.fillStyle = hasBall ? ORANGE : INK3;
+  ctx.font = '500 9.5px "IBM Plex Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(hasBall ? 'ELIMINATED · GONE' : 'ELIMINATED', 0, h + 24);
+  ctx.restore();
+}
+
+function drawConcept06(ctx, W, H, p, now) {
+  const stackX = W * 0.16, stackY = H * 0.62;
+  const ipad = {
+    cx: W * 0.56, cy: H * 0.55,
+    w: Math.min(350, W * 0.32), h: Math.min(254, H * 0.52),
+    rx: 0.14, ry: -0.26, rz: -0.02,
+    dpr: stages[5].dpr
+  };
+
+  // Hoop mounted cleanly at top-left edge of the 3D iPad!
+  const topEdge = projectIpadPt(0.42, 0.0, 4, ipad);
+  const hoopX = topEdge[0] - 8, hoopY = topEdge[1] - 32;
+  const trashX = W * 0.87, trashY = H * 0.62;
+
+  // Compute swish amplitude across the 4 operational balls
+  let swishAmp = 0, swishPhase = 0;
+  const widgetStates = docs06.slice(0, 4).map(d => ({
+    appear: smooth(d.t1 - 0.03, d.t1 + 0.04, p)
+  }));
+  const ripples = [];
+  docs06.slice(0, 4).forEach(d => {
+    const sw = (p - (d.t1 - 0.05)) / 0.09;
+    if (sw > 0 && sw < 1) {
+      swishAmp = Math.max(swishAmp, Math.sin(sw * Math.PI) * (1 - sw * 0.4));
+      swishPhase = sw * Math.PI * 3;
+    }
+    const rt = (p - (d.t1 - 0.02)) / 0.08;
+    if (rt > 0 && rt < 1) ripples.push({ u: d.targetU, v: d.targetV, t: rt });
+  });
+
+  const trashDoc = docs06[4];
+  const trashLanded = p >= trashDoc.t1 - 0.02;
+  const trashBounce = (p > trashDoc.t1 - 0.03 && p < trashDoc.t1 + 0.05)
+    ? Math.sin(((p - (trashDoc.t1 - 0.03)) / 0.08) * Math.PI * 3) * 3.5 : 0;
+  const showSign = smooth(0.88, 0.95, p);
+
+  // 1) Draw 3D Schematic iPad + Back rim of Basketball Hoop
+  drawSchematicIpad3D(ctx, ipad, widgetStates, ripples, showSign);
+  drawBasketballNet(ctx, hoopX, hoopY, swishAmp, swishPhase, false);
+
+  // 2) Draw Wireframe Wastebasket on far right
+  drawWireTrashCan(ctx, trashX, trashY, trashBounce, trashLanded);
+
+  // 3) Draw remaining stack of 5 papers on left
+  ctx.save();
+  const rem06 = docs06.filter(d => p <= d.t0 + 0.01).length;
+  if (rem06 > 0) {
+    ctx.fillStyle = `rgba(20, 19, 17, ${(0.07 * (rem06 / docs06.length)).toFixed(3)})`;
+    ctx.beginPath(); ctx.ellipse(stackX, stackY + 56, 70, 14, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  for (let i = docs06.length - 1; i >= 0; i--) {
+    const d = docs06[i];
+    if (p > d.t0 + 0.01) continue;
+    const yOff = (docs06.length - 1 - i) * -8.5;
+    const xOff = (i % 2 === 0 ? -3 : 3);
+    ctx.save();
+    ctx.translate(stackX + xOff, stackY + yOff);
+    ctx.rotate((i - 2) * 0.028);
+    rrect(ctx, -60, -40, 120, 80, 5);
+    ctx.fillStyle = d.trash ? '#fcf4ec' : '#fffdf8'; ctx.fill();
+    ctx.strokeStyle = d.trash ? 'rgba(232, 93, 4, 0.55)' : 'rgba(20, 19, 17, 0.36)';
+    ctx.lineWidth = 1.2; ctx.stroke();
+
+    ctx.fillStyle = d.trash ? ORANGE : INK;
+    ctx.font = '500 8.8px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(d.label.toUpperCase(), -49, -18);
+    if (d.sub) {
+      ctx.fillStyle = INK3;
+      ctx.font = '400 8px "IBM Plex Mono", monospace';
+      ctx.fillText(d.sub, -49, -4);
+    } else {
+      ctx.strokeStyle = 'rgba(20, 19, 17, 0.16)'; ctx.lineWidth = 1;
+      for (let r=0; r<2; r++) {
+        ctx.beginPath(); ctx.moveTo(-49, -2 + r * 14); ctx.lineTo(38 - r*14, -2 + r * 14); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // 4) Active crumpled balls arcing into hoop (1-4) OR soaring past iPad into Trash (5)!
+  let phaseLabel = '5 sheets queued';
+  docs06.forEach(d => {
+    const u = (p - d.t0) / (d.t1 - d.t0);
+    if (u <= 0 || u >= 1.04) return;
+
+    const liftT    = easeOutCubic(smooth(0.0, 0.16, u));
+    const crumpleT = easeInOutCubic(smooth(0.10, 0.34, u));
+    const throwT   = smooth(0.30, 0.88, u);
+    const dropThrough = smooth(0.84, 1.0, u);
+
+    const sx = stackX, sy = stackY - 26 - liftT * 42;
+    let bx, by, alpha = 1;
+
+    if (!d.trash) {
+      phaseLabel = u < 0.34 ? `Crumpling ${d.label}…` : `Swishing ${d.label} → iPad`;
+      // True gravity parabola cleanly into hoop center (hoopX, hoopY), then dropping straight through the net!
+      const apexY = Math.min(sy, hoopY) - 135;
+      const omt = 1 - throwT;
+      const arcX = omt*omt*sx + 2*omt*throwT*((sx + hoopX)*0.52) + throwT*throwT*hoopX;
+      const arcY = omt*omt*sy + 2*omt*throwT*apexY + throwT*throwT*(hoopY - 2);
+      bx = arcX;
+      by = arcY + dropThrough * 52;
+      alpha = 1 - smooth(0.88, 1.0, u);
+
+      // Subtle dashed trajectory arc
+      if (throwT > 0.05 && throwT < 0.95) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(20, 19, 17, 0.18)'; ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
+        ctx.beginPath();
+        const t0 = Math.max(0, throwT - 0.30);
+        for (let k=0; k<=14; k++) {
+          const tk = lerp(t0, throwT, k/14), ok = 1 - tk;
+          const tx = ok*ok*sx + 2*ok*tk*((sx + hoopX)*0.52) + tk*tk*hoopX;
+          const ty = ok*ok*sy + 2*ok*tk*apexY + tk*tk*(hoopY - 2);
+          if (k===0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+        }
+        ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+      }
+    } else {
+      phaseLabel = u < 0.34 ? 'Crumpling Manual Log Tally…' : 'Bypassing iPad → Eliminated!';
+      // High sweeping arc sailing cleanly OVER & PAST the iPad hoop straight into the wastebasket on the far right!
+      const apexY = Math.min(sy, hoopY) - 210;
+      const ctrlX = (sx + trashX) * 0.62;
+      const omt = 1 - throwT;
+      bx = omt*omt*sx + 2*omt*throwT*ctrlX + throwT*throwT*trashX;
+      by = omt*omt*sy + 2*omt*throwT*apexY + throwT*throwT*(trashY + 4) + dropThrough * 42;
+      alpha = 1 - smooth(0.92, 1.0, u);
+
+      // Subtle orange trajectory arc + crisp floating label emphasizing "skips the iPad completely!"
+      if (throwT > 0.05 && throwT < 0.95) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(232, 93, 4, 0.45)'; ctx.lineWidth = 1.25; ctx.setLineDash([4, 5]);
+        ctx.beginPath();
+        const t0 = Math.max(0, throwT - 0.40);
+        for (let k=0; k<=18; k++) {
+          const tk = lerp(t0, throwT, k/18), ok = 1 - tk;
+          const tx = ok*ok*sx + 2*ok*tk*ctrlX + tk*tk*trashX;
+          const ty = ok*ok*sy + 2*ok*tk*apexY + tk*tk*(trashY + 4);
+          if (k===0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = `rgba(232, 93, 4, ${(0.88 * alpha).toFixed(3)})`;
+        ctx.font = '500 9.5px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('MANUAL LOG TALLY', bx, by - 26);
+        ctx.restore();
+      }
+    }
+
+    drawCrumpledPaper(ctx, bx, by, crumpleT, throwT * 9.5, 1.0, alpha, d.label, d.trash);
+  });
+
+  // 5) Draw Front Net & Front Orange Rim OVER passing balls so balls genuinely drop THROUGH the hoop!
+  drawBasketballNet(ctx, hoopX, hoopY, swishAmp, swishPhase, true);
+
+  return p >= 0.90 ? '4 widgets live · Manual Log Tally eliminated' : phaseLabel;
+}
+
+const drawers = [drawConcept01, drawConcept02, drawConcept03, drawConcept04, drawConcept05, drawConcept06];
+
+let lastT = performance.now();
+function tick(now) {
+  const dt = Math.min(0.05, (now - lastT) * 0.001);
+  lastT = now;
+
+  stages.forEach((st, i) => {
+    if (st.playing) {
+      // Gentle pause hold at the end of each loop before wrapping smoothly!
+      st.p = (st.p + dt / durations[i]) % 1.18;
+    }
+    const evalP = Math.min(1.0, st.p);
+    if (st.playing) st.scrub.value = Math.round(evalP * 1000);
+
+    const ctx = st.ctx;
+    ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+    ctx.clearRect(0, 0, st.w, st.h);
+
+    const status = drawers[i](ctx, st.w, st.h, evalP, now);
+    if (status) st.phaseEl.textContent = status;
+  });
+
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
