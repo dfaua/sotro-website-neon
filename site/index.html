@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Sotro — The Rotorcraft Operating System</title>
-<meta name="description" content="One operating system built specifically for rotorcraft management. Maintenance, planning, inventory, procurement, and records — clear as the sky." />
+<title>Sotro — The OS for Rotorcraft Management</title>
+<meta name="description" content="One operating system built specifically for rotorcraft management — maintenance, planning, inventory, procurement, and records." />
 <meta name="theme-color" content="#f8f6f1" />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="https://sotro.io/" />
@@ -18,18 +18,18 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://sotro.io/" />
 <meta property="og:site_name" content="Sotro" />
-<meta property="og:title" content="Sotro — The Rotorcraft Operating System" />
-<meta property="og:description" content="One operating system built specifically for rotorcraft management. Clear as the sky." />
-<meta property="og:image" content="https://sotro.io/og-image.jpg" />
+<meta property="og:title" content="Sotro — The OS for Rotorcraft Management" />
+<meta property="og:description" content="Maintenance, planning, inventory, procurement, and records — one unified operating system built specifically for rotorcraft management." />
+<meta property="og:image" content="https://sotro.io/og-image.jpg?v=2" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Sotro — Clear as the sky. The Rotorcraft Operating System." />
+<meta property="og:image:alt" content="Sotro — The OS for rotorcraft management. Maintenance, planning, inventory, procurement." />
 
 <!-- Twitter / X Card -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Sotro — The Rotorcraft Operating System" />
-<meta name="twitter:description" content="One operating system built specifically for rotorcraft management. Clear as the sky." />
-<meta name="twitter:image" content="https://sotro.io/og-image.jpg" />
+<meta name="twitter:title" content="Sotro — The OS for Rotorcraft Management" />
+<meta name="twitter:description" content="Maintenance, planning, inventory, procurement, and records — one unified operating system built specifically for rotorcraft management." />
+<meta name="twitter:image" content="https://sotro.io/og-image.jpg?v=2" />
 
 <!-- Structured Data -->
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
   "url": "https://sotro.io",
   "logo": "https://sotro.io/favicon.svg",
   "email": "mailto:hello@sotro.io",
-  "description": "The Rotorcraft Operating System — maintenance, planning, inventory, procurement, and records in one unified platform."
+  "description": "The OS for rotorcraft management — maintenance, planning, inventory, procurement, and records in one unified platform."
 }
 </script>
 
@@ -2918,13 +2918,6 @@ function render(now) {
           const env = Math.sin(v * Math.PI * 0.92);
           return (Math.sin(v * 5.6 - now * 0.0082) * 5.2 * env + Math.sin(v * 11.4 - now * 0.0135) * 1.6 * v) * waveAmp;
         };
-
-        if (clothAlpha > 0.02) {
-          fxCtx.save(); fxCtx.filter = 'blur(12px)';
-          fxCtx.fillStyle = `rgba(38, 42, 50, ${(0.085 * clothAlpha).toFixed(3)})`;
-          fxCtx.beginPath(); fxCtx.ellipse(curCenterX, botY + 8, bannerW * 0.46, 9, 0, 0, Math.PI * 2); fxCtx.fill();
-          fxCtx.restore();
-        }
 
         fxCtx.save();
         let cursorY = topY + settledBreathe;
