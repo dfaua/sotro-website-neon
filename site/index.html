@@ -1743,11 +1743,11 @@ function resizeAll() {
 
     const maxTex = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096, 8192);
     const cap = Math.min(maxTex / Math.max(1, w), maxTex / Math.max(1, h));
-    const pxBudget = Math.sqrt((isMobileTier ? 6500000 : 22000000) / Math.max(1, w * h));
+    const pxBudget = Math.sqrt((isMobileTier ? 12000000 : 22000000) / Math.max(1, w * h));
 
     if (isMobileTier) {
-      // Smooth mobile/tablet GPU budget: crisp up to 2.0x + FXAA 3.11 + 4x4 resolve
-      renderSS = Math.max(Math.min(dpr, 2.0), Math.min(2.0, cap, pxBudget));
+      // True native-or-higher Retina supersampling on phones/tablets (~4.6M px on 3x iPhone — razor-sharp & fast!)
+      renderSS = Math.max(dpr, Math.min(Math.max(dpr * 1.25, 3.0), cap, pxBudget, 3.75));
     } else {
       // Desktop / Retina / 1x external monitor: full 3.0x–3.5x SSAA + FXAA 3.11 + 4x4 1:1 resolve
       renderSS = Math.max(dpr, Math.min(Math.max(dpr * 1.65, 3.0), cap, pxBudget, 3.5));
@@ -1755,7 +1755,7 @@ function resizeAll() {
     setupFBO(Math.floor(w * renderSS), Math.floor(h * renderSS));
   }
 
-  fxDpr = Math.min(Math.max(dpr, 1.75), isMobileTier ? 2.0 : 2.5);
+  fxDpr = Math.min(Math.max(dpr, 2.0), 3.0);
   fxCanvas.width = Math.max(1, Math.floor(w * fxDpr));
   fxCanvas.height = Math.max(1, Math.floor(h * fxDpr));
   fxCtx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
@@ -2195,8 +2195,8 @@ function render(now) {
       drawMesh3D(meshes[bp.key], partM, bp.id, bp.a * bellAlphaScale);
     });
 
-    // Slide 2 (#rotorcraft): Fixed-Wing rejection
-    let wingMarqueeScreen = null, wingBoltPairs = [], wingShowMismatch = false, wingSelAlpha = 0;
+    // Slide 2 (#rotorcraft): Fixed-Wing rejection (clean — zero bolt dots or X clutter on fuselage)
+    let wingMarqueeScreen = null, wingSelAlpha = 0;
     if (wingSt.vis > 0.02) {
       const wp = wpSmooth;
       const wingIn  = smooth(0.02, 0.14, wp);
@@ -2219,18 +2219,6 @@ function render(now) {
         drawMesh3D(meshes.fixedwing, portM, 0.95, wingAlpha);
         drawMesh3D(meshes.fixedwing, stbdM, 0.99, wingAlpha);
 
-        const boltFade = wingAlpha * (1 - smooth(0.84, 0.92, wp));
-        if (boltFade > 0.02) {
-          wingShowMismatch = wp >= 0.33 && wp < 0.92;
-          const rootMVP = M4.mul(vp, heliRoot);
-          [[0.22,0.04],[0.04,0.06],[-0.14,0.04],[-0.32,0.01]].forEach(([ox, oy]) => {
-            wingBoltPairs.push({
-              pHull: M4.projectToScreen(rootMVP, [wm[0]+ox, wm[1]+oy, wm[2]+0.02], W, H),
-              pWing: M4.projectToScreen(rootMVP, [wm[0]+ox, wm[1]+oy+liftOffY, wm[2]+standOff], W, H),
-              alpha: boltFade
-            });
-          });
-        }
         wingSelAlpha = wingSt.vis * smooth(0.08, 0.15, wp) * (1 - smooth(0.93, 0.99, wp));
         if (wingSelAlpha > 0.01) {
           const bb = meshes.fixedwing.bbox;
@@ -2255,7 +2243,7 @@ function render(now) {
     // =========================================================================
     // PASS 2A: BELL 412 + WINGS SOBEL ARCHITECTURAL INK -> EDGE BUFFER
     // =========================================================================
-    const sobelStep = Math.max(1.0, renderSS * 0.42);
+    const sobelStep = Math.max(1.0, renderSS * (isPhone ? 0.30 : 0.42));
     const depthScale = depthMax / 36.0;
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, edgeFbo);
@@ -2534,37 +2522,6 @@ function render(now) {
       fxCtx.restore();
     }
 
-    if (wingBoltPairs.length > 0) {
-      fxCtx.save();
-      wingBoltPairs.forEach(({ pHull, pWing, alpha }) => {
-        fxCtx.setLineDash([4, 3.5]);
-        fxCtx.strokeStyle = wingShowMismatch
-          ? `rgba(37, 99, 235, ${(alpha * 0.80).toFixed(3)})`
-          : `rgba(22, 21, 19, ${(alpha * 0.55).toFixed(3)})`;
-        fxCtx.lineWidth = 1.2;
-        fxCtx.beginPath(); fxCtx.moveTo(pWing[0], pWing[1]); fxCtx.lineTo(pHull[0], pHull[1]); fxCtx.stroke();
-        fxCtx.setLineDash([]);
-
-        fxCtx.strokeStyle = wingShowMismatch
-          ? `rgba(232, 93, 4, ${(alpha * 0.92).toFixed(3)})`
-          : `rgba(22, 21, 19, ${(alpha * 0.55).toFixed(3)})`;
-        fxCtx.lineWidth = 1.3;
-        const cr = 3.8;
-        fxCtx.beginPath();
-        if (wingShowMismatch) {
-          fxCtx.moveTo(pHull[0]-cr, pHull[1]-cr); fxCtx.lineTo(pHull[0]+cr, pHull[1]+cr);
-          fxCtx.moveTo(pHull[0]+cr, pHull[1]-cr); fxCtx.lineTo(pHull[0]-cr, pHull[1]+cr);
-        } else {
-          fxCtx.arc(pHull[0], pHull[1], 2.4, 0, Math.PI * 2);
-        }
-        fxCtx.stroke();
-
-        const bx = (pWing[0] + pHull[0]) * 0.5, by = (pWing[1] + pHull[1]) * 0.5;
-        fxCtx.fillStyle = `rgba(22, 21, 19, ${(alpha * 0.72).toFixed(3)})`;
-        fxCtx.beginPath(); fxCtx.arc(bx, by, 2.2, 0, Math.PI * 2); fxCtx.fill();
-      });
-      fxCtx.restore();
-    }
     if (wingMarqueeScreen && wingSelAlpha > 0.01) {
       const wp = wpSmooth;
       let mTag = 'FIXED-WING ROTORCRAFT?';
