@@ -488,6 +488,8 @@
     font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.07em; color: var(--ink-3);
   }
   .footer-inner { max-width: var(--max-w); margin: 0 auto; padding: 0 36px; display: flex; justify-content: space-between; align-items: center; }
+  .site-footer a { color: inherit; text-underline-offset: 3px; }
+  .site-footer a:hover { color: var(--orange); }
 
   /* Tablet & Medium Viewports */
   @media (max-width: 900px) {
@@ -722,7 +724,7 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <span>SOTRO · THE ROTORCRAFT OPERATING SYSTEM</span>
-    <span>NOW IN INVITE-ONLY ROLLOUT</span>
+    <span>NOW IN INVITE-ONLY ROLLOUT · <a href="/privacy">PRIVACY</a> · <a href="/terms">TERMS</a></span>
   </div>
 </footer>
 
